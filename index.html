@@ -4744,6 +4744,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   var BOX = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
   var CYL = new THREE.CylinderGeometry(1, 1, 1, 8).toNonIndexed();
   var CONE = new THREE.ConeGeometry(1, 1, 6).toNonIndexed();
+  var SPH = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed();
 
   // parts: {g: geometry, p:[x,y,z], r:[rx,ry,rz], s:[sx,sy,sz], c: color}
   function mergeParts(parts) {
@@ -5224,6 +5225,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   var BLD, WINS, PALMS, LAMPS, LAMP_GLOW, POOLS, SIGNS = [];
   var TUK, TUK_LIGHTS = [], CARS = [];
 
+  var ADD_TO = null;
   function addInstanced(geo, mat, list, castShadow, receiveShadow) {
     var im = new THREE.InstancedMesh(geo, mat, list.length);
     var m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), po = new THREE.Vector3();
@@ -5240,7 +5242,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (im.instanceColor) im.instanceColor.needsUpdate = true;
     im.castShadow = !!castShadow;
     im.receiveShadow = !!receiveShadow;
-    scene.add(im);
+    (ADD_TO || scene).add(im);
     return im;
   }
 
@@ -5255,7 +5257,24 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     return (Math.round(clamp(r, 0, 255)) << 16) | (Math.round(clamp(g, 0, 255)) << 8) | Math.round(clamp(b, 0, 255));
   }
 
-  function buildCity() {
+  var CITY_GROUP = new THREE.Group();
+  scene.add(CITY_GROUP);
+  var CITY_BUILT = -1, CITY_READY = false;
+  var CITY_DEF = [
+    { set: 0.0, fLo: 6, fHi: 13, dens: 0.02, wLo: 8, wHi: 13, tint: 1.00, props: 1.15, palm: 0.5 },  // القاهرة
+    { set: 0.0, fLo: 3, fHi: 7, dens: 0.10, wLo: 8, wHi: 14, tint: 1.04, props: 0.55, palm: 0.6 },  // الجيزة
+    { set: 0.0, fLo: 4, fHi: 10, dens: 0.06, wLo: 8, wHi: 14, tint: 1.02, props: 0.8, palm: 1.0, sea: 1 },  // الإسكندرية
+    { set: 5.0, fLo: 2, fHi: 5, dens: 0.10, wLo: 7, wHi: 11, tint: 1.06, props: 0.7, palm: 1.6, sea: 1, cols: [0xe0d8c0, 0xd0c8b0, 0xe8e0c8] },  // المنصورة
+    { set: 1.5, fLo: 2, fHi: 4, dens: 0.14, wLo: 6, wHi: 9, tint: 1.10, props: 0.6, palm: 1.4, sea: 1, cols: [0x4a90d0, 0xe8b84a, 0xd8743a, 0xf0e2c4, 0x50b090], land: [150, 240] },  // أسوان
+    { set: 2.0, fLo: 2, fHi: 4, dens: 0.14, wLo: 7, wHi: 10, tint: 1.08, props: 0.5, palm: 1.5, cols: [0xd9b783, 0xc9a468, 0xe2c99a, 0xd0a878], land: [136, 235] },  // الأقصر
+    { set: 2.0, fLo: 3, fHi: 6, dens: 0.08, wLo: 8, wHi: 12, tint: 1.03, props: 0.7, palm: 0.8, sea: 1, cols: [0xe4ddcc, 0xd4ccb8, 0xefe8d6, 0xcdc4ae], land: [140, 235] },  // بورسعيد
+    { set: 6.0, fLo: 2, fHi: 4, dens: 0.30, wLo: 9, wHi: 14, tint: 1.12, props: 0.4, palm: 1.8, sea: 1, cols: [0xf2eee2, 0xe8e2d2, 0xdcd8ca], land: [132, 235] }   // شرم
+  ];
+  function buildCity(cid) {
+    cid = cid | 0;
+    var CD = CITY_DEF[cid] || CITY_DEF[0];
+    while (CITY_GROUP.children.length) { var _c0 = CITY_GROUP.children.pop(); if (_c0.geometry) _c0.geometry.dispose(); }
+    ADD_TO = CITY_GROUP;
     var half = CFG.roadW / 2;
     var walkEdge = half + CFG.kerbW + CFG.walkW;
     var blds = [], wins = [], roofs = [], shops = [], fronts = [], stalls = [], bals = [], acs = [], parked = [], wires = [], plinths = [], kerbs = [], SF = [];
@@ -5265,11 +5284,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var S = SAMP[i];
       var sHere = (i / NS) * trackLen;
       for (var side = -1; side <= 1; side += 2) {
-        if (side === -1 && sHere > 8 && sHere < 245) continue;
-        if (Math.random() < 0.05) continue;
-        var off = side * walkEdge;
-        var w = rnd(8, 14), d = rnd(8, 18);
-        var floors = 3 + Math.floor(Math.random() * 7);
+        if (CD.sea && side === -1 && sHere > 8 && sHere < 245) continue;
+        if (CD.land && side === 1 && sHere > CD.land[0] && sHere < CD.land[1]) continue;
+        if (Math.random() < CD.dens) continue;
+        var off = side * (walkEdge + CD.set);
+        var w = rnd(CD.wLo, CD.wHi), d = rnd(8, 18);
+        var floors = CD.fLo + Math.floor(Math.random() * (CD.fHi - CD.fLo + 1));
         var h = floors * 3.0 + 0.35;
         var px = S.p.x + S.n.x * off + S.n.x * (w / 2);
         var pz = S.p.z + S.n.z * off + S.n.z * (w / 2);
@@ -5282,7 +5302,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         if (clash) continue;
         var nx2 = -S.n.x * side, nz2 = -S.n.z * side;
         var mk = Math.random();
-        var bcol = pal.night ? 0x5c6272 : shade(0xffffff, rnd(0.86, 1.04));
+        var bcol = pal.night ? 0x5c6272 : (CD.cols ? pick(CD.cols) : shade(0xffffff, Math.min(1.18, rnd(0.86, 1.04) * CD.tint)));
         blds.push({ x: px, y: h / 2, z: pz, sx: w, sy: h, sz: d, ry: ry, c: bcol });
         plinths.push({ x: px, y: 0.55, z: pz, sx: w * 1.008, sy: 1.1, sz: d * 1.008, ry: ry, c: 0xe9e2d3 });
         roofs.push({ x: px, y: h + 0.35, z: pz, sx: w * 1.03, sy: 0.7, sz: d * 1.03, ry: ry, c: shade(bcol, 0.82) });
@@ -5365,7 +5385,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var SV = SAMP[vi];
       var vry = Math.atan2(SV.t.x, SV.t.z);
       for (var vs = -1; vs <= 1; vs += 2) {
-        if (vs === -1 && (vi / NS) * trackLen < 245) continue;
+        if (CD.sea && vs === -1 && (vi / NS) * trackLen < 245) continue;
         var voff = vs * (walkEdge - 0.75);
         pots.push({ x: SV.p.x + SV.n.x * voff, y: 0.42, z: SV.p.z + SV.n.z * voff,
           sx: 0.85, sy: 0.55, sz: 0.85, ry: vry, c: 0x6b4a2f });
@@ -5379,8 +5399,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var SP = SAMP[si2];
       var sry = Math.atan2(SP.t.x, SP.t.z);
       for (var sd = -1; sd <= 1; sd += 2) {
-        if (sd === -1 && (si2 / NS) * trackLen < 245) continue;
-        if (Math.random() < 0.30) continue;
+        if (CD.sea && sd === -1 && (si2 / NS) * trackLen < 245) continue;
+        if (Math.random() < 1 - 0.30 * CD.props) continue;
         var sx2 = SP.p.x + SP.n.x * sd * (walkEdge - 1.15);
         var sz2 = SP.p.z + SP.n.z * sd * (walkEdge - 1.15);
         var kind2 = Math.random();
@@ -5415,7 +5435,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var buckets = [[], [], [], []];
     for (var bi = 0; bi < blds.length; bi++) buckets[bi % 4].push(blds[bi]);
     function mergeBuildings(list, tex) {
-      var pos = [], nor = [], uvs = [];
+      var pos = [], nor = [], uvs = [], cols = [];
       var base = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
       var bp = base.attributes.position.array, bn = base.attributes.normal.array, bu = base.attributes.uv.array;
       var m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), po = new THREE.Vector3(), e = new THREE.Euler();
@@ -5426,6 +5446,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         sc.set(it.sx, it.sy, it.sz);
         m.compose(po, q, sc);
         var nm = new THREE.Matrix3().getNormalMatrix(m);
+        _c.set(it.c === undefined ? 0xffffff : it.c);
         var ru = Math.floor(Math.random() * 3) * 0.34, rv = Math.random();
         var su = Math.max(1, Math.round(it.sx / 3.6)), sv = Math.max(1, Math.round(it.sy / 3.0));
         for (var k = 0; k < bp.length; k += 3) {
@@ -5433,6 +5454,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
           pos.push(_v.x, _v.y, _v.z);
           _n.set(bn[k], bn[k + 1], bn[k + 2]).applyMatrix3(nm).normalize();
           nor.push(_n.x, _n.y, _n.z);
+          cols.push(_c.r, _c.g, _c.b);
         }
         for (var u = 0; u < bu.length; u += 2) {
           uvs.push(bu[u] * su + ru, bu[u + 1] * sv + rv);
@@ -5442,14 +5464,15 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
       g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
       g.computeBoundingSphere();
-      var bm = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ map: tex, color: 0xffffff, shininess: 5, specular: 0x0d1116 }));
+      var bm = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ map: tex, color: 0xffffff, vertexColors: true, shininess: 5, specular: 0x0d1116 }));
       bm.receiveShadow = true;
       return bm;
     }
     for (var bk = 0; bk < 4; bk++) {
       var bmesh = mergeBuildings(buckets[bk], TEX_FACADE[bk]);
-      scene.add(bmesh);
+      (ADD_TO || scene).add(bmesh);
       if (bk === 0) BLD = bmesh;
     }
     var roofMesh = addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), roofs, true, false);
@@ -5484,7 +5507,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
           m4.compose(p4, q4, s4);
           imesh.setMatrixAt(k3, m4);
         }
-        scene.add(imesh);
+        (ADD_TO || scene).add(imesh);
       }
     }
     var shopMesh = addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), shops, false, false);
@@ -5496,7 +5519,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var stIdx = Math.floor(Math.random() * NS);
       var Sst = SAMP[stIdx];
       var sd = Math.random() < 0.5 ? -1 : 1;
-      if (sd === -1 && (stIdx / NS) * trackLen < 245) continue;
+      if (CD.sea && sd === -1 && (stIdx / NS) * trackLen < 245) continue;
       var so = sd * (walkEdge - 1.1);
       var sx2 = Sst.p.x + Sst.n.x * so, sz2 = Sst.p.z + Sst.n.z * so;
       var sry = Math.atan2(Sst.t.x, Sst.t.z);
@@ -5509,20 +5532,23 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 
     // palms
     var palmGeo = mergeParts([
-      { g: CYL, p: [0, 2.6, 0], s: [0.22, 5.2, 0.22], c: 0x6b4f32 },
-      { g: CONE, p: [0, 5.6, 0], s: [1.9, 0.55, 1.9], c: 0x2f6b3a, r: [0, 0.4, 0] },
-      { g: CONE, p: [0, 5.9, 0], s: [1.4, 0.5, 1.4], c: 0x3a7d44, r: [0, 1.1, 0] },
-      { g: CONE, p: [0, 6.2, 0], s: [1.0, 0.45, 1.0], c: 0x2f6b3a, r: [0, 2.0, 0] }
+      { g: CYL, p: [0, 3.4, 0], s: [0.26, 6.8, 0.26], c: 0x5d4326 },
+      { g: CONE, p: [0, 7.3, 0], s: [2.9, 0.8, 2.9], c: 0x245c2c, r: [0, 0.4, 0] },
+      { g: CONE, p: [0, 7.8, 0], s: [2.2, 0.7, 2.2], c: 0x2e7436, r: [0, 1.1, 0] },
+      { g: CONE, p: [0, 8.2, 0], s: [1.5, 0.65, 1.5], c: 0x245c2c, r: [0, 2.0, 0] }
     ]);
     var palms = [];
-    for (var j = 6; j < NS; j += 9) {
+    var pstep = Math.max(4, Math.round(9 / (CD.palm || 1)));
+    for (var j = 6; j < NS; j += pstep) {
       var S2 = SAMP[j];
       var side2 = (j % 18 === 6) ? -1 : 1;
-      if (side2 === -1 && (j / NS) * trackLen < 215) continue;
+      var sP = (j / NS) * trackLen;
+      if (CD.sea && side2 === -1 && sP < 215) continue;
+      if (CD.land && side2 === 1 && sP > CD.land[0] - 8 && sP < CD.land[1]) continue;
       var off2 = side2 * (walkEdge + rnd(0.5, 1.6));
       palms.push({
         x: S2.p.x + S2.n.x * off2, y: 0.16, z: S2.p.z + S2.n.z * off2,
-        sx: rnd(0.85, 1.15), sy: rnd(0.85, 1.2), sz: rnd(0.85, 1.15), ry: rnd(0, 6.28)
+        sx: rnd(0.95, 1.3), sy: rnd(0.95, 1.35), sz: rnd(0.95, 1.3), ry: rnd(0, 6.28)
       });
     }
     PALMS = addInstanced(palmGeo, vcMat(), palms, true, false);
@@ -5537,7 +5563,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (var k = 12; k < NS; k += 24) {
       var S3 = SAMP[k];
       var side3 = (k % 48 === 12) ? -1 : 1;
-      if (side3 === -1 && (k / NS) * trackLen < 245) continue;
+      if (CD.sea && side3 === -1 && (k / NS) * trackLen < 245) continue;
       var off3 = side3 * (half + CFG.kerbW + 0.7);
       var lx = S3.p.x + S3.n.x * off3, lz = S3.p.z + S3.n.z * off3;
       var ry3 = Math.atan2(S3.t.x, S3.t.z) + (side3 > 0 ? Math.PI : 0);
@@ -5572,11 +5598,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         });
       }
     }
-    for (var pk2 = 0; pk2 < 22; pk2++) {
+    for (var pk2 = 0; pk2 < Math.round(22 * CD.props); pk2++) {
       var pkIdx = Math.floor(Math.random() * NS);
       var Sp = SAMP[pkIdx];
       var sd2 = Math.random() < 0.5 ? -1 : 1;
-      if (sd2 === -1 && (pkIdx / NS) * trackLen < 245) continue;
+      if (CD.sea && sd2 === -1 && (pkIdx / NS) * trackLen < 245) continue;
       var off3 = sd2 * (half + CFG.kerbW + 1.35);
       var ccol = [0xd8d8dc, 0x2c3e50, 0xb03a2e, 0x3f6b8a, 0xe6e6e2, 0x7d5a3c][pk2 % 6];
       var pr = Math.atan2(Sp.t.x, Sp.t.z) + (Math.random() < 0.5 ? 0 : Math.PI);
@@ -5588,7 +5614,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (var wp = 0; wp < NS; wp += 26) {
       var Sw = SAMP[wp];
       for (var sideW = -1; sideW <= 1; sideW += 2) {
-        if (sideW === -1 && (wp / NS) * trackLen < 245) continue;
+        if (CD.sea && sideW === -1 && (wp / NS) * trackLen < 245) continue;
         var ow = sideW * (half + CFG.kerbW + CFG.walkW - 0.6);
         wires.push({
           x: Sw.p.x + Sw.n.x * ow, y: 6.4, z: Sw.p.z + Sw.n.z * ow,
@@ -5611,15 +5637,95 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var sm = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.7), mat);
       sm.position.set(S4.p.x + S4.n.x * off4, 3.4, S4.p.z + S4.n.z * off4);
       sm.rotation.y = Math.atan2(S4.t.x, S4.t.z) + (side4 > 0 ? -Math.PI / 2 : Math.PI / 2);
-      scene.add(sm);
+      (ADD_TO || scene).add(sm);
       SIGNS.push(sm);
       var post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 6), new THREE.MeshLambertMaterial({ color: 0x5a5f6a }));
       post.position.set(sm.position.x, 1.6, sm.position.z);
-      scene.add(post);
+      (ADD_TO || scene).add(post);
     }
   }
 
   // ---------------- tuk-tuk model ----------------
+  function cityExtras(cid) {
+    var parts = [], t2, sp;
+    function at(sPos, lat) { return posAt(sPos, lat); }
+    if (cid === 5) {
+      // Luxor: temple colonnade ahead on the left of the road
+      for (t2 = 0; t2 < 9; t2++) {
+        sp = at(144 + t2 * 8, 12.0);
+        parts.push({ g: CYL, p: [sp.pos.x, 5.4, sp.pos.z], s: [2.2, 10.8, 2.2], c: 0xb99460 });
+        parts.push({ g: BOX, p: [sp.pos.x, 11.2, sp.pos.z], s: [3.6, 1.2, 3.6], c: 0xcbab74 });
+      }
+      var a0 = at(144, 12.0), a1 = at(216, 12.0);
+      var mx = (a0.pos.x + a1.pos.x) / 2, mz = (a0.pos.z + a1.pos.z) / 2;
+      var lry = Math.atan2(a1.pos.x - a0.pos.x, a1.pos.z - a0.pos.z);
+      var llen = Math.sqrt((a1.pos.x - a0.pos.x) * (a1.pos.x - a0.pos.x) + (a1.pos.z - a0.pos.z) * (a1.pos.z - a0.pos.z));
+      parts.push({ p: [mx, 12.4, mz], s: [5.6, 1.8, llen + 4], r: [0, lry, 0], c: 0xcbab74 });
+      parts.push({ p: [mx, 13.8, mz], s: [7.0, 0.8, llen + 6], r: [0, lry, 0], c: 0xb99460 });
+      sp = at(150, 9.0);
+      parts.push({ p: [sp.pos.x, 7.5, sp.pos.z], s: [2.0, 15, 2.0], r: [0, 0.4, 0], c: 0xc8a86e });
+      parts.push({ g: CONE, p: [sp.pos.x, 15.6, sp.pos.z], s: [2.0, 1.6, 2.0], r: [0, 0.4, 0], c: 0xe0c88c });
+      for (t2 = 0; t2 < 4; t2++) {
+        sp = at(150 + t2 * 20, 26);
+        parts.push({ g: CYL, p: [sp.pos.x, 3.0, sp.pos.z], s: [1.4, 6.0, 1.4], c: 0xc9a468 });
+      }
+    } else if (cid === 3) {
+      // Mansoura: footbridge over the road + canal rail
+      sp = at(172, 0);
+      var bry = Math.atan2(sp.tan.x, sp.tan.z);
+      parts.push({ p: [sp.pos.x, 5.6, sp.pos.z], s: [3.2, 0.7, 28], r: [0, bry + Math.PI / 2, 0], c: 0xc8c0ae });
+      parts.push({ p: [sp.pos.x, 6.35, sp.pos.z], s: [0.4, 1.1, 28], r: [0, bry + Math.PI / 2, 0], c: 0x2f8fd0 });
+      parts.push({ p: [sp.pos.x, 5.6, sp.pos.z], s: [3.4, 0.22, 28], r: [0, bry + Math.PI / 2, 0], c: 0xb04030 });
+      for (t2 = -1; t2 <= 1; t2 += 2) {
+        var lp = at(172, t2 * 11);
+        parts.push({ p: [lp.pos.x, 2.8, lp.pos.z], s: [1.6, 5.6, 1.6], c: 0xb8b0a0 });
+      }
+    } else if (cid === 6) {
+      // Port Said: port cranes and a moored ship on the left
+      sp = at(206, 16.5);
+      parts.push({ p: [sp.pos.x, 3.4, sp.pos.z], s: [11, 6.8, 40], r: [0, Math.atan2(sp.tan.x, sp.tan.z), 0], c: 0x2b4a66 });
+      parts.push({ p: [sp.pos.x, 8.4, sp.pos.z], s: [8.5, 3.4, 15], r: [0, Math.atan2(sp.tan.x, sp.tan.z), 0], c: 0xe8e4d8 });
+      parts.push({ p: [sp.pos.x, 10.6, sp.pos.z], s: [2.2, 1.2, 6], r: [0, Math.atan2(sp.tan.x, sp.tan.z), 0], c: 0xc0503a });
+      for (t2 = 0; t2 < 5; t2++) {
+        sp = at(142 + t2 * 17, 12.5);
+        var cr = Math.atan2(sp.tan.x, sp.tan.z);
+        parts.push({ p: [sp.pos.x, 11, sp.pos.z], s: [1.5, 22, 1.5], r: [0, cr, 0], c: 0xe0b838 });
+        parts.push({ p: [sp.pos.x, 21.4, sp.pos.z], s: [1.1, 1.1, 19], r: [0, cr, 0], c: 0xe0b838 });
+        parts.push({ p: [sp.pos.x, 15.0, sp.pos.z], s: [0.9, 0.9, 14], r: [0.42, cr, 0], c: 0xf0c840 });
+        parts.push({ p: [sp.pos.x, 4.6, sp.pos.z], s: [4.2, 9.2, 4.2], r: [0, cr, 0], c: 0x8a8478 });
+      }
+    } else if (cid === 7) {
+      // Sharm: low resort villas on the left
+      for (t2 = 0; t2 < 6; t2++) {
+        sp = at(136 + t2 * 18, 15.5);
+        var vr = Math.atan2(sp.tan.x, sp.tan.z);
+        parts.push({ p: [sp.pos.x, 2.6, sp.pos.z], s: [9, 5.2, 8], r: [0, vr, 0], c: 0xf6f2e6 });
+        parts.push({ p: [sp.pos.x, 5.7, sp.pos.z], s: [10.2, 0.6, 9.2], r: [0, vr, 0], c: 0xc8a468 });
+        parts.push({ p: [sp.pos.x, 0.3, sp.pos.z + 5.4], s: [9.4, 0.3, 2.2], r: [0, vr, 0], c: 0x1fb8cf });
+        parts.push({ p: [sp.pos.x, 0.9, sp.pos.z + 4.2], s: [2.2, 0.3, 1.2], r: [0, vr, 0], c: 0xffffff });
+      }
+    } else if (cid === 4) {
+      // Aswan: granite rocks and a Nubian dome on the left
+      for (t2 = 0; t2 < 3; t2++) {
+        sp = at(205 + t2 * 26, 26 + t2 * 10);
+        parts.push({ g: CONE, p: [sp.pos.x, 9 - t2 * 2, sp.pos.z], s: [22 - t2 * 4, 18 - t2 * 4, 22 - t2 * 4], c: 0x6f5539 });
+      }
+      var NUB = [0x2f74c0, 0xe8b033, 0xd05f28, 0x2f9e8a, 0xf0e2c4];
+      for (t2 = 0; t2 < 5; t2++) {
+        sp = at(146 + t2 * 16, 11.0);
+        var nr = Math.atan2(sp.tan.x, sp.tan.z);
+        parts.push({ p: [sp.pos.x, 3.4, sp.pos.z], s: [7.0, 6.8, 7.0], r: [0, nr, 0], c: NUB[t2] });
+        parts.push({ p: [sp.pos.x, 7.0, sp.pos.z], s: [7.8, 0.6, 7.8], r: [0, nr, 0], c: 0xf2e8cf });
+        parts.push({ g: SPH, p: [sp.pos.x, 7.2, sp.pos.z], s: [2.6, 2.2, 2.6], r: [0, 0, 0], c: 0xf6efdc });
+        parts.push({ p: [sp.pos.x - Math.sin(nr) * 3.5, 1.5, sp.pos.z - Math.cos(nr) * 3.5], s: [1.6, 3.0, 0.3], r: [0, nr, 0], c: 0x6b4a2a });
+      }
+    }
+    if (!parts.length) return;
+    var m = new THREE.Mesh(mergeParts(parts), vcMat());
+    m.castShadow = true; m.receiveShadow = true;
+    CITY_GROUP.add(m);
+  }
+
   function buildTuk() {
     var YEL = 0xf5bb1e, YELD = 0xd0951a, BLK = 0x141419, BLK2 = 0x1e1e26, DK = 0x0b0b0f;
     var GL = 0x9fd8ff, FR = 0xf4f7ef, CH = 0xb9bec6, RED = 0xd8342a;
@@ -6164,8 +6270,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   function applyPalette(idx) {
     pal = PAL[idx % PAL.length];
     scene.fog.color.setHex(pal.fog);
-    scene.fog.near = 45;
-    scene.fog.far = pal.night ? 170 : 235;
+    scene.fog.near = 78;
+    scene.fog.far = pal.night ? 210 : 300;
     scene.background = SKYDOME ? null : new THREE.Color(pal.sky);
     sun.color.setHex(pal.sun);
     sun.intensity = pal.sunI;
@@ -7781,9 +7887,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   } catch (e) {}
   function applyCity(id) {
     CITY = id; store.set('city', String(id));
+    if (CITY_READY && CITY_BUILT !== id) { buildCity(id); cityExtras(id); ADD_TO = null; CITY_BUILT = id; }
     var pal = CITY_PAL[id] || CITY_PAL[0];
-    var sea = (id === 2 || id === 6 || id === 7), warm = (id === 1);
-    if (SEA) SEA.visible = sea;
+    var sea = (id === 2 || id === 3 || id === 4 || id === 6 || id === 7), warm = (id === 1);
+    if (SEA) { SEA.visible = sea; SEA.material.color.setHex(id === 2 ? 0x1a86b4 : id === 3 ? 0x2b7f6b : id === 4 ? 0x277f95 : id === 6 ? 0x2f6f8c : 0x14b3c6); }
     if (typeof BEACH !== 'undefined' && BEACH) BEACH.visible = sea;
     if (typeof WALL !== 'undefined' && WALL) WALL.visible = sea;
     if (PYR) PYR.visible = warm;
@@ -8117,7 +8224,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   buildRoad();
   buildSky();
   placeLayout();
-  buildCity();
+  buildCity(CITY); cityExtras(CITY); ADD_TO = null; CITY_BUILT = CITY; CITY_READY = true;
   buildTuk();
   buildTraffic();
   buildPlaces();
