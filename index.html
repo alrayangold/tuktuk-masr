@@ -331,6 +331,11 @@
       <button class="mini" id="bLevels">المستويات</button>
       <button class="mini" id="bSettings">الإعدادات</button>
     </div>
+    <div class="menuRow" style="margin-top:8px">
+      <button class="mini" data-city="0">القاهرة</button>
+      <button class="mini" data-city="1">الجيزة</button>
+      <button class="mini" data-city="2">الإسكندرية</button>
+    </div>
     <div class="badge">● شغالة من غير نت</div>
     <div class="best" id="bestLine"></div>
     <div class="how">اسحب بإصبعك يمين وشمال عشان تلف · <b>يقدّم</b> و<b>يرجع</b><br>التوك توك بيمشي لوحده، إنت بس تسوق</div>
@@ -5357,6 +5362,41 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
           sx: 1.15, sy: 0.75, sz: 1.15, ry: vry, c: 0x3f7a3a });
       }
     }
+    // street-market props: produce crates, food carts, kiosks
+    var crates = [], cartB = [], canop = [], kiosks = [], cwheels = [];
+    for (var si2 = 5; si2 < NS; si2 += 8) {
+      var SP = SAMP[si2];
+      var sry = Math.atan2(SP.t.x, SP.t.z);
+      for (var sd = -1; sd <= 1; sd += 2) {
+        if (Math.random() < 0.30) continue;
+        var sx2 = SP.p.x + SP.n.x * sd * (walkEdge - 1.15);
+        var sz2 = SP.p.z + SP.n.z * sd * (walkEdge - 1.15);
+        var kind2 = Math.random();
+        if (kind2 < 0.55) {
+          var ncr = 3 + Math.floor(Math.random() * 4);
+          for (var ci2 = 0; ci2 < ncr; ci2++) {
+            crates.push({ x: sx2 + rnd(-0.7, 0.7), y: 0.20 + (ci2 % 2) * 0.40, z: sz2 + rnd(-0.7, 0.7),
+              sx: 0.62, sy: 0.38, sz: 0.50, ry: sry + rnd(-0.35, 0.35), c: pick([0x8a6a3a, 0x9c7a45, 0x6d5230, 0xa8834e]) });
+          }
+        } else if (kind2 < 0.82) {
+          var cry = sry + (Math.random() < 0.5 ? 0 : Math.PI / 2);
+          cartB.push({ x: sx2, y: 0.78, z: sz2, sx: 1.05, sy: 0.55, sz: 1.9, ry: cry, c: pick([0xb03a2e, 0x1f6f8b, 0xd4a017, 0x2d7a46]) });
+          cartB.push({ x: sx2, y: 1.12, z: sz2, sx: 1.12, sy: 0.10, sz: 1.98, ry: cry, c: 0xd9d3c4 });
+          canop.push({ x: sx2, y: 2.05, z: sz2, sx: 2.0, sy: 0.10, sz: 2.0, ry: cry + 0.2, c: pick(AWNING_COLS) });
+          cwheels.push({ x: sx2 + Math.cos(cry) * 0.6, y: 0.36, z: sz2 - Math.sin(cry) * 0.6, sx: 0.62, sy: 0.62, sz: 0.16, ry: cry, c: 0x17181c });
+          cwheels.push({ x: sx2 - Math.cos(cry) * 0.6, y: 0.36, z: sz2 + Math.sin(cry) * 0.6, sx: 0.62, sy: 0.62, sz: 0.16, ry: cry, c: 0x17181c });
+        } else {
+          kiosks.push({ x: sx2, y: 1.05, z: sz2, sx: 1.9, sy: 2.1, sz: 1.7, ry: sry, c: pick([0x2d7a46, 0x1f6f8b, 0xb03a2e, 0xe0a72a]) });
+          kiosks.push({ x: sx2, y: 2.24, z: sz2, sx: 2.1, sy: 0.30, sz: 1.9, ry: sry, c: 0xf0efe6 });
+          kiosks.push({ x: sx2 + SP.n.x * sd * -0.9, y: 1.35, z: sz2 + SP.n.z * sd * -0.9, sx: 0.10, sy: 0.75, sz: 1.2, ry: sry, c: 0x1a2028 });
+        }
+      }
+    }
+    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), crates, true, true);
+    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), cartB, true, false);
+    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), canop, false, false);
+    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), cwheels, false, false);
+    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), kiosks, true, false);
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), pots, true, false);
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), plinths, true, false);
     // buildings split into 4 facade-texture buckets (4 draw calls total)
@@ -5947,6 +5987,21 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
         { g: BOX, p: [0, 1.1, -1.25], s: [1.4, 0.7, 0.1], c: 0x14603d }
       ]);
     }
+    if (kind === 8) { // small truck / pickup with a load bed
+      return mergeParts([
+        { g: BOX, p: [0, 0.72, 0.55], s: [1.95, 0.95, 2.4], c: 0xe8e4d8 },
+        { g: BOX, p: [0, 1.45, 0.35], s: [1.80, 0.70, 1.9], c: 0x8fb0c4 },
+        { g: BOX, p: [0, 0.62, -1.55], s: [1.95, 0.30, 2.0], c: 0x9a9086 },
+        { g: BOX, p: [0, 1.05, -1.55], s: [1.95, 0.60, 0.10], c: 0xb9b0a4 },
+        { g: BOX, p: [0, 1.55, -1.6], s: [1.55, 0.70, 1.5], c: 0x6d5a44 },
+        { g: BOX, p: [0.80, 0.80, 1.72], s: [0.28, 0.20, 0.06], c: 0xfff3c4 },
+        { g: BOX, p: [-0.80, 0.80, 1.72], s: [0.28, 0.20, 0.06], c: 0xfff3c4 },
+        { g: CYL, p: [0.92, 0.42, 1.45], s: [0.42, 0.26, 0.42], r: [0, 0, Math.PI / 2], c: 0x17181c },
+        { g: CYL, p: [-0.92, 0.42, 1.45], s: [0.42, 0.26, 0.42], r: [0, 0, Math.PI / 2], c: 0x17181c },
+        { g: CYL, p: [0.92, 0.42, -1.45], s: [0.42, 0.26, 0.42], r: [0, 0, Math.PI / 2], c: 0x17181c },
+        { g: CYL, p: [-0.92, 0.42, -1.45], s: [0.42, 0.26, 0.42], r: [0, 0, Math.PI / 2], c: 0x17181c }
+      ]);
+    }
     return mergeParts([
       { g: BOX, p: [0, 0.62, 0], s: [1.85, 0.62, 4.3], c: bodyC },
       { g: BOX, p: [0, 1.18, -0.25], s: [1.7, 0.62, 2.1], c: bodyC },
@@ -5955,12 +6010,16 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
       { g: BOX, p: [0.7, 0.66, 2.16], s: [0.34, 0.18, 0.06], c: 0xfff3c4 },
       { g: BOX, p: [-0.7, 0.66, 2.16], s: [0.34, 0.18, 0.06], c: 0xfff3c4 },
       { g: BOX, p: [0.7, 0.66, -2.16], s: [0.34, 0.18, 0.06], c: 0xff3b2a },
-      { g: BOX, p: [-0.7, 0.66, -2.16], s: [0.34, 0.18, 0.06], c: 0xff3b2a }
+      { g: BOX, p: [-0.7, 0.66, -2.16], s: [0.34, 0.18, 0.06], c: 0xff3b2a },
+      { g: CYL, p: [0.90, 0.36, 1.40], s: [0.36, 0.22, 0.36], r: [0, 0, Math.PI / 2], c: 0x17181c },
+      { g: CYL, p: [-0.90, 0.36, 1.40], s: [0.36, 0.22, 0.36], r: [0, 0, Math.PI / 2], c: 0x17181c },
+      { g: CYL, p: [0.90, 0.36, -1.40], s: [0.36, 0.22, 0.36], r: [0, 0, Math.PI / 2], c: 0x17181c },
+      { g: CYL, p: [-0.90, 0.36, -1.40], s: [0.36, 0.22, 0.36], r: [0, 0, Math.PI / 2], c: 0x17181c }
     ]);
   }
   function buildTraffic() {
-    for (var i = 0; i < 11; i++) {
-      var kind = rndi(0, 7);
+    for (var i = 0; i < 14; i++) {
+      var kind = i % 9;
       var mesh = new THREE.Mesh(carGeo(kind), vcMat());
       mesh.castShadow = true;
       scene.add(mesh);
@@ -5969,7 +6028,7 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
         s: rnd(0, trackLen),
         lat: pick([-3.4, -1.7, 0, 1.7, 3.4]),
         spd: rnd(9, 19),
-        len: kind === 6 ? 5.4 : 4.4,
+        len: kind === 6 ? 5.4 : (kind === 8 ? 5.2 : 4.4),
         wid: kind === 6 ? 2.2 : 2.0,
         cool: 0
       });
@@ -6115,6 +6174,8 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
   }
 
   function update(dt) {
+    _pf.n++;
+    if (_pf.n % 20 === 0) { try { document.documentElement.setAttribute('data-perf', (renderer.info.render.calls) + 'calls ' + (renderer.info.render.triangles) + 'tris'); } catch (e) {} }
     if (state === 'pause') return;
 
     if (state === 'menu') {
@@ -6828,7 +6889,7 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
       var tx = i % PED_NTEX;
       PEDS.push({
         idx: i, s: Math.random() * trackLen, side: Math.random() < 0.5 ? -1 : 1,
-        lat: 0, spd: rnd(1.1, 2.2) * (Math.random() < 0.5 ? -1 : 1),
+        lat: 0, spd: (Math.random() < 0.22 ? 0 : rnd(1.1, 2.2)) * (Math.random() < 0.5 ? -1 : 1),
         t: Math.random() * 6, cool: 0, cross: (i % 6 === 0),
         kid: kid, tx: tx, slot: Math.floor(i / PED_NTEX),
         h: kid ? rnd(1.02, 1.18) : rnd(1.62, 1.82),
@@ -7542,6 +7603,57 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
       bRadioEl.classList.toggle('act', radioOn);
     });
   }
+  // ---- cities: القاهرة / الجيزة / الإسكندرية ----
+  var CITY = parseInt(store.get('city', '0'), 10) || 0;
+  var CITY_NAMES = ['القاهرة — وسط البلد', 'الجيزة — الهرم', 'الإسكندرية — الكورنيش'];
+  var SEA = null, PYR = null;
+  try {
+    SEA = new THREE.Mesh(new THREE.PlaneGeometry(520, 320), new THREE.MeshPhongMaterial({ color: 0x2f6f9c, shininess: 90, specular: 0x9fd0ff }));
+    SEA.rotation.x = -Math.PI / 2; SEA.position.set(130, -0.30, 0); SEA.visible = false; scene.add(SEA);
+    PYR = new THREE.Group();
+    var pm2 = new THREE.MeshLambertMaterial({ color: 0xd9c9a3 });
+    var pg2 = new THREE.ConeGeometry(36, 32, 4);
+    var a1 = new THREE.Mesh(pg2, pm2); a1.position.set(165, 16, -70); PYR.add(a1);
+    var a2 = new THREE.Mesh(pg2, pm2); a2.position.set(205, 11, -6); a2.scale.setScalar(0.70); PYR.add(a2);
+    var a3 = new THREE.Mesh(pg2, pm2); a3.position.set(175, 8, 55); a3.scale.setScalar(0.48); PYR.add(a3);
+    PYR.visible = false; scene.add(PYR);
+  } catch (e) {}
+  function applyCity(id) {
+    CITY = id; store.set('city', String(id));
+    var warm = id === 1, sea = id === 2;
+    if (SEA) SEA.visible = sea;
+    if (PYR) PYR.visible = warm;
+    if (GROUND) GROUND.material.color.setHex(sea ? 0x9a9686 : (warm ? 0xc9a86e : 0x8e8a82));
+    scene.fog.color.setHex(sea ? 0xcfdde6 : (warm ? 0xe6cf9f : 0xbcd6e8));
+    if (SKYDOME && SKYDOME.material) SKYDOME.material.color.setHex(sea ? 0x8fd0ee : (warm ? 0xf0d9a8 : 0x79c8f4));
+    var bs = document.querySelectorAll('[data-city]');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', parseInt(bs[i].getAttribute('data-city'), 10) === id);
+  }
+  var cityBtns = document.querySelectorAll('[data-city]');
+  for (var cb = 0; cb < cityBtns.length; cb++) {
+    cityBtns[cb].addEventListener('click', function () {
+      var id = parseInt(this.getAttribute('data-city'), 10) || 0;
+      applyCity(id);
+      toast('المدينة: ' + CITY_NAMES[id], '#bfe9ff');
+      beep(520, 0.06, 'square', 0.05);
+    });
+  }
+  var _cm = /[?&]city=(\d)/.exec(location.search);
+  if (_cm) CITY = parseInt(_cm[1], 10) || 0;
+  applyCity(CITY);
+  // ---- perf probe ----
+  var _pf = { t: performance.now(), n: 0 };
+  window.__perf = { fps: 0, calls: 0, tris: 0 };
+  setInterval(function () {
+    var now = performance.now();
+    var f = (_pf.n * 1000) / Math.max(1, now - _pf.t);
+    window.__perf.fps = Math.round(f);
+    try {
+      window.__perf.calls = renderer.info.render.calls;
+      window.__perf.tris = renderer.info.render.triangles;
+    } catch (e) {}
+    _pf.t = now; _pf.n = 0;
+  }, 1000);
   var camDist = 1, bCamEl = document.getElementById('bCam');
   if (bCamEl) bCamEl.addEventListener('click', function () {
     camDist = camDist === 1 ? 1.45 : (camDist === 1.45 ? 0.78 : 1);
