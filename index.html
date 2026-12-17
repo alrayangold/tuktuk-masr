@@ -26,9 +26,9 @@
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   #topbar{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;
     display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-  .stat{padding:4px 11px;color:#fff;min-width:70px}
+  .stat{padding:3px 10px;color:#fff;min-width:62px}
   .stat small{display:block;font-size:8.5px;font-weight:700;letter-spacing:.7px;opacity:.55}
-  .stat b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+  .stat b{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
   #sMoney{text-align:right}#sMoney b{color:#ffd75e}
   #sScore{text-align:left}#sScore b{color:#bfe9ff}
   #bPause{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
@@ -36,9 +36,9 @@
     display:flex;align-items:center;justify-content:center;
     background:linear-gradient(180deg,rgba(20,24,36,.85),rgba(8,10,16,.8));
     border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 14px rgba(0,0,0,.45)}
-  #chips{position:absolute;top:calc(58px + env(safe-area-inset-top));left:8px;right:8px;
-    display:flex;justify-content:space-between;gap:6px;font-size:10px;color:#dfe6ff}
-  .chip{padding:3px 9px;border-radius:10px;font-weight:700;display:flex;gap:4px;align-items:center;white-space:nowrap}
+  #chips{position:absolute;top:calc(54px + env(safe-area-inset-top));left:8px;right:8px;
+    display:flex;justify-content:space-between;gap:6px;font-size:9.5px;color:#dfe6ff}
+  .chip{padding:2px 8px;border-radius:9px;font-weight:700;display:flex;gap:4px;align-items:center;white-space:nowrap}
   #lvlLine{display:block;font-size:9px;font-weight:700;letter-spacing:0;opacity:.85;margin-top:1px;color:#9ff0c8}
   #lvlLine b,#lvlLine span{font-size:9px;font-weight:800;display:inline}
   #cFuel b{color:#ffd75e;font-size:12px}
@@ -63,51 +63,45 @@
     pointer-events:none;opacity:0;transition:opacity .35s;
     background:linear-gradient(180deg,rgba(6,8,14,0) 0%,rgba(6,8,14,.55) 26%,rgba(4,5,10,.92) 100%)}
   #dash.on{opacity:1}
-  #wheel{position:absolute;left:6px;bottom:calc(10px + env(safe-area-inset-bottom));
-    width:132px;height:132px;pointer-events:auto;touch-action:none}
-  #wheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
-  #pedals{position:absolute;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));
-    display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
-  .pedal{width:66px;height:88px;border-radius:16px 16px 20px 20px;position:relative;
-    background:linear-gradient(180deg,#2b3040,#12151f);
-    border:1.5px solid rgba(255,255,255,.22);
-    box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);
-    display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;
-    color:#cfd8ff;font-size:10px;font-weight:800;letter-spacing:.4px}
-  .pedal::after{content:"";position:absolute;inset:10px 12px 26px;border-radius:8px;
-    background:repeating-linear-gradient(180deg,rgba(255,255,255,.16) 0 3px,transparent 3px 8px)}
-  .pedal.act{transform:translateY(3px);border-color:rgba(120,255,190,.6);
-    box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 22px rgba(80,240,170,.35)}
-  #bBrake{background:linear-gradient(180deg,#4a2230,#1d0d13);border-color:rgba(255,150,150,.35)}
-  #bBrake.act{border-color:rgba(255,120,120,.85);box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 22px rgba(255,90,90,.4)}
-  #bHorn{position:absolute;right:16px;bottom:calc(114px + env(safe-area-inset-bottom));
-    width:56px;height:56px;border-radius:50%;pointer-events:auto;font-size:10px;font-weight:900;color:#fff;
+  #pedals{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));
+    display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+  .bigBtn{pointer-events:auto;display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:900;color:#eafff5;border-radius:22px;letter-spacing:.4px;
+    box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22);
+    user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .06s,filter .06s}
+  #bGas{width:152px;height:94px;background:linear-gradient(180deg,#20a068,#0c5436);
+    border:2px solid rgba(140,255,200,.5);text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  #bBrake{width:110px;height:78px;font-size:15px;background:linear-gradient(180deg,#8d3549,#3c1520);
+    border:2px solid rgba(255,150,160,.42)}
+  .bigBtn.act{transform:translateY(3px) scale(.985);filter:brightness(1.18)}
+  #bHorn{position:absolute;right:26px;bottom:calc(116px + env(safe-area-inset-bottom));
+    width:50px;height:50px;border-radius:50%;pointer-events:auto;font-size:10px;font-weight:900;color:#fff;
     background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.22),rgba(0,0,0,.35));
     border:1.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;
     box-shadow:0 6px 16px rgba(0,0,0,.5)}
   #bHorn.act{background:radial-gradient(circle at 50% 30%,rgba(255,232,150,.7),rgba(255,170,40,.35))}
 
-  #cluster{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
-    width:100px;height:130px;padding:5px 0 6px;border-radius:15px 15px 20px 20px;pointer-events:none;
+  #cluster{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
+    width:84px;height:100px;padding:4px 0 5px;border-radius:15px 15px 20px 20px;pointer-events:none;
     background:linear-gradient(180deg,rgba(14,18,28,.93),rgba(6,8,14,.97));
     border:1px solid rgba(255,255,255,.13);box-shadow:0 8px 24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1);
     display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-  #dial{position:relative;width:78px;height:78px;margin:0}
-  #dial svg{width:78px;height:78px;display:block}
+  #dial{position:relative;width:62px;height:62px;margin:0}
+  #dial svg{width:62px;height:62px;display:block}
   #spdVal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-size:15px;line-height:1.05;font-weight:900;color:#eaf4ff;margin:0;
+    font-size:13px;line-height:1.05;font-weight:900;color:#eaf4ff;margin:0;
     font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(120,255,190,.35)}
   #spdVal small{display:block;font-size:7px;opacity:.55;font-weight:700;margin:1px 0 0}
-  #dmgWrap{width:80px;margin-top:4px}
+  #dmgWrap{width:68px;margin-top:3px}
   #dmgBar{height:4px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
   #dmgFill{height:100%;width:100%;border-radius:5px;background:linear-gradient(90deg,#2fbf74,#6ef2b0);transition:width .2s}
   #gearRow{display:none}
-  #bars{width:80px;margin-top:5px;display:flex;flex-direction:column;gap:3px}
+  #bars{width:68px;margin-top:4px;display:flex;flex-direction:column;gap:2px}
     .bar{display:flex;align-items:center;gap:4px;font-size:7px;font-weight:800;color:#9fb0cc}
   .bar i{font-style:normal;width:19px;opacity:.75}
   .bar span{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
   .bar span b{display:block;height:100%;width:100%;border-radius:4px;transition:width .2s}
-  #mm{position:absolute;top:calc(92px + env(safe-area-inset-top));left:8px;width:78px;height:78px;
+  #mm{position:absolute;top:calc(86px + env(safe-area-inset-top));left:8px;width:66px;height:66px;
     border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(8,10,16,.6);
     box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none}
   /* ---------------- phone / orders ---------------- */
@@ -242,21 +236,6 @@
   </div>
 
   <div id="dash">
-    <div id="wheel">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="56" fill="#0c0f16" stroke="#2a3142" stroke-width="4"/>
-        <circle cx="60" cy="60" r="47" fill="none" stroke="#39415a" stroke-width="9"/>
-        <circle cx="60" cy="60" r="47" fill="none" stroke="#8ef0c0" stroke-width="2" opacity=".55"/>
-        <g stroke="#5c6684" stroke-width="9" stroke-linecap="round">
-          <line x1="60" y1="60" x2="60" y2="18"/>
-          <line x1="60" y1="60" x2="24" y2="82"/>
-          <line x1="60" y1="60" x2="96" y2="82"/>
-        </g>
-        <circle cx="60" cy="60" r="15" fill="#1b2130" stroke="#4b5570" stroke-width="3"/>
-        <circle cx="60" cy="60" r="5" fill="#8ef0c0" opacity=".8"/>
-        <path d="M60 8 L60 16" stroke="#ffd75e" stroke-width="3" stroke-linecap="round"/>
-      </svg>
-    </div>
     <div id="cluster">
       <div id="dial">
         <svg viewBox="0 0 100 100">
@@ -276,8 +255,8 @@
       <div id="gearRow"><span>حالة العربية</span><span id="gearTxt">D</span></div>
     </div>
     <div id="pedals">
-      <div class="pedal" id="bBrake">فرامل</div>
-      <div class="pedal" id="bGas">بنزين</div>
+      <div class="bigBtn" id="bBrake">يرجع</div>
+      <div class="bigBtn" id="bGas">يقدّم</div>
     </div>
     <div id="bHorn">كلاكس</div>
   </div>
@@ -316,7 +295,7 @@
     </div>
     <div class="badge">● شغالة من غير نت</div>
     <div class="best" id="bestLine"></div>
-    <div class="how">لفّ الطارة يمين وشمال · <b>بنزين</b> و<b>فرامل</b><br>التوك توك بيمشي لوحده، إنت بس تسوق</div>
+    <div class="how">اسحب بإصبعك يمين وشمال عشان تلف · <b>يقدّم</b> و<b>يرجع</b><br>التوك توك بيمشي لوحده، إنت بس تسوق</div>
   </div>
 
   <div class="screen" id="levels">
@@ -1488,12 +1467,15 @@
     var maxS = maxNow();
     var throttle = gas && fuel > 0;
     if (throttle) player.spd += CFG.accel * dt * (energy < 18 ? 0.8 : 1);
-    else player.spd -= CFG.coast * dt;
-    if (brake) player.spd -= CFG.brakeDec * dt;
-    player.spd = clamp(player.spd, 0, maxS);
+    else if (!brake) player.spd -= CFG.coast * dt;
+    if (brake) {
+      if (player.spd > 0.5) player.spd = Math.max(0, player.spd - CFG.brakeDec * dt);
+      else player.spd = Math.max(-4.6, player.spd - 7.5 * dt);
+    }
+    player.spd = clamp(player.spd, -4.6, maxS);
 
     var sp = player.spd / CFG.maxSpeed;
-    player.steer += (steerTarget - player.steer) * clamp(dt * 9, 0, 1);
+    player.steer += (steerTarget - player.steer) * clamp(dt * 6.5, 0, 1);
     var steerRate = 6.2 * (0.25 + 0.75 * clamp(player.spd / 9, 0, 1));
     player.lat += player.steer * steerRate * dt;
     var lim = CFG.roadW / 2 - 1.05;
@@ -1501,11 +1483,11 @@
     if (player.lat < -lim) { player.lat = -lim; }
 
     player.s += player.spd * dt;
-    distM += player.spd * dt * 0.9;
+    distM += Math.max(0, player.spd) * dt * 0.9;
 
     // fuel + energy
-    fuel = Math.max(0, fuel - (0.26 + 0.62 * sp) * dt * (throttle ? 1 : 0.22));
-    energy = Math.max(0, energy - (0.16 + 0.34 * sp) * dt);
+    fuel = Math.max(0, fuel - (0.26 + 0.62 * Math.max(0, sp)) * dt * (throttle ? 1 : 0.22));
+    energy = Math.max(0, energy - (0.16 + 0.34 * Math.max(0, sp)) * dt);
     if (fuel <= 0 && !fuelWarned) { fuelWarned = true; toast('خلص البنزين — روح المحطة', '#ff9a6a'); beep(140, 0.25, 'sawtooth', 0.1); }
     if (fuel > 1) fuelWarned = false;
 
@@ -1749,7 +1731,7 @@
       var cf = document.getElementById('cFuel');
       if (cf) cf.className = 'glass chip' + (fuel < 20 ? ' low' : '');
     }
-    var kmh = Math.round(player.spd / CFG.maxSpeed * 120);
+    var kmh = Math.round(Math.abs(player.spd) / CFG.maxSpeed * 120);
     var fEl = document.getElementById('fuelFill'), eEl = document.getElementById('energyFill');
     if (fEl) {
       fEl.style.width = clamp(fuel, 0, 100) + '%';
@@ -1758,7 +1740,7 @@
       eEl.style.background = energy < 20 ? 'linear-gradient(90deg,#e0503a,#ff9a6a)' : 'linear-gradient(90deg,#2fbf74,#6ef2b0)';
     }
     mmDraw();
-    elSpd.innerHTML = kmh + '<small>كم/س</small>';
+    elSpd.innerHTML = (player.spd < -0.4 ? 'R ' : '') + kmh + '<small>كم/س</small>';
     var frac = clamp(player.spd / CFG.maxSpeed, 0, 1);
     elArc.setAttribute('stroke-dashoffset', String(188 * (1 - frac)));
     elDmg.style.width = clamp(100 - damage * 9, 0, 100) + '%';
@@ -2529,34 +2511,29 @@
   }
 
   // ---------------- input ----------------
-  var steerTarget = 0, wheelAngle = 0;
-  var wheelEl = document.getElementById('wheel');
-  var dragging = false, dragStartAngle = 0, dragStartSteer = 0;
-  function centerOf(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
-  function angleOf(e, c) { return Math.atan2(e.clientY - c.y, e.clientX - c.x); }
-  wheelEl.addEventListener('pointerdown', function (e) {
-    e.preventDefault();
-    dragging = true;
-    var c = centerOf(wheelEl);
-    dragStartAngle = angleOf(e, c);
-    dragStartSteer = wheelAngle;
-    try { wheelEl.setPointerCapture(e.pointerId); } catch (err) {}
-  });
-  wheelEl.addEventListener('pointermove', function (e) {
+  var steerTarget = 0, steerShown = 0;
+  var dragging = false, dragId = null, dragX0 = 0, dragSteer0 = 0;
+  function inControlZone(t) {
+    return !!(t && t.closest && t.closest('#dash, #hud, #phoneBtn, #phone, #place, .screen, button'));
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (state !== 'play' || dragging || inControlZone(e.target)) return;
+    dragging = true; dragId = e.pointerId; dragX0 = e.clientX; dragSteer0 = steerTarget;
+  }, { passive: true });
+  document.addEventListener('pointermove', function (e) {
+    if (!dragging || e.pointerId !== dragId) return;
+    var dx = e.clientX - dragX0;
+    steerTarget = clamp(dragSteer0 + dx / 120, -1, 1);
+    if (Math.abs(dx) > 8 && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  function endDrag(e) {
     if (!dragging) return;
-    e.preventDefault();
-    var c = centerOf(wheelEl);
-    var a = angleOf(e, c);
-    var d = a - dragStartAngle;
-    while (d > Math.PI) d -= Math.PI * 2;
-    while (d < -Math.PI) d += Math.PI * 2;
-    wheelAngle = clamp(dragStartSteer + d * 1.6, -2.6, 2.6);
-    steerTarget = clamp(wheelAngle / 2.2, -1, 1);
-  });
-  function endDrag() { if (!dragging) return; dragging = false; steerTarget = 0; }
-  wheelEl.addEventListener('pointerup', endDrag);
-  wheelEl.addEventListener('pointercancel', endDrag);
-  window.addEventListener('pointerup', endDrag);
+    if (e && e.pointerId !== undefined && e.pointerId !== dragId) return;
+    dragging = false; dragId = null; steerTarget = 0;
+  }
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+  window.addEventListener('blur', endDrag);
 
   function holdButton(el, on, off) {
     var active = false;
@@ -2592,7 +2569,7 @@
     if (lv) selLevel = clamp(lv, 1, LVLS.length);
     store.set('lvl', selLevel);
     resetRun(selLevel);
-    gas = false; brake = false; steerTarget = 0; wheelAngle = 0;
+    gas = false; brake = false; steerTarget = 0;
     show('');
     document.getElementById('hud').classList.add('on');
     document.getElementById('dash').classList.add('on');
@@ -2806,9 +2783,6 @@
       }
     }
     update(dt);
-    if (dragging) wheelAngle += (steerTarget * 2.2 - wheelAngle) * clamp(dt * 4, 0, 1);
-    else wheelAngle += (0 - wheelAngle) * clamp(dt * 6, 0, 1);
-    wheelEl.style.transform = 'rotate(' + (wheelAngle * 0.62) + 'rad)';
     renderer.domElement.style.filter = flashT > 0 ? 'brightness(' + (1 + flashT * 2) + ')' : 'none';
     if (phoneBtnEl) phoneBtnEl.style.display = (state === 'play') ? 'flex' : 'none';
     if (state !== 'play' && phoneEl && phoneEl.classList.contains('on')) closePhone();
@@ -2873,6 +2847,24 @@
   }, 1400);
   if (/[?&]at=bump/.test(q)) setTimeout(function () { player.s = (BUMPS[0] - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
   if (/[?&]at=light/.test(q)) setTimeout(function () { player.s = (LIGHTS[0].s - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
+  if (/[?&]drive=1/.test(q)) { startGame(1); gas = true; }
+  if (/[?&]steertest=1/.test(q)) setTimeout(function () {
+    var log = [], lat0 = player.lat, i;
+    gas = true; brake = false; steerTarget = 1;
+    for (i = 0; i < 100; i++) update(1 / 60);
+    log.push('right:' + (player.lat - lat0).toFixed(2));
+    steerTarget = -1;
+    for (i = 0; i < 140; i++) update(1 / 60);
+    log.push('left:' + (player.lat - lat0).toFixed(2));
+    steerTarget = 0;
+    for (i = 0; i < 70; i++) update(1 / 60);
+    log.push('center:' + (player.lat - lat0).toFixed(2));
+    gas = false; brake = true;
+    for (i = 0; i < 160; i++) update(1 / 60);
+    log.push('reverseSpd:' + player.spd.toFixed(2));
+    brake = false;
+    document.title = 'STEER ' + log.join(' ');
+  }, 1800);
   if (/[?&]still=1/.test(q)) setTimeout(function () { gas = false; brake = true; player.spd = 0; setTimeout(function () { brake = false; }, 400); }, 300);
   if (/[?&]jobtest=1/.test(q)) setTimeout(function () {
     if (!ORDERS.length) return;
