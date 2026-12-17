@@ -674,6 +674,7 @@
     spawnFare();
     spawnFare();
     pal = PALETTES[0];
+    rebuildTheme();
   }
 
   var pal = PALETTES[0];
@@ -690,6 +691,7 @@
   function levelUp() {
     level++;
     pal = PALETTES[(level - 1) % PALETTES.length];
+    rebuildTheme();
     spawnTraffic(5);
     document.getElementById('lvlV').textContent = level;
     toast('مستوى ' + level + ' 🛺', '#8ef0c0');
@@ -906,6 +908,26 @@
 
   // ---------------- rendering ----------------
   var SKY = null;
+  var G = {};
+  var COL_L = null, COL_D = null;
+
+  function rebuildTheme() {
+    COL_L = { road: pal.road, grass: pal.grass, rumble: pal.rumbleA, lane: pal.lane };
+    COL_D = { road: pal.road2, grass: pal.grass2, rumble: pal.rumbleB, lane: null };
+    var g = ctx.createLinearGradient(0, 0, 0, H * 0.62);
+    g.addColorStop(0, pal.skyTop); g.addColorStop(0.55, pal.skyMid); g.addColorStop(1, pal.skyLow);
+    G.sky = g;
+    var sx = W * 0.72, sy = H * 0.2, sr = W * 0.075;
+    var gg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 3.4);
+    gg.addColorStop(0, pal.sunGlow); gg.addColorStop(1, 'rgba(0,0,0,0)');
+    G.sun = gg;
+    var hz = ctx.createLinearGradient(0, H * 0.42, 0, H * 0.62);
+    hz.addColorStop(0, 'rgba(0,0,0,0)'); hz.addColorStop(1, pal.haze);
+    G.haze = hz;
+    var vg = ctx.createRadialGradient(W / 2, H * 0.52, H * 0.3, W / 2, H * 0.52, H * 0.9);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.3)');
+    G.vig = vg;
+  }
 
   function buildSky() {
     SKY = mk(1024, 200, function (x, w, h) {
@@ -955,6 +977,7 @@
     cameraDepth = 1 / Math.tan((fov / 2) * Math.PI / 180);
     playerZ = CFG.cameraHeight * cameraDepth;
     buildSky();
+    rebuildTheme();
   }
 
   function project(p, cameraX, cameraY, cameraZ) {
@@ -975,13 +998,7 @@
   }
 
   function segColors(seg) {
-    var light = (seg.color === COLORS.LIGHT);
-    return {
-      road: light ? pal.road : pal.road2,
-      grass: light ? pal.grass : pal.grass2,
-      rumble: light ? pal.rumbleA : pal.rumbleB,
-      lane: light ? pal.lane : null
-    };
+    return seg.color === COLORS.LIGHT ? COL_L : COL_D;
   }
 
   function renderSegment(x1, y1, w1, x2, y2, w2, fog, col, n) {
@@ -1017,19 +1034,12 @@
   }
 
   function drawSky() {
-    var g = ctx.createLinearGradient(0, 0, 0, H * 0.62);
-    g.addColorStop(0, pal.skyTop);
-    g.addColorStop(0.55, pal.skyMid);
-    g.addColorStop(1, pal.skyLow);
-    ctx.fillStyle = g;
+    ctx.fillStyle = G.sky;
     ctx.fillRect(0, 0, W, H * 0.62);
 
     // sun / moon
     var sx = W * 0.72, sy = H * 0.2, sr = W * 0.075;
-    var gg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 3.4);
-    gg.addColorStop(0, pal.sunGlow);
-    gg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = gg;
+    ctx.fillStyle = G.sun;
     ctx.fillRect(sx - sr * 3.4, sy - sr * 3.4, sr * 6.8, sr * 6.8);
     ctx.fillStyle = pal.sun;
     ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 6.3); ctx.fill();
@@ -1047,10 +1057,7 @@
     }
 
     // haze band at the horizon
-    var hz = ctx.createLinearGradient(0, H * 0.42, 0, H * 0.62);
-    hz.addColorStop(0, 'rgba(0,0,0,0)');
-    hz.addColorStop(1, pal.haze);
-    ctx.fillStyle = hz;
+    ctx.fillStyle = G.haze;
     ctx.fillRect(0, H * 0.42, W, H * 0.22);
   }
 
@@ -1227,10 +1234,7 @@
     }
 
     // vignette
-    var vg = ctx.createRadialGradient(W / 2, H * 0.52, H * 0.3, W / 2, H * 0.52, H * 0.9);
-    vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,0.3)');
-    ctx.fillStyle = vg;
+    ctx.fillStyle = G.vig;
     ctx.fillRect(0, 0, W, H);
   }
 
