@@ -4566,6 +4566,7 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
 } )();
 
 </script><script>
+window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+l);document.title='ERR '+window.__ERRS.join(' | ');}catch(e){}};
 /* ريان مصر — 3D build (WebGL / three.js inlined offline) */
 (function () {
   'use strict';
@@ -5359,7 +5360,7 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
         pots.push({ x: SV.p.x + SV.n.x * voff, y: 0.42, z: SV.p.z + SV.n.z * voff,
           sx: 0.85, sy: 0.55, sz: 0.85, ry: vry, c: 0x6b4a2f });
         pots.push({ x: SV.p.x + SV.n.x * voff, y: 1.0, z: SV.p.z + SV.n.z * voff,
-          sx: 1.15, sy: 0.75, sz: 1.15, ry: vry, c: 0x3f7a3a });
+          sx: 0.92, sy: 0.60, sz: 0.92, ry: vry, c: 0x2f5a30 });
       }
     }
     // street-market props: produce crates, food carts, kiosks
@@ -5556,17 +5557,17 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
         });
       }
     }
-    for (var pk2 = 0; pk2 < 26; pk2++) {
+    for (var pk2 = 0; pk2 < 22; pk2++) {
       var Sp = SAMP[Math.floor(Math.random() * NS)];
       var sd2 = Math.random() < 0.5 ? -1 : 1;
-      var off3 = sd2 * (half - 1.05);
+      var off3 = sd2 * (half + CFG.kerbW + 1.35);
       var ccol = [0xd8d8dc, 0x2c3e50, 0xb03a2e, 0x3f6b8a, 0xe6e6e2, 0x7d5a3c][pk2 % 6];
-      var pr = Math.atan2(Sp.t.x, Sp.t.z);
+      var pr = Math.atan2(Sp.t.x, Sp.t.z) + (Math.random() < 0.5 ? 0 : Math.PI);
       var px3 = Sp.p.x + Sp.n.x * off3, pz3 = Sp.p.z + Sp.n.z * off3;
-      parked.push({ x: px3, y: 0.48, z: pz3, sx: 1.82, sy: 0.78, sz: 4.1, ry: pr, c: ccol });
-      parked.push({ x: px3, y: 1.08, z: pz3, sx: 1.62, sy: 0.6, sz: 2.1, ry: pr, c: 0x33404f });
+      parked.push({ x: px3, y: 0.02, z: pz3, sx: 1, sy: 1, sz: 1, ry: pr, c: ccol });
     }
-    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), parked, true, false);
+    var parkIm = addInstanced(carGeo(0), vcMat(), parked, true, false);
+    window.__PARK = { im: parkIm, list: parked, hidden: [] };
     for (var wp = 0; wp < NS; wp += 26) {
       var Sw = SAMP[wp];
       for (var sideW = -1; sideW <= 1; sideW += 2) {
@@ -5770,6 +5771,30 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
         capT.position.set(0, 2.34, -0.11); TUK.add(capT);
         var capB = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.05, 12), chrome);
         capB.position.set(0, 0.06, -0.11); TUK.add(capB);
+        var seatMat = new THREE.MeshPhongMaterial({ color: 0x33200f, shininess: 14, specular: 0x1a120c });
+        // dark vinyl interior shell: hides the model's green cabin trim, shows as
+        // headliner + far wall from outside because only back faces render
+        var shellMat = new THREE.MeshLambertMaterial({ color: 0x241d18, side: THREE.BackSide });
+        
+        var shell = new THREE.Mesh(new THREE.BoxGeometry(1.20, 1.52, 1.80), shellMat);
+        shell.position.set(0, 0.94, -0.35); TUK.add(shell);
+        var shell2 = new THREE.Mesh(new THREE.BoxGeometry(0.70, 1.02, 0.62), shellMat);
+        shell2.position.set(0, 0.71, 0.74); TUK.add(shell2);
+        // brown leather driver seat (covers the model's own seat cushion)
+        var seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.60, 0.74), seatMat);
+        seat.position.set(0, 0.50, 0.84); seat.castShadow = true; TUK.add(seat);
+        var seatBk = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.40, 0.14), seatMat);
+        seatBk.position.set(0, 0.97, 0.46); TUK.add(seatBk);
+        // rear passenger bench (brown leather)
+        var seat3 = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.22, 0.58), seatMat);
+        seat3.position.set(0, 0.74, -1.02); TUK.add(seat3);
+        var seat3b = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.50, 0.13), seatMat);
+        seat3b.position.set(0, 1.06, -1.32); TUK.add(seat3b);
+        // rear passenger bench
+        var seat3 = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.24, 0.60), seatMat);
+        seat3.position.set(0, 0.72, -1.05); TUK.add(seat3);
+        var seat3b = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.54, 0.14), seatMat);
+        seat3b.position.set(0, 1.06, -1.36); TUK.add(seat3b);
         window.CABPOLE = pole;
         window.CABPANEL = panel;
       } catch (e) {}
@@ -5878,6 +5903,12 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
                 if (r > 200 && g2 > 140 && b2 < 100) {
                   var t2 = 20 + l * 95;
                   a2[i] = t2; a2[i + 1] = t2; a2[i + 2] = t2 * 1.10;
+                } else if (g2 > r * 1.04 && g2 > b2 * 1.08 && l > 0.56) {
+                  // light green = the model's interior trim / seat -> dark brown leather
+                  var lb2 = 0.42 + l * 0.55;
+                  a2[i] = Math.min(255, 92 * lb2);
+                  a2[i + 1] = Math.min(255, 58 * lb2);
+                  a2[i + 2] = Math.min(255, 36 * lb2);
                 } else if (g2 > r * 1.04 && g2 > b2 * 1.08 && l > 0.03) {
                   var f = 0.52 + l * 0.86;
                   a2[i] = Math.min(255, 255 * f);
@@ -5906,6 +5937,9 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
             }
           });
           TUK.add(m);
+          try {
+            for (var t7 = 0; t7 < TUKTRAFFIC.length; t7++) TUKTRAFFIC[t7].add(m.clone());
+          } catch (e) {}
           try { document.documentElement.setAttribute('data-glbok', '1'); } catch (e) {}
           // --- remove the thin rod inside the cab (centre post) ---
           try {
@@ -5967,69 +6001,105 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
   // ---------------- traffic ----------------
   var TRAFFIC = [];
   function carGeo(kind) {
-    var bodyC = [0xd8d8dc, 0x2c3e50, 0xb03a2e, 0x3f6b8a, 0xe6e6e2, 0x7d5a3c][kind % 6];
+    var paint = [0xc9c9cc, 0x22303f, 0x7a2f28, 0x3d4f5f, 0xd9d6cc, 0x5b4a38][kind % 6];
+    var GLASS = 0x1b2733, TRIM = 0x14161c, LIGHT = 0xfff4cf, TAIL = 0xd8332a, BUMP = 0x2a2d34;
+    function B(p, sz, c, r) { return { g: BOX, p: p, s: sz, c: c, r: r }; }
+    function WHL(x, z, rad, w) { return { g: CYL, p: [x, rad, z], s: [rad, w, rad], r: [0, 0, Math.PI / 2], c: TRIM }; }
+    function RIM(x, z, rad) { return { g: CYL, p: [x, rad, z], s: [rad, 0.07, rad], r: [0, 0, Math.PI / 2], c: 0xb9bcc2 }; }
     if (kind === 6) { // microbus
       return mergeParts([
-        { g: BOX, p: [0, 1.05, 0], s: [2.0, 1.3, 5.2], c: 0xf0efe6 },
-        { g: BOX, p: [0, 1.62, 0.1], s: [1.9, 0.7, 4.4], c: 0x2b3a4a },
-        { g: BOX, p: [0, 0.5, 0], s: [2.02, 0.4, 5.0], c: 0x8a8f96 },
-        { g: BOX, p: [0.9, 0.95, 2.62], s: [0.3, 0.22, 0.1], c: 0xfff3c4 },
-        { g: BOX, p: [-0.9, 0.95, 2.62], s: [0.3, 0.22, 0.1], c: 0xfff3c4 },
-        { g: BOX, p: [0.9, 0.95, -2.62], s: [0.3, 0.22, 0.1], c: 0xff3b2a },
-        { g: BOX, p: [-0.9, 0.95, -2.62], s: [0.3, 0.22, 0.1], c: 0xff3b2a }
+        B([0, 1.06, 0], [1.98, 1.30, 5.10], 0xe9e7dd),
+        B([0, 1.72, -0.05], [1.92, 0.12, 5.00], 0xdcd9cf),
+        B([1.00, 1.42, -0.10], [0.03, 0.52, 4.20], GLASS),
+        B([-1.00, 1.42, -0.10], [0.03, 0.52, 4.20], GLASS),
+        B([0, 1.42, 2.52], [1.86, 0.58, 0.05], GLASS, [-0.20, 0, 0]),
+        B([0, 1.42, -2.56], [1.86, 0.52, 0.05], GLASS),
+        B([0, 0.42, 0], [2.00, 0.34, 5.06], BUMP),
+        B([0.80, 0.78, 2.56], [0.34, 0.16, 0.05], LIGHT),
+        B([-0.80, 0.78, 2.56], [0.34, 0.16, 0.05], LIGHT),
+        B([0.82, 0.86, -2.58], [0.30, 0.20, 0.05], TAIL),
+        B([-0.82, 0.86, -2.58], [0.30, 0.20, 0.05], TAIL),
+        WHL(0.94, 1.70, 0.40, 0.26), WHL(-0.94, 1.70, 0.40, 0.26),
+        WHL(0.94, -1.70, 0.40, 0.26), WHL(-0.94, -1.70, 0.40, 0.26),
+        RIM(0.96, 1.70, 0.19), RIM(-0.96, 1.70, 0.19),
+        RIM(0.96, -1.70, 0.19), RIM(-0.96, -1.70, 0.19)
       ]);
     }
-    if (kind === 7) { // tuk tuk traffic
+    if (kind === 8) { // small truck
       return mergeParts([
-        { g: BOX, p: [0, 0.72, 0], s: [1.5, 0.7, 2.5], c: 0x1f8a58 },
-        { g: BOX, p: [0, 1.55, -0.1], s: [1.6, 0.14, 2.6], c: 0x2fb377 },
-        { g: BOX, p: [0, 1.15, 0.9], s: [1.3, 0.6, 0.1], c: 0x9fd8ff },
-        { g: BOX, p: [0, 1.1, -1.25], s: [1.4, 0.7, 0.1], c: 0x14603d }
+        B([0, 0.46, 0], [1.84, 0.26, 4.60], TRIM),
+        B([0, 1.08, 1.34], [1.94, 1.30, 1.76], 0xdfe2e0),
+        B([0, 1.40, 2.18], [1.74, 0.54, 0.05], GLASS, [-0.18, 0, 0]),
+        B([0.99, 1.40, 1.20], [0.03, 0.50, 1.10], GLASS),
+        B([-0.99, 1.40, 1.20], [0.03, 0.50, 1.10], GLASS),
+        B([0, 1.76, 1.30], [1.88, 0.10, 1.66], 0xd6d9d7),
+        B([0, 0.62, -1.05], [1.94, 0.18, 2.62], 0x8b8f94),
+        B([0.96, 0.98, -1.05], [0.06, 0.58, 2.62], 0xa8a49a),
+        B([-0.96, 0.98, -1.05], [0.06, 0.58, 2.62], 0xa8a49a),
+        B([0, 0.98, -2.34], [1.94, 0.58, 0.06], 0xa8a49a),
+        B([0, 0.44, 2.26], [1.90, 0.24, 0.10], BUMP),
+        B([0.72, 0.86, 2.24], [0.32, 0.16, 0.05], LIGHT),
+        B([-0.72, 0.86, 2.24], [0.32, 0.16, 0.05], LIGHT),
+        B([0.84, 0.92, -2.36], [0.26, 0.18, 0.05], TAIL),
+        B([-0.84, 0.92, -2.36], [0.26, 0.18, 0.05], TAIL),
+        WHL(0.90, 1.60, 0.38, 0.26), WHL(-0.90, 1.60, 0.38, 0.26),
+        WHL(0.90, -1.60, 0.38, 0.26), WHL(-0.90, -1.60, 0.38, 0.26),
+        RIM(0.92, 1.60, 0.18), RIM(-0.92, 1.60, 0.18),
+        RIM(0.92, -1.60, 0.18), RIM(-0.92, -1.60, 0.18)
       ]);
     }
-    if (kind === 8) { // small truck / pickup with a load bed
-      return mergeParts([
-        { g: BOX, p: [0, 0.72, 0.55], s: [1.95, 0.95, 2.4], c: 0xe8e4d8 },
-        { g: BOX, p: [0, 1.45, 0.35], s: [1.80, 0.70, 1.9], c: 0x8fb0c4 },
-        { g: BOX, p: [0, 0.62, -1.55], s: [1.95, 0.30, 2.0], c: 0x9a9086 },
-        { g: BOX, p: [0, 1.05, -1.55], s: [1.95, 0.60, 0.10], c: 0xb9b0a4 },
-        { g: BOX, p: [0, 1.55, -1.6], s: [1.55, 0.70, 1.5], c: 0x6d5a44 },
-        { g: BOX, p: [0.80, 0.80, 1.72], s: [0.28, 0.20, 0.06], c: 0xfff3c4 },
-        { g: BOX, p: [-0.80, 0.80, 1.72], s: [0.28, 0.20, 0.06], c: 0xfff3c4 },
-        { g: CYL, p: [0.92, 0.42, 1.45], s: [0.42, 0.26, 0.42], r: [0, 0, Math.PI / 2], c: 0x17181c },
-        { g: CYL, p: [-0.92, 0.42, 1.45], s: [0.42, 0.26, 0.42], r: [0, 0, Math.PI / 2], c: 0x17181c },
-        { g: CYL, p: [0.92, 0.42, -1.45], s: [0.42, 0.26, 0.42], r: [0, 0, Math.PI / 2], c: 0x17181c },
-        { g: CYL, p: [-0.92, 0.42, -1.45], s: [0.42, 0.26, 0.42], r: [0, 0, Math.PI / 2], c: 0x17181c }
-      ]);
-    }
+    // sedan / hatch (kinds 0-5)
     return mergeParts([
-      { g: BOX, p: [0, 0.62, 0], s: [1.85, 0.62, 4.3], c: bodyC },
-      { g: BOX, p: [0, 1.18, -0.25], s: [1.7, 0.62, 2.1], c: bodyC },
-      { g: BOX, p: [0, 1.22, 0.1], s: [1.55, 0.5, 1.6], c: 0x2a3340 },
-      { g: BOX, p: [0, 0.34, 0], s: [1.9, 0.24, 4.2], c: 0x1a1d24 },
-      { g: BOX, p: [0.7, 0.66, 2.16], s: [0.34, 0.18, 0.06], c: 0xfff3c4 },
-      { g: BOX, p: [-0.7, 0.66, 2.16], s: [0.34, 0.18, 0.06], c: 0xfff3c4 },
-      { g: BOX, p: [0.7, 0.66, -2.16], s: [0.34, 0.18, 0.06], c: 0xff3b2a },
-      { g: BOX, p: [-0.7, 0.66, -2.16], s: [0.34, 0.18, 0.06], c: 0xff3b2a },
-      { g: CYL, p: [0.90, 0.36, 1.40], s: [0.36, 0.22, 0.36], r: [0, 0, Math.PI / 2], c: 0x17181c },
-      { g: CYL, p: [-0.90, 0.36, 1.40], s: [0.36, 0.22, 0.36], r: [0, 0, Math.PI / 2], c: 0x17181c },
-      { g: CYL, p: [0.90, 0.36, -1.40], s: [0.36, 0.22, 0.36], r: [0, 0, Math.PI / 2], c: 0x17181c },
-      { g: CYL, p: [-0.90, 0.36, -1.40], s: [0.36, 0.22, 0.36], r: [0, 0, Math.PI / 2], c: 0x17181c }
+      B([0, 0.62, 0], [1.78, 0.50, 4.20], paint),
+      B([0, 0.34, 0], [1.72, 0.24, 4.06], TRIM),
+      B([0, 0.90, 1.28], [1.70, 0.18, 1.48], paint, [-0.06, 0, 0]),
+      B([0, 0.92, -1.56], [1.70, 0.16, 1.10], paint, [0.05, 0, 0]),
+      B([0, 1.16, -0.15], [1.64, 0.60, 2.12], paint),
+      B([0, 1.49, -0.15], [1.58, 0.09, 1.92], paint),
+      B([0.83, 1.20, -0.10], [0.03, 0.44, 1.86], GLASS),
+      B([-0.83, 1.20, -0.10], [0.03, 0.44, 1.86], GLASS),
+      B([0, 1.19, 0.94], [1.56, 0.56, 0.05], GLASS, [-0.60, 0, 0]),
+      B([0, 1.19, -1.22], [1.56, 0.50, 0.05], GLASS, [0.58, 0, 0]),
+      B([0, 0.66, 2.12], [0.96, 0.20, 0.05], TRIM),
+      B([0, 0.44, 2.14], [1.74, 0.20, 0.10], BUMP),
+      B([0, 0.44, -2.14], [1.74, 0.20, 0.10], BUMP),
+      B([0.60, 0.80, 2.10], [0.42, 0.16, 0.05], LIGHT),
+      B([-0.60, 0.80, 2.10], [0.42, 0.16, 0.05], LIGHT),
+      B([0.64, 0.86, -2.12], [0.36, 0.16, 0.05], TAIL),
+      B([-0.64, 0.86, -2.12], [0.36, 0.16, 0.05], TAIL),
+      B([0.94, 1.06, 0.70], [0.16, 0.09, 0.06], TRIM),
+      B([-0.94, 1.06, 0.70], [0.16, 0.09, 0.06], TRIM),
+      B([0.84, 1.02, 0.72], [0.14, 0.04, 0.04], TRIM),
+      B([-0.84, 1.02, 0.72], [0.14, 0.04, 0.04], TRIM),
+      WHL(0.86, 1.42, 0.36, 0.24), WHL(-0.86, 1.42, 0.36, 0.24),
+      WHL(0.86, -1.42, 0.36, 0.24), WHL(-0.86, -1.42, 0.36, 0.24),
+      RIM(0.88, 1.42, 0.17), RIM(-0.88, 1.42, 0.17),
+      RIM(0.88, -1.42, 0.17), RIM(-0.88, -1.42, 0.17)
     ]);
   }
+  var TUKTRAFFIC = [];
   function buildTraffic() {
     for (var i = 0; i < 14; i++) {
       var kind = i % 9;
-      var mesh = new THREE.Mesh(carGeo(kind), vcMat());
-      mesh.castShadow = true;
-      scene.add(mesh);
+      var mesh;
+      if (kind === 7) {
+        mesh = new THREE.Group();
+        mesh.scale.setScalar(0.78);
+        TUKTRAFFIC.push(mesh);
+        scene.add(mesh);
+      } else {
+        mesh = new THREE.Mesh(carGeo(kind), vcMat());
+        mesh.castShadow = true;
+        scene.add(mesh);
+      }
       TRAFFIC.push({
         mesh: mesh,
+        kind: kind,
         s: rnd(0, trackLen),
         lat: pick([-3.4, -1.7, 0, 1.7, 3.4]),
         spd: rnd(9, 19),
-        len: kind === 6 ? 5.4 : (kind === 8 ? 5.2 : 4.4),
-        wid: kind === 6 ? 2.2 : 2.0,
+        len: kind === 6 ? 5.4 : (kind === 8 ? 5.0 : (kind === 7 ? 2.9 : 4.4)),
+        wid: kind === 6 ? 2.2 : (kind === 7 ? 1.6 : 2.0),
         cool: 0
       });
     }
@@ -6301,6 +6371,23 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
     hudSync();
   }
 
+  var _pkM = new THREE.Matrix4(), _pkQ = new THREE.Quaternion(), _pkP = new THREE.Vector3(), _pkS = new THREE.Vector3();
+  function hideNearParked() {
+    var P = window.__PARK, cam = camera.position;
+    for (var i = 0; i < P.list.length; i++) {
+      var it = P.list[i];
+      var dx = it.x - cam.x, dz = it.z - cam.z;
+      var near = (dx * dx + dz * dz) < 81; // 9 m
+      if (P.hidden[i] === near) continue;
+      P.hidden[i] = near;
+      _pkP.set(it.x, it.y, it.z);
+      _pkQ.setFromEuler(new THREE.Euler(0, it.ry || 0, 0));
+      _pkS.set(near ? 0.0001 : it.sx, near ? 0.0001 : it.sy, near ? 0.0001 : it.sz);
+      _pkM.compose(_pkP, _pkQ, _pkS);
+      P.im.setMatrixAt(i, _pkM);
+      P.im.instanceMatrix.needsUpdate = true;
+    }
+  }
   function updateTraffic(dt, idle) {
     var half = CFG.roadW / 2;
     for (var i = 0; i < TRAFFIC.length; i++) {
@@ -6310,6 +6397,9 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
       var pp = posAt(c.s, c.lat);
       c.mesh.position.copy(pp.pos);
       c.mesh.rotation.y = Math.atan2(pp.tan.x, pp.tan.z);
+      var dcam = c.mesh.position.distanceTo(camera.position);
+      c.mesh.visible = dcam > 9;
+      if (window.__PARK && i === 0) hideNearParked();
       if (!idle && state === 'play') {
         var ds = Math.abs(((c.s - player.s + trackLen * 1.5) % trackLen) - trackLen * 0.5);
         var dl = Math.abs(c.lat - player.lat);
@@ -8008,6 +8098,16 @@ window.SHOPIMG=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgH
   if (/[?&]at=light/.test(q)) setTimeout(function () { player.s = (LIGHTS[0].s - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
   if (/[?&]cam=front/.test(q)) setTimeout(function () { CAMMODE = 'front'; player.spd = 0; gas = false; }, 1600);
   if (/[?&]cam=side/.test(q)) setTimeout(function () { CAMMODE = 'side'; player.spd = 0; gas = false; }, 1600);
+  if (/[?&]probe=/.test(q)) setTimeout(function () {
+    try {
+      var pm = /[?&]probe=([0-9]+),([0-9]+)/.exec(q);
+      var px = pm ? +pm[1] : 195, py = pm ? +pm[2] : 422;
+      var rc = new THREE.Raycaster();
+      rc.setFromCamera(new THREE.Vector2((px / 390) * 2 - 1, -((py / 844) * 2 - 1)), camera);
+      var hits = rc.intersectObject(TUK, true), o = hits[0];
+      document.title = 'PROBE ' + (o ? o.object.type + ' ' + o.point.toArray().map(function (v) { return v.toFixed(2); }).join(',') : 'miss') + ' cam ' + camera.position.toArray().map(function (v) { return v.toFixed(2); }).join(',');
+    } catch (e) { document.title = 'PROBERR ' + e; }
+  }, 3200);
   if (/[?&]cam=tuk/.test(q)) setTimeout(function () { CAMMODE = 'tuk'; player.spd = 0; gas = false; }, 1600);
   var cpm = /[?&]cam=place(\d)/.exec(q), cidx = cpm ? parseInt(cpm[1], 10) : -1;
   if (cidx >= 0) setTimeout(function () {
