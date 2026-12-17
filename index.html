@@ -1166,7 +1166,34 @@
       { g: BOX, p: [0.72, 1.78, -0.15], s: [0.04, 0.52, 2.2], c: 0xf2e6c8 },
       { g: BOX, p: [-0.72, 1.78, -0.15], s: [0.04, 0.52, 2.2], c: 0xf2e6c8 },
       // roof plate
-      { g: BOX, p: [0, 2.44, 1.02], s: [0.72, 0.2, 0.1], c: 0xffd75e }
+      { g: BOX, p: [0, 2.44, 1.02], s: [0.72, 0.2, 0.1], c: 0xffd75e },
+      // interior: steering wheel, column, driver hands
+      { g: CYL, p: [0.42, 1.66, 1.02], s: [0.23, 0.05, 0.23], r: [Math.PI / 2, 0, 0], c: 0x121218 },
+      { g: CYL, p: [0.42, 1.55, 1.12], s: [0.055, 0.24, 0.055], r: [Math.PI / 2.6, 0, 0], c: 0x2b2b33 },
+      { g: BOX, p: [0.26, 1.66, 0.98], s: [0.11, 0.10, 0.12], c: 0xd9a06a },
+      { g: BOX, p: [0.58, 1.66, 0.98], s: [0.11, 0.10, 0.12], c: 0xd9a06a },
+      // front grille bars + guard
+      { g: BOX, p: [0, 0.88, 1.45], s: [1.05, 0.05, 0.06], c: 0xd2d8d2 },
+      { g: BOX, p: [0, 1.02, 1.45], s: [1.05, 0.05, 0.06], c: 0xd2d8d2 },
+      { g: BOX, p: [0, 0.30, 1.54], s: [1.30, 0.10, 0.12], c: 0x9aa0a8 },
+      // spare tyre on the rear door + fuel tank
+      { g: CYL, p: [0, 1.30, -1.62], s: [0.34, 0.10, 0.34], r: [Math.PI / 2, 0, 0], c: 0x14141a },
+      { g: BOX, p: [0.55, 0.50, -0.95], s: [0.32, 0.24, 0.70], c: 0x3a3f47 },
+      // mudguards
+      { g: BOX, p: [0.87, 0.70, 1.02], s: [0.16, 0.14, 0.92], c: 0x14141a },
+      { g: BOX, p: [-0.87, 0.70, 1.02], s: [0.16, 0.14, 0.92], c: 0x14141a },
+      { g: BOX, p: [0.87, 0.70, -0.95], s: [0.16, 0.14, 0.92], c: 0x14141a },
+      { g: BOX, p: [-0.87, 0.70, -0.95], s: [0.16, 0.14, 0.92], c: 0x14141a },
+      // egyptian flag on the rear corner
+      { g: BOX, p: [-0.70, 2.58, -1.30], s: [0.04, 0.92, 0.04], c: 0xd8d8d8 },
+      { g: BOX, p: [-0.70, 2.94, -1.34], s: [0.02, 0.14, 0.42], c: 0xce1126 },
+      { g: BOX, p: [-0.70, 2.80, -1.34], s: [0.02, 0.14, 0.42], c: 0xf7f7ec },
+      { g: BOX, p: [-0.70, 2.66, -1.34], s: [0.02, 0.14, 0.42], c: 0x141414 },
+      // stickers + scuffs so it looks used
+      { g: BOX, p: [0.81, 1.22, 0.55], s: [0.03, 0.18, 0.30], c: 0xffd75e },
+      { g: BOX, p: [0.81, 1.06, -0.78], s: [0.03, 0.14, 0.22], c: 0x9fd8ff },
+      { g: BOX, p: [-0.81, 0.94, 0.35], s: [0.03, 0.10, 0.34], c: 0x6b5a3a },
+      { g: BOX, p: [0.80, 0.86, -1.15], s: [0.03, 0.08, 0.26], c: 0x5a4a34 }
     ];
     var geo = mergeParts(parts);
     TUK = new THREE.Mesh(geo, vcMat());
@@ -1757,10 +1784,10 @@
 
   // ---------------- places ----------------
   var PLACES = [
-    { id: 'garage', name: 'الورشة',    sub: 'تصليح وترقيات',  frac: 0.13, side: 1,  col: 0xe0563a, dark: 0x8c3322 },
-    { id: 'petrol', name: 'محطة البنزين', sub: 'تموين',       frac: 0.36, side: -1, col: 0x2f8fd0, dark: 0x1d5f8c },
-    { id: 'kiosk',  name: 'الكشك',     sub: 'أكل وشرب',       frac: 0.60, side: 1,  col: 0xe0a72a, dark: 0x9c7318 },
-    { id: 'cafe',   name: 'القهوة',    sub: 'شاي وقعدة',      frac: 0.84, side: -1, col: 0x3a9e6a, dark: 0x256b46 }
+    { id: 'garage', name: 'الورشة',    sub: 'تصليح وترقيات',  frac: 0.13, side: 1,  col: 0xe0563a, dark: 0x8c3322, sign: 'ورشة الأسطى رمضان' },
+    { id: 'petrol', name: 'محطة البنزين', sub: 'تموين',       frac: 0.36, side: -1, col: 0x2f8fd0, dark: 0x1d5f8c, sign: 'بنزينة النيل' },
+    { id: 'kiosk',  name: 'الكشك',     sub: 'أكل وشرب',       frac: 0.60, side: 1,  col: 0xe0a72a, dark: 0x9c7318, sign: 'كشك عم سيد' },
+    { id: 'cafe',   name: 'القهوة',    sub: 'شاي وقعدة',      frac: 0.84, side: -1, col: 0x3a9e6a, dark: 0x256b46, sign: 'قهوة الحاج عبدو' }
   ];
   var PLACE_AT = [];
   function placeLayout() {
@@ -1781,9 +1808,32 @@
       g.rotation.y = Math.atan2(pp.tan.x, pp.tan.z) + (pl.side > 0 ? -Math.PI / 2 : Math.PI / 2);
       var parts = [];
       if (pl.id === 'garage') {
-        parts.push({ g: BOX, p: [0, 2.4, 0], s: [9, 4.8, 7], c: 0xbfae95 });
-        parts.push({ g: BOX, p: [0, 1.7, 3.45], s: [5.4, 3.4, 0.3], c: 0x3c3f47 });
-        parts.push({ g: BOX, p: [0, 4.9, 0], s: [9.4, 0.5, 7.4], c: 0x8c7d67 });
+        // open-fronted workshop: walls + roof, so the inside is visible from the street
+        parts.push({ g: BOX, p: [0, 2.4, -3.35], s: [9, 4.8, 0.4], c: 0xbfae95 });
+        parts.push({ g: BOX, p: [-4.3, 2.4, 0], s: [0.4, 4.8, 7], c: 0xb5a48b });
+        parts.push({ g: BOX, p: [4.3, 2.4, 0], s: [0.4, 4.8, 7], c: 0xb5a48b });
+        parts.push({ g: BOX, p: [0, 4.75, 0], s: [9.2, 0.5, 7.4], c: 0x8c7d67 });
+        parts.push({ g: BOX, p: [0, 0.10, 0], s: [8.8, 0.20, 6.9], c: 0x6f6a62 });
+        parts.push({ g: BOX, p: [0, 3.55, 3.42], s: [5.6, 0.5, 0.30], c: 0x6d6a63 });
+        parts.push({ g: BOX, p: [-3.2, 1.9, 3.42], s: [1.6, 3.8, 0.30], c: 0xbfae95 });
+        parts.push({ g: BOX, p: [3.2, 1.9, 3.42], s: [1.6, 3.8, 0.30], c: 0xbfae95 });
+        // car raised on a jack inside the doorway
+        parts.push({ g: BOX, p: [-0.5, 1.62, 1.35], s: [1.85, 0.55, 3.6], c: 0x2c3e50 });
+        parts.push({ g: BOX, p: [-0.5, 2.00, 1.10], s: [1.70, 0.52, 1.9], c: 0x2c3e50 });
+        parts.push({ g: BOX, p: [-0.5, 2.02, 0.45], s: [1.52, 0.40, 1.35], c: 0x0f1a24 });
+        parts.push({ g: CYL, p: [-0.5, 1.00, 1.35], s: [0.10, 0.85, 0.10], c: 0x8a8f96 });
+        parts.push({ g: BOX, p: [-0.5, 0.42, 1.35], s: [0.75, 0.14, 0.75], c: 0x5c6168 });
+        parts.push({ g: CYL, p: [1.15, 0.44, 2.15], s: [0.36, 0.20, 0.36], r: [0, 0, Math.PI / 2], c: 0x14141a });
+        parts.push({ g: CYL, p: [1.15, 0.44, -0.10], s: [0.36, 0.20, 0.36], r: [0, 0, Math.PI / 2], c: 0x14141a });
+        // stacked tyres, oil drums, tool board, workbench
+        for (var tq = 0; tq < 3; tq++) parts.push({ g: CYL, p: [3.3, 0.16 + tq * 0.30, 2.5], s: [0.36, 0.26, 0.36], c: 0x14141a });
+        parts.push({ g: CYL, p: [3.7, 0.45, -0.7], s: [0.30, 0.9, 0.30], c: 0x2f6f4f });
+        parts.push({ g: CYL, p: [3.0, 0.45, -1.3], s: [0.30, 0.9, 0.30], c: 0xb0603a });
+        parts.push({ g: BOX, p: [0, 2.95, 3.30], s: [3.4, 1.0, 0.10], c: 0x6d5535 });
+        for (var tz = 0; tz < 5; tz++) parts.push({ g: BOX, p: [-1.2 + tz * 0.6, 2.95, 3.22], s: [0.07, 0.52, 0.06], c: 0xb8bcc4 });
+        parts.push({ g: BOX, p: [-2.6, 0.90, 0.5], s: [1.5, 0.12, 0.7], c: 0x8a6a3a });
+        parts.push({ g: BOX, p: [-2.6, 0.45, 0.5], s: [1.3, 0.9, 0.10], c: 0x6d5334 });
+        parts.push({ g: BOX, p: [-2.6, 1.02, 0.5], s: [0.30, 0.16, 0.30], c: 0x4a4f57 });
       } else if (pl.id === 'petrol') {
         parts.push({ g: BOX, p: [0, 0.34, 0], s: [12, 0.3, 9], c: 0x9aa0a8 });
         parts.push({ g: BOX, p: [0, 4.3, 0], s: [11, 0.45, 8], c: 0xf2f4f6 });
@@ -1792,11 +1842,31 @@
         }
         parts.push({ g: BOX, p: [0, 1.0, -3.4], s: [1.6, 2.0, 1.0], c: 0xd8443a });
         parts.push({ g: BOX, p: [0, 2.05, -3.4], s: [1.8, 0.4, 1.2], c: 0xf0f2f4 });
+        // pumps with screens + hoses
+        parts.push({ g: BOX, p: [-2.6, 1.05, -0.6], s: [1.0, 1.9, 0.7], c: 0xe8eaec });
+        parts.push({ g: BOX, p: [2.6, 1.05, -0.6], s: [1.0, 1.9, 0.7], c: 0xe8eaec });
+        parts.push({ g: BOX, p: [-2.6, 1.55, -0.25], s: [0.6, 0.5, 0.08], c: 0x101820 });
+        parts.push({ g: BOX, p: [2.6, 1.55, -0.25], s: [0.6, 0.5, 0.08], c: 0x101820 });
+        parts.push({ g: CYL, p: [-2.2, 1.05, -0.85], s: [0.09, 1.2, 0.09], c: 0x1b1b20 });
+        parts.push({ g: CYL, p: [2.2, 1.05, -0.85], s: [0.09, 1.2, 0.09], c: 0x1b1b20 });
+        // price board + air unit
+        parts.push({ g: BOX, p: [-4.4, 2.2, 1.6], s: [1.4, 2.4, 0.12], c: 0x1d3f66 });
+        parts.push({ g: BOX, p: [4.2, 0.9, 1.4], s: [0.7, 1.6, 0.6], c: 0x2f8fd0 });
       } else if (pl.id === 'kiosk') {
         parts.push({ g: BOX, p: [0, 1.3, 0], s: [3.2, 2.6, 2.8], c: 0xd9b98a });
         parts.push({ g: BOX, p: [0, 2.75, 0], s: [3.9, 0.25, 3.4], c: 0xb03a2e });
         parts.push({ g: BOX, p: [0, 1.5, 1.45], s: [2.2, 1.0, 0.12], c: 0x2a2f38 });
         parts.push({ g: BOX, p: [1.9, 0.5, 0.6], s: [0.7, 1.0, 0.7], c: 0x8a6a3a });
+        // shelves of drinks behind the counter
+        for (var sh = 0; sh < 3; sh++) {
+          parts.push({ g: BOX, p: [0, 0.75 + sh * 0.55, -0.9], s: [2.4, 0.08, 0.4], c: 0xb9a07c });
+          parts.push({ g: BOX, p: [-0.7, 0.95 + sh * 0.55, -0.9], s: [0.22, 0.32, 0.22], c: 0xd8443a });
+          parts.push({ g: BOX, p: [0.1, 0.95 + sh * 0.55, -0.9], s: [0.22, 0.32, 0.22], c: 0x2f8fd0 });
+          parts.push({ g: BOX, p: [0.9, 0.95 + sh * 0.55, -0.9], s: [0.22, 0.32, 0.22], c: 0x2f9e5f });
+        }
+        // crates of water by the door
+        parts.push({ g: BOX, p: [-1.6, 0.24, 1.6], s: [0.8, 0.45, 0.55], c: 0x2f6f9e });
+        parts.push({ g: BOX, p: [-1.6, 0.68, 1.6], s: [0.8, 0.42, 0.55], c: 0x2f6f9e });
       } else {
         parts.push({ g: BOX, p: [0, 2.0, 0], s: [7.5, 4.0, 6], c: 0xcfae86 });
         parts.push({ g: BOX, p: [0, 4.2, 0], s: [8.1, 0.4, 6.6], c: 0x9c8467 });
@@ -1805,12 +1875,21 @@
           parts.push({ g: CYL, p: [-2.2 + t2 * 2.2, 0.85, 3.6], s: [0.95, 0.08, 0.95], c: 0xe8e2d4 });
         }
         parts.push({ g: BOX, p: [0, 3.0, 3.2], s: [7.2, 0.2, 2.2], c: 0x2d7a46 });
+        // tables and stools on the pavement
+        for (var tb = 0; tb < 3; tb++) {
+          var tx = -2.4 + tb * 2.4;
+          parts.push({ g: CYL, p: [tx, 0.72, 3.9], s: [0.45, 0.07, 0.45], c: 0x6d5334 });
+          parts.push({ g: CYL, p: [tx, 0.36, 3.9], s: [0.06, 0.72, 0.06], c: 0x4a4f57 });
+          parts.push({ g: CYL, p: [tx - 0.8, 0.24, 4.3], s: [0.20, 0.48, 0.20], c: 0x8a6a3a });
+          parts.push({ g: CYL, p: [tx + 0.8, 0.24, 3.5], s: [0.20, 0.48, 0.20], c: 0x8a6a3a });
+          parts.push({ g: CYL, p: [tx + 0.25, 0.86, 4.05], s: [0.05, 0.16, 0.05], c: 0xcfd6cf });
+        }
       }
       var mesh = new THREE.Mesh(mergeParts(parts), vcMat());
       mesh.castShadow = true; mesh.receiveShadow = true;
       g.add(mesh);
       // sign
-      var tex = signTexture(pl.name, '#' + ('000000' + pl.col.toString(16)).slice(-6), '#fffdf2');
+      var tex = signTexture(pl.sign || pl.name, '#' + ('000000' + pl.col.toString(16)).slice(-6), '#fffdf2');
       var sign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.0), new THREE.MeshBasicMaterial({ map: tex }));
       sign.position.set(0, pl.id === 'petrol' ? 4.9 : 5.4, 0);
       sign.rotation.y = Math.PI;
@@ -2786,6 +2865,7 @@
     renderer.domElement.style.filter = flashT > 0 ? 'brightness(' + (1 + flashT * 2) + ')' : 'none';
     if (phoneBtnEl) phoneBtnEl.style.display = (state === 'play') ? 'flex' : 'none';
     if (state !== 'play' && phoneEl && phoneEl.classList.contains('on')) closePhone();
+    if (CAMOVR) { camera.position.copy(CAMOVR.pos); camera.lookAt(CAMOVR.look); }
     if (SKYDOME && SKYDOME.mesh) { SKYDOME.mesh.position.copy(camera.position); SKYDOME.mesh.rotation.y += dt * 0.006; }
     renderScene();
     if (window.__stats) {
@@ -2820,6 +2900,7 @@
   TUK.position.set(0, 0, 0);
   state = 'menu';
 
+  var CAMOVR = null;
   // test hooks: ?auto=1&sim=SECONDS&lv=N
   var q = location.search;
   if (/[?&]phone=1/.test(q)) setTimeout(function () { openPhone(); }, 700);
@@ -2847,6 +2928,19 @@
   }, 1400);
   if (/[?&]at=bump/.test(q)) setTimeout(function () { player.s = (BUMPS[0] - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
   if (/[?&]at=light/.test(q)) setTimeout(function () { player.s = (LIGHTS[0].s - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
+  if (/[?&]cam=tuk/.test(q)) setTimeout(function () {
+    var tp = posAt(player.s, player.lat);
+    CAMOVR = { pos: new THREE.Vector3(tp.pos.x + 4.3, 1.7, tp.pos.z + 5.2), look: new THREE.Vector3(tp.pos.x, 1.15, tp.pos.z) };
+  }, 1600);
+  var cpm = /[?&]cam=place(\d)/.exec(q), cidx = cpm ? parseInt(cpm[1], 10) : -1;
+  if (cidx >= 0) setTimeout(function () {
+    var idx = cidx, pc = PLACE_AT[idx], pl = PLACES[idx];
+    var pp0 = posAt(pl.s, 0);
+    var dir = new THREE.Vector3(pc.x - pp0.pos.x, 0, pc.z - pp0.pos.z);
+    if (dir.lengthSq() < 0.01) dir.set(0, 0, 1);
+    dir.normalize();
+    CAMOVR = { pos: new THREE.Vector3(pc.x - dir.x * 21, 4.6, pc.z - dir.z * 21), look: new THREE.Vector3(pc.x, 1.7, pc.z) };
+  }, 1600);
   if (/[?&]drive=1/.test(q)) { startGame(1); gas = true; }
   if (/[?&]steertest=1/.test(q)) setTimeout(function () {
     var log = [], lat0 = player.lat, i;
