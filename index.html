@@ -5365,6 +5365,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var SV = SAMP[vi];
       var vry = Math.atan2(SV.t.x, SV.t.z);
       for (var vs = -1; vs <= 1; vs += 2) {
+        if (vs === -1 && (vi / NS) * trackLen < 245) continue;
         var voff = vs * (walkEdge - 0.75);
         pots.push({ x: SV.p.x + SV.n.x * voff, y: 0.42, z: SV.p.z + SV.n.z * voff,
           sx: 0.85, sy: 0.55, sz: 0.85, ry: vry, c: 0x6b4a2f });
@@ -5378,6 +5379,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var SP = SAMP[si2];
       var sry = Math.atan2(SP.t.x, SP.t.z);
       for (var sd = -1; sd <= 1; sd += 2) {
+        if (sd === -1 && (si2 / NS) * trackLen < 245) continue;
         if (Math.random() < 0.30) continue;
         var sx2 = SP.p.x + SP.n.x * sd * (walkEdge - 1.15);
         var sz2 = SP.p.z + SP.n.z * sd * (walkEdge - 1.15);
@@ -5491,8 +5493,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), fronts, false, false);
     // pavement stalls: a crate + a bright canopy, all in one instanced mesh
     for (var st = 0; st < 34; st++) {
-      var Sst = SAMP[Math.floor(Math.random() * NS)];
+      var stIdx = Math.floor(Math.random() * NS);
+      var Sst = SAMP[stIdx];
       var sd = Math.random() < 0.5 ? -1 : 1;
+      if (sd === -1 && (stIdx / NS) * trackLen < 245) continue;
       var so = sd * (walkEdge - 1.1);
       var sx2 = Sst.p.x + Sst.n.x * so, sz2 = Sst.p.z + Sst.n.z * so;
       var sry = Math.atan2(Sst.t.x, Sst.t.z);
@@ -5533,6 +5537,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (var k = 12; k < NS; k += 24) {
       var S3 = SAMP[k];
       var side3 = (k % 48 === 12) ? -1 : 1;
+      if (side3 === -1 && (k / NS) * trackLen < 245) continue;
       var off3 = side3 * (half + CFG.kerbW + 0.7);
       var lx = S3.p.x + S3.n.x * off3, lz = S3.p.z + S3.n.z * off3;
       var ry3 = Math.atan2(S3.t.x, S3.t.z) + (side3 > 0 ? Math.PI : 0);
@@ -5568,8 +5573,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       }
     }
     for (var pk2 = 0; pk2 < 22; pk2++) {
-      var Sp = SAMP[Math.floor(Math.random() * NS)];
+      var pkIdx = Math.floor(Math.random() * NS);
+      var Sp = SAMP[pkIdx];
       var sd2 = Math.random() < 0.5 ? -1 : 1;
+      if (sd2 === -1 && (pkIdx / NS) * trackLen < 245) continue;
       var off3 = sd2 * (half + CFG.kerbW + 1.35);
       var ccol = [0xd8d8dc, 0x2c3e50, 0xb03a2e, 0x3f6b8a, 0xe6e6e2, 0x7d5a3c][pk2 % 6];
       var pr = Math.atan2(Sp.t.x, Sp.t.z) + (Math.random() < 0.5 ? 0 : Math.PI);
@@ -5581,6 +5588,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (var wp = 0; wp < NS; wp += 26) {
       var Sw = SAMP[wp];
       for (var sideW = -1; sideW <= 1; sideW += 2) {
+        if (sideW === -1 && (wp / NS) * trackLen < 245) continue;
         var ow = sideW * (half + CFG.kerbW + CFG.walkW - 0.6);
         wires.push({
           x: Sw.p.x + Sw.n.x * ow, y: 6.4, z: Sw.p.z + Sw.n.z * ow,
@@ -6358,7 +6366,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       camera.position.copy(camPos);
       camera.lookAt(pp3.pos.x + pp3.tan.x * 11, 1.55, pp3.pos.z + pp3.tan.z * 11);
     }
-    camera.fov = 82 + sp * 8;
+    camera.fov = 64 + sp * 10;
     camera.updateProjectionMatrix();
 
     // sun follows player for tight shadows
@@ -6988,7 +6996,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var kid = Math.random() < 0.16;
       var tx = i % PED_NTEX;
       PEDS.push({
-        idx: i, s: Math.random() * trackLen, side: Math.random() < 0.5 ? -1 : 1,
+        idx: i, s: Math.random() * trackLen, side: ((Math.random() * trackLen < 245) ? 1 : (Math.random() < 0.5 ? -1 : 1)),
         lat: 0, spd: (Math.random() < 0.22 ? 0 : rnd(1.1, 2.2)) * (Math.random() < 0.5 ? -1 : 1),
         t: Math.random() * 6, cool: 0, cross: (i % 6 === 0),
         kid: kid, tx: tx, slot: Math.floor(i / PED_NTEX),
@@ -7719,13 +7727,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   ];
   var SEA = null, PYR = null;
   try {
-    var seaMat = new THREE.MeshPhongMaterial({ color: 0x1a86b4, shininess: 95, specular: 0xa8d8ff, side: THREE.DoubleSide, fog: false });
+    var seaMat = new THREE.MeshPhongMaterial({ color: 0x1a86b4, shininess: 95, specular: 0xa8d8ff, side: THREE.DoubleSide });
     seaMat.polygonOffset = true; seaMat.polygonOffsetFactor = -8; seaMat.polygonOffsetUnits = -8;
     // water ribbon that follows the open stretch of the road, so it never floods the street or the props
     var sPos = [], sIdx = [], kk = 0;
     for (var sv = 0; sv <= 205; sv += 4) {
-      var pi = posAt(sv, -10.6), po = posAt(sv, -160);
-      sPos.push(pi.pos.x, 0.15, pi.pos.z, po.pos.x, 0.15, po.pos.z);
+      var pi = posAt(sv, -6.0), po = posAt(sv, -255);
+      sPos.push(pi.pos.x, 0.32, pi.pos.z, po.pos.x, 0.32, po.pos.z);
       if (kk > 0) { var a0 = (kk - 1) * 2; sIdx.push(a0, a0 + 1, a0 + 3, a0, a0 + 3, a0 + 2); }
       kk++;
     }
@@ -7738,8 +7746,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     // sand beach strip between the walkway and the water
     var bPos = [], bIdx = [], bk2 = 0;
     for (var bv = 0; bv <= 205; bv += 4) {
-      var bi = posAt(bv, -10.1), bo = posAt(bv, -10.8);
-      bPos.push(bi.pos.x, 0.09, bi.pos.z, bo.pos.x, 0.09, bo.pos.z);
+      var bi = posAt(bv, -5.5), bo = posAt(bv, -6.3);
+      bPos.push(bi.pos.x, 0.28, bi.pos.z, bo.pos.x, 0.28, bo.pos.z);
       if (bk2 > 0) { var b0 = (bk2 - 1) * 2; bIdx.push(b0, b0 + 1, b0 + 3, b0, b0 + 3, b0 + 2); }
       bk2++;
     }
@@ -7754,12 +7762,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     // corniche stone wall along the water edge
     var wparts = [];
     for (var wv = 0; wv < 205; wv += 4) {
-      var q0 = posAt(wv, -10.15), q1 = posAt(wv + 4, -10.15);
+      var q0 = posAt(wv, -5.85), q1 = posAt(wv + 4, -5.85);
       var mwx = (q0.pos.x + q1.pos.x) / 2, mwz = (q0.pos.z + q1.pos.z) / 2;
       var wry = Math.atan2(q1.pos.x - q0.pos.x, q1.pos.z - q0.pos.z);
       var wlen = Math.sqrt((q1.pos.x - q0.pos.x) * (q1.pos.x - q0.pos.x) + (q1.pos.z - q0.pos.z) * (q1.pos.z - q0.pos.z)) + 0.25;
-      wparts.push({ p: [mwx, 0.5, mwz], s: [0.5, 1.0, wlen], r: [0, wry, 0], c: 0xded6c4 });
-      wparts.push({ p: [mwx, 1.06, mwz], s: [0.62, 0.14, wlen], r: [0, wry, 0], c: 0xbfb5a0 });
+      wparts.push({ p: [mwx, 0.62, mwz], s: [0.5, 1.0, wlen], r: [0, wry, 0], c: 0xded6c4 });
+      wparts.push({ p: [mwx, 1.18, mwz], s: [0.62, 0.14, wlen], r: [0, wry, 0], c: 0xbfb5a0 });
     }
     var WALL = new THREE.Mesh(mergeParts(wparts), vcMat());
     WALL.visible = false; scene.add(WALL);
