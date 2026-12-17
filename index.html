@@ -5263,7 +5263,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var step = 4;
     for (var i = 0; i < NS; i += step) {
       var S = SAMP[i];
+      var sHere = (i / NS) * trackLen;
       for (var side = -1; side <= 1; side += 2) {
+        if (side === -1 && sHere > 8 && sHere < 150) continue;
         if (Math.random() < 0.05) continue;
         var off = side * walkEdge;
         var w = rnd(8, 14), d = rnd(8, 18);
@@ -7716,14 +7718,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   ];
   var SEA = null, PYR = null;
   try {
-    SEA = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.MeshPhongMaterial({ color: 0x2f6f9c, shininess: 90, specular: 0x9fd0ff }));
-    SEA.rotation.x = -Math.PI / 2; SEA.position.set(250, 0.05, 0); SEA.visible = false; scene.add(SEA);
+    var seaMat = new THREE.MeshPhongMaterial({ color: 0x2f6f9c, shininess: 90, specular: 0x9fd0ff });
+    seaMat.polygonOffset = true; seaMat.polygonOffsetFactor = -8; seaMat.polygonOffsetUnits = -8;
+    SEA = new THREE.Mesh(new THREE.PlaneGeometry(300, 360), seaMat);
+    SEA.rotation.x = -Math.PI / 2; SEA.position.set(157, 0.14, -120); SEA.visible = false; scene.add(SEA);
     PYR = new THREE.Group();
-    var pm2 = new THREE.MeshLambertMaterial({ color: 0xd9c9a3 });
-    var pg2 = new THREE.ConeGeometry(36, 32, 4);
-    var a1 = new THREE.Mesh(pg2, pm2); a1.position.set(78, 16, -46); PYR.add(a1);
-    var a2 = new THREE.Mesh(pg2, pm2); a2.position.set(104, 11, 8); a2.scale.setScalar(0.70); PYR.add(a2);
-    var a3 = new THREE.Mesh(pg2, pm2); a3.position.set(86, 8, 62); a3.scale.setScalar(0.48); PYR.add(a3);
+    var pm2 = new THREE.MeshLambertMaterial({ color: 0xa88a60 });
+    var pg2 = new THREE.ConeGeometry(40, 42, 4);
+    var a1 = new THREE.Mesh(pg2, pm2); a1.position.set(62, 20, -238); PYR.add(a1);
+    var a2 = new THREE.Mesh(pg2, pm2); a2.position.set(126, 13, -276); a2.scale.setScalar(0.62); PYR.add(a2);
+    var a3 = new THREE.Mesh(pg2, pm2); a3.position.set(30, 9, -262); a3.scale.setScalar(0.42); PYR.add(a3);
     PYR.visible = false; scene.add(PYR);
   } catch (e) {}
   function applyCity(id) {
@@ -8148,9 +8152,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         pos = T.clone().addScaledVector(right, -7); pos.y = 3.4;
         look = T.clone().addScaledVector(right, 9); look.y = 2.0;
       } else {
-        var lm = mode === 'pyr' ? new THREE.Vector3(90, 20, 0) : new THREE.Vector3(130, 0.4, 0);
+        var lm = mode === 'pyr' ? new THREE.Vector3(-70, 25, -205) : new THREE.Vector3(-120, 0.4, -220);
         var dv = lm.clone().sub(T); dv.y = 0; dv.normalize();
-        pos = T.clone().addScaledVector(dv, -4); pos.y = 9.0;
+        pos = T.clone().addScaledVector(dv, -4); pos.y = mode === 'sea' ? 70 : 9.0;
         look = lm.clone();
       }
       CAMOVR = { pos: pos, look: look };
