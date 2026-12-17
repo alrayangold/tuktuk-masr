@@ -1438,7 +1438,7 @@
     applyPalette(LVLS[lv - 1].pal);
     refillOrders();
     hudSync();
-    setTimeout(function () { if (state === 'play' && !ACTIVE && !openPlaceId) openPhone(); }, 1200);
+    setTimeout(function () { if (state === 'play' && !ACTIVE && !openPlaceId && !/[?&]nophone=1/.test(location.search)) openPhone(); }, 1200);
   }
 
   function hitCar(car) {
@@ -1468,6 +1468,7 @@
       camLook.copy(pp.pos).setY(1.3);
       camera.lookAt(camLook);
       updateTraffic(dt, true);
+    updateStreetLife(dt);
       updatePeds(dt, pp);
       ambTick(dt);
       return;
@@ -1965,7 +1966,7 @@
   }
 
   // ---------------- pedestrians ----------------
-  var PEDS = [], PED_GEO = null, PED_IM = null, PED_N = 30;
+  var PEDS = [], PED_GEO = null, PED_IM = null, PED_N = 46;
   var _pm = new THREE.Matrix4(), _pp = new THREE.Vector3(), _pq = new THREE.Quaternion(), _pe = new THREE.Euler(), _ps = new THREE.Vector3(1, 1, 1);
   function buildPeds() {
     var parts = [
@@ -1984,7 +1985,7 @@
       PEDS.push({
         idx: i, s: Math.random() * trackLen, side: Math.random() < 0.5 ? -1 : 1,
         lat: 0, spd: rnd(1.1, 2.2) * (Math.random() < 0.5 ? -1 : 1),
-        t: Math.random() * 6, cool: 0
+        t: Math.random() * 6, cool: 0, cross: (i % 6 === 0)
       });
       _c.setHex(COLS[i % COLS.length]);
       PED_IM.setColorAt(i, _c);
@@ -2000,6 +2001,7 @@
       if (p.cool > 0) p.cool -= dt;
       p.s = (p.s + p.spd * dt + trackLen) % trackLen;
       var lat = p.side * (half + 1.4 + 0.9 * Math.sin(p.s * 0.05 + i));
+      if (p.cross) lat = Math.sin(p.t * 0.42 + i) * (CFG.roadW / 2 - 0.6);
       var q = posAt(p.s, lat);
       _pe.set(0, Math.atan2(q.tan.x, q.tan.z) + (p.spd < 0 ? Math.PI : 0), 0);
       _pq.setFromEuler(_pe);
@@ -2017,6 +2019,97 @@
         beep(150, 0.22, 'sawtooth', 0.13);
         if (vibOn && navigator.vibrate) { try { navigator.vibrate(90); } catch (e) {} }
         p.s = (player.s + rnd(60, 140)) % trackLen;
+      }
+    }
+  }
+
+  // ---------------- street life: speed bumps + traffic lights ----------------
+  var BUMPS = [], BUMPS_MESH = null, LIGHTS = [], bumpCool = 0, redCool = 0;
+  function buildStreetLife() {
+    // speed bumps: one merged mesh, dark rubber with yellow stripes
+    var parts = [], bs = [];
+    for (var i = 0; i < 6; i++) {
+      var sPos = (trackLen * (i + 0.5)) / 6 + 12;
+      bs.push(sPos);
+      var q = posAt(sPos, 0);
+      var ang = Math.atan2(q.tan.x, q.tan.z);
+      var seg = 7;
+      for (var k = 0; k < seg; k++) {
+        var xo = -CFG.roadW / 2 + (k + 0.5) * (CFG.roadW / seg);
+        var c = (k % 2 === 0) ? 0x2a2a30 : 0xf0c53a;
+        parts.push({ g: BOX, p: [xo, 0.11, 0], s: [CFG.roadW / seg - 0.06, 0.22, 1.05], c: c });
+      }
+      var geo = mergeParts(parts);
+      var m = new THREE.Mesh(geo, vcMat());
+      m.position.copy(q.pos); m.rotation.y = ang;
+      m.receiveShadow = true;
+      scene.add(m);
+      parts = [];
+    }
+    BUMPS = bs;
+    // traffic lights
+    var poleParts = [
+      { g: CYL, p: [0, 1.9, 0], s: [0.09, 3.8, 0.09], c: 0x3b4148 },
+      { g: BOX, p: [0, 3.95, 0], s: [0.42, 1.15, 0.30], c: 0x1d2126 },
+      { g: BOX, p: [0, 4.55, 0], s: [0.5, 0.12, 0.36], c: 0x2b3038 }
+    ];
+    var poleGeo = mergeParts(poleParts);
+    var spots = [0.17, 0.55, 0.86];
+    for (var j = 0; j < spots.length; j++) {
+      var sp = trackLen * spots[j];
+      var pq = posAt(sp, CFG.roadW / 2 + 1.0);
+      var pole = new THREE.Mesh(poleGeo, vcMat());
+      pole.position.copy(pq.pos);
+      pole.rotation.y = Math.atan2(pq.tan.x, pq.tan.z);
+      pole.castShadow = true;
+      scene.add(pole);
+      var lamps = [];
+      for (var L = 0; L < 3; L++) {
+        var lm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.10),
+          new THREE.MeshBasicMaterial({ color: 0x1b1b1b }));
+        lm.position.set(pq.pos.x, 4.34 - L * 0.34, pq.pos.z);
+        lm.position.x += Math.sin(Math.atan2(pq.tan.x, pq.tan.z)) * 0.16;
+        lm.position.z += Math.cos(Math.atan2(pq.tan.x, pq.tan.z)) * 0.16;
+        lm.rotation.y = Math.atan2(pq.tan.x, pq.tan.z);
+        scene.add(lm);
+        lamps.push(lm);
+      }
+      LIGHTS.push({ s: sp, lamps: lamps, ph: Math.random() * 14 });
+    }
+  }
+  function updateStreetLife(dt) {
+    if (bumpCool > 0) bumpCool -= dt;
+    if (redCool > 0) redCool -= dt;
+    // traffic light colours
+    for (var i = 0; i < LIGHTS.length; i++) {
+      var L = LIGHTS[i];
+      L.ph = (L.ph + dt) % 14;
+      var green = L.ph < 7, amber = L.ph >= 7 && L.ph < 9;
+      L.lamps[0].material.color.setHex(L.ph >= 9 ? 0xff2b1e : 0x3a1210);
+      L.lamps[1].material.color.setHex(amber ? 0xffb01e : 0x3a2a08);
+      L.lamps[2].material.color.setHex(green ? 0x2bff7a : 0x0d3a1c);
+      if (state === 'play' && L.ph >= 9 && L.ph < 13.6) {
+        var ds = Math.abs(((L.s - player.s + trackLen * 1.5) % trackLen) - trackLen * 0.5);
+        if (ds < 2.2 && Math.abs(player.lat) < CFG.roadW / 2 && player.spd > 6 && redCool <= 0) {
+          redCool = 6;
+          score = Math.max(0, score - 40);
+          toast('إشارة حمراء! خد بالك', '#ff8a6a');
+          beep(210, 0.18, 'square', 0.10);
+        }
+      }
+    }
+    // speed bumps
+    if (state === 'play' && bumpCool <= 0 && player.spd > 3) {
+      for (var b = 0; b < BUMPS.length; b++) {
+        var db = Math.abs(((BUMPS[b] - player.s + trackLen * 1.5) % trackLen) - trackLen * 0.5);
+        if (db < 1.1) {
+          bumpCool = 0.9;
+          shakeT = Math.max(shakeT, 0.32);
+          player.spd *= 0.88;
+          beep(90, 0.12, 'sine', 0.10);
+          if (vibOn && navigator.vibrate) { try { navigator.vibrate(35); } catch (e) {} }
+          break;
+        }
       }
     }
   }
@@ -2740,6 +2833,7 @@
   buildTraffic();
   buildPlaces();
   buildPeds();
+  buildStreetLife();
   buildAds();
   mmInit();
   refillOrders();
@@ -2777,6 +2871,8 @@
       g2.userData.ring.scale.setScalar(1 + 0.10 * k);
     }, 50);
   }, 1400);
+  if (/[?&]at=bump/.test(q)) setTimeout(function () { player.s = (BUMPS[0] - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
+  if (/[?&]at=light/.test(q)) setTimeout(function () { player.s = (LIGHTS[0].s - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
   if (/[?&]still=1/.test(q)) setTimeout(function () { gas = false; brake = true; player.spd = 0; setTimeout(function () { brake = false; }, 400); }, 300);
   if (/[?&]jobtest=1/.test(q)) setTimeout(function () {
     if (!ORDERS.length) return;
