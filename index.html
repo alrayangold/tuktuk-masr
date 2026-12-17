@@ -44,8 +44,8 @@
     padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;
     box-shadow:0 4px 18px rgba(0,0,0,.35)}
   #objective.hide{display:none}
-  #toast{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) scale(.7);
-    font-size:30px;font-weight:900;color:#ffe57a;text-shadow:0 3px 0 #6a3d00,0 6px 22px rgba(0,0,0,.7);
+  #toast{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) scale(.7);
+    font-size:24px;font-weight:900;color:#ffe57a;text-shadow:0 3px 0 #6a3d00,0 6px 22px rgba(0,0,0,.7);
     opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
   #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
@@ -96,7 +96,7 @@
     <div class="pill" id="hudMoney"><small>الفلوس</small><span id="moneyV">0</span> ج</div>
     <div class="pill" id="hudScore"><small>النقاط</small><span id="scoreV">0</span></div>
     <div class="pill" id="hudLvl">مستوى <b id="lvlV">1</b> · <span id="distV">0</span> م</div>
-    <div class="pill" id="hudStars">⭐ <span id="starsV">0</span></div>
+    <div class="pill" id="hudStars">★ <span id="starsV">0</span></div>
     <div id="dmgWrap"><div id="dmgBar"><div id="dmgFill"></div></div><span>حالة التوك توك</span></div>
     <div id="speedo"><div id="spdVal">0</div><i>كم/س</i></div>
     <div id="objective" class="hide">وصل الزبون</div>
@@ -107,14 +107,14 @@
     <div class="btn" id="bLeft">◀</div>
     <div class="btn" id="bRight">▶</div>
     <div class="btn" id="bBrake">فرامل<span>زحمة؟</span></div>
-    <div class="btn" id="bHorn">📢</div>
+    <div class="btn" id="bHorn" style="font-size:13px">كلاكس</div>
   </div>
 
   <div id="start">
     <div class="title">توك توك مصر</div>
     <div class="sub">سوّق في شوارع مصر، لمّ الزباين، وصّلهم بسرعة وخد الأجرة. خلي بالك من العربيات.</div>
     <button class="big" id="bStart">ابدأ اللعب</button>
-    <div class="how">◀ ▶ للتوجيه · <b>فرامل</b> للزحمة · <b>📢</b> كلاكس<br>التوك توك بيمشي لوحده، إنت بس تسوق</div>
+    <div class="how">◀ ▶ للتوجيه · <b>فرامل</b> للزحمة · <b>كلاكس</b><br>التوك توك بيمشي لوحده، إنت بس تسوق</div>
     <div class="best" id="bestLine"></div>
     <div class="small">بتلعب من المتصفح على طول — مفيش تحميل ولا حساب.</div>
   </div>
