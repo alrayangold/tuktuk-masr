@@ -1650,7 +1650,8 @@
     var maxS = maxNow();
     var throttle = gas && fuel > 0;
     if (throttle) player.spd += CFG.accel * dt * (energy < 18 ? 0.8 : 1);
-    else if (!brake) player.spd -= CFG.coast * dt;
+    else if (!brake) player.spd = player.spd > 0 ? Math.max(0, player.spd - CFG.coast * dt)
+                                                  : Math.min(0, player.spd + CFG.coast * dt);
     if (brake) {
       if (player.spd > 0.5) player.spd = Math.max(0, player.spd - CFG.brakeDec * dt);
       else player.spd = Math.max(-4.6, player.spd - 7.5 * dt);
@@ -1658,9 +1659,15 @@
     player.spd = clamp(player.spd, -4.6, maxS);
 
     var sp = player.spd / CFG.maxSpeed;
-    player.steer += (steerTarget - player.steer) * clamp(dt * 6.5, 0, 1);
-    var steerRate = 6.2 * (0.25 + 0.75 * clamp(player.spd / 9, 0, 1));
-    player.lat += player.steer * steerRate * dt;
+    // steering: gentle input, self-centring, turn rate grows with speed, no turning on the spot
+    if (Math.abs(steerTarget) < 0.02) player.steer += (0 - player.steer) * clamp(dt * 6.0, 0, 1);
+    else player.steer += (steerTarget - player.steer) * clamp(dt * 3.6, 0, 1);
+    var spAbs = Math.abs(player.spd);
+    var grip = clamp((spAbs - 1.1) / 8.0, 0, 1);            // nothing happens under ~1.1 m/s
+    var turnCap = 2.9 * Math.pow(grip, 0.9);                 // capped lateral speed, planted
+    var dLat = player.steer * turnCap * dt;
+    if (player.spd < 0) dLat = -dLat;
+    player.lat += dLat;
     var lim = CFG.roadW / 2 - 1.05;
     if (player.lat > lim) { player.lat = lim; }
     if (player.lat < -lim) { player.lat = -lim; }
@@ -1676,8 +1683,8 @@
 
     var pp3 = posAt(player.s, player.lat);
     TUK.position.copy(pp3.pos);
-    var yaw = Math.atan2(pp3.tan.x, pp3.tan.z) + player.steer * 0.13;
-    TUK.rotation.set(0, yaw, -player.steer * 0.045);
+    var yaw = Math.atan2(pp3.tan.x, pp3.tan.z) + player.steer * 0.10 * grip;
+    TUK.rotation.set(0, yaw, -player.steer * 0.022 * grip);
     TUK.position.y = Math.sin(performance.now() / 90) * 0.015 * (0.3 + sp);
     if (TUK.userData.wheels) {
       var wl = TUK.userData.wheels;
@@ -2959,7 +2966,7 @@
   document.addEventListener('pointermove', function (e) {
     if (!dragging || e.pointerId !== dragId) return;
     var dx = e.clientX - dragX0;
-    steerTarget = clamp(dragSteer0 + dx / 120, -1, 1);
+    steerTarget = clamp(dragSteer0 + dx / 240, -1, 1);
     if (Math.abs(dx) > 8 && e.cancelable) e.preventDefault();
   }, { passive: false });
   function endDrag(e) {
@@ -2982,7 +2989,7 @@
       var d = wAngle(e) - wA0;
       while (d > Math.PI) d -= Math.PI * 2;
       while (d < -Math.PI) d += Math.PI * 2;
-      steerTarget = clamp(wS0 + d * 1.35, -1, 1);
+      steerTarget = clamp(wS0 + d * 0.68, -1, 1);
     });
     function wEnd(e) { if (!wDrag) return; if (e && e.pointerId !== undefined && e.pointerId !== wId) return; wDrag = false; wId = null; steerTarget = 0; }
     wheelEl.addEventListener('pointerup', wEnd);
@@ -3362,6 +3369,33 @@
     CAMOVR = { pos: new THREE.Vector3(pc.x - dir.x * 21, 4.6, pc.z - dir.z * 21), look: new THREE.Vector3(pc.x, 1.7, pc.z) };
   }, 1600);
   if (/[?&]drive=1/.test(q)) { startGame(1); gas = true; }
+  if (/[?&]steertest=2/.test(q)) setTimeout(function () {
+    var out = [], l0;
+    // 1) standstill: full lock must not move the tuk tuk sideways
+    gas = false; brake = false; player.spd = 0;
+    for (var q1 = 0; q1 < 90; q1++) update(1 / 60);
+    l0 = player.lat; steerTarget = 1;
+    for (var q2 = 0; q2 < 90; q2++) update(1 / 60);
+    out.push('standstill:' + (player.lat - l0).toFixed(2));
+    // 2) straight line: gas only, no steering
+    steerTarget = 0; gas = true; brake = false;
+    for (var q3 = 0; q3 < 120; q3++) update(1 / 60);
+    l0 = player.lat;
+    for (var q4 = 0; q4 < 180; q4++) update(1 / 60);
+    out.push('straight:' + (player.lat - l0).toFixed(2) + '@' + player.spd.toFixed(1));
+    // 3) turn at speed: one second of right lock
+    l0 = player.lat; steerTarget = 1;
+    for (var q5 = 0; q5 < 60; q5++) update(1 / 60);
+    out.push('turn1s:' + (player.lat - l0).toFixed(2));
+    // 4) release: should ease back to centre and stop drifting
+    steerTarget = 0;
+    for (var q6 = 0; q6 < 30; q6++) update(1 / 60);
+    l0 = player.lat;
+    for (var q7 = 0; q7 < 90; q7++) update(1 / 60);
+    out.push('afterRelease:' + (player.lat - l0).toFixed(2));
+    gas = false; brake = false;
+    document.title = 'STEER2 ' + out.join(' ');
+  }, 1200);
   if (/[?&]steertest=1/.test(q)) setTimeout(function () {
     var log = [], lat0 = player.lat, i;
     gas = true; brake = false; steerTarget = 1;
