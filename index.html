@@ -63,25 +63,34 @@
     pointer-events:none;opacity:0;transition:opacity .35s;
     background:linear-gradient(180deg,rgba(6,8,14,0) 0%,rgba(6,8,14,.55) 26%,rgba(4,5,10,.92) 100%)}
   #dash.on{opacity:1}
-  #pedals{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));
-    display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-  .bigBtn{pointer-events:auto;display:flex;align-items:center;justify-content:center;
-    font-size:18px;font-weight:900;color:#eafff5;border-radius:22px;letter-spacing:.4px;
-    box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22);
-    user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .06s,filter .06s}
-  #bGas{width:152px;height:94px;background:linear-gradient(180deg,#20a068,#0c5436);
-    border:2px solid rgba(140,255,200,.5);text-shadow:0 2px 8px rgba(0,0,0,.5)}
-  #bBrake{width:110px;height:78px;font-size:15px;background:linear-gradient(180deg,#8d3549,#3c1520);
-    border:2px solid rgba(255,150,160,.42)}
-  .bigBtn.act{transform:translateY(3px) scale(.985);filter:brightness(1.18)}
-  #bHorn{position:absolute;right:26px;bottom:calc(116px + env(safe-area-inset-bottom));
-    width:50px;height:50px;border-radius:50%;pointer-events:auto;font-size:10px;font-weight:900;color:#fff;
-    background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.22),rgba(0,0,0,.35));
-    border:1.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;
-    box-shadow:0 6px 16px rgba(0,0,0,.5)}
-  #bHorn.act{background:radial-gradient(circle at 50% 30%,rgba(255,232,150,.7),rgba(255,170,40,.35))}
+  #wheel{position:absolute;left:8px;bottom:calc(10px + env(safe-area-inset-bottom));
+    width:104px;height:104px;pointer-events:auto;touch-action:none;z-index:4}
+  #wheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+  #pedals{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+    display:flex;align-items:flex-end;gap:9px;pointer-events:auto}
+  .pedal{width:62px;height:84px;border-radius:15px 15px 19px 19px;position:relative;
+    background:linear-gradient(180deg,#2b3040,#12151f);border:1.5px solid rgba(255,255,255,.22);
+    box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;
+    color:#cfd8ff;font-size:10px;font-weight:800;letter-spacing:.3px;
+    user-select:none;-webkit-user-select:none;touch-action:none}
+  .pedal::after{content:"";position:absolute;inset:9px 11px 24px;border-radius:8px;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.16) 0 3px,transparent 3px 8px)}
+  .pedal.act{transform:translateY(3px);border-color:rgba(120,255,190,.6);
+    box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 22px rgba(80,240,170,.35)}
+  #bBrake{background:linear-gradient(180deg,#4a2230,#1d0d13);border-color:rgba(255,150,150,.35)}
+  #bBrake.act{border-color:rgba(255,120,120,.85);box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 22px rgba(255,90,90,.4)}
+  #icons{position:absolute;right:14px;bottom:calc(102px + env(safe-area-inset-bottom));
+    display:flex;gap:7px;pointer-events:auto}
+  .ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:8.5px;font-weight:900;color:#e6ecff;letter-spacing:0;
+    background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.20),rgba(0,0,0,.42));
+    border:1.5px solid rgba(255,255,255,.26);box-shadow:0 5px 14px rgba(0,0,0,.5);
+    user-select:none;-webkit-user-select:none;touch-action:none}
+  .ic.act{background:radial-gradient(circle at 50% 30%,rgba(255,232,150,.75),rgba(255,170,40,.4))}
+  #bHorn{width:44px;height:44px;font-size:9px}
 
-  #cluster{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
+  #cluster{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));
     width:84px;height:100px;padding:4px 0 5px;border-radius:15px 15px 20px 20px;pointer-events:none;
     background:linear-gradient(180deg,rgba(14,18,28,.93),rgba(6,8,14,.97));
     border:1px solid rgba(255,255,255,.13);box-shadow:0 8px 24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1);
@@ -254,9 +263,29 @@
       <div id="dmgWrap"><div id="dmgBar"><div id="dmgFill"></div></div></div>
       <div id="gearRow"><span>حالة العربية</span><span id="gearTxt">D</span></div>
     </div>
+    <div id="wheel">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="55" fill="#0c0f16" stroke="#2a3142" stroke-width="4"/>
+        <circle cx="60" cy="60" r="46" fill="none" stroke="#39415a" stroke-width="8"/>
+        <circle cx="60" cy="60" r="46" fill="none" stroke="#8ef0c0" stroke-width="1.5" opacity=".45"/>
+        <g stroke="#5c6684" stroke-width="8" stroke-linecap="round">
+          <line x1="60" y1="60" x2="60" y2="20"/>
+          <line x1="60" y1="60" x2="25" y2="81"/>
+          <line x1="60" y1="60" x2="95" y2="81"/>
+        </g>
+        <circle cx="60" cy="60" r="14" fill="#1b2130" stroke="#4b5570" stroke-width="3"/>
+        <circle cx="60" cy="60" r="4.5" fill="#8ef0c0" opacity=".85"/>
+        <path d="M60 7 L60 15" stroke="#ffd75e" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
     <div id="pedals">
-      <div class="bigBtn" id="bBrake">يرجع</div>
-      <div class="bigBtn" id="bGas">يقدّم</div>
+      <div class="pedal" id="bBrake">فرامل</div>
+      <div class="pedal" id="bGas">بنزين</div>
+    </div>
+    <div id="icons">
+      <div class="ic" id="bCam">كاميرا</div>
+      <div class="ic" id="bRadio">راديو</div>
+      <div class="ic" id="bHorn">كلاكس</div>
     </div>
     <div id="bHorn">كلاكس</div>
   </div>
@@ -1474,7 +1503,7 @@
       TUK.rotation.set(0, Math.atan2(pp.tan.x, pp.tan.z), 0);
       var r = 9 + Math.sin(t * 0.3) * 1.2;
       var a = t * 0.28;
-      camPos.set(pp.pos.x + Math.sin(a) * r, 3.6, pp.pos.z + Math.cos(a) * r);
+      camPos.set(pp.pos.x + Math.sin(a) * r * camDist, 3.6 * (0.55 + 0.45 * camDist), pp.pos.z + Math.cos(a) * r * camDist);
       camera.position.copy(camPos);
       camLook.copy(pp.pos).setY(1.3);
       camera.lookAt(camLook);
@@ -1489,7 +1518,7 @@
       var pp2 = posAt(player.s, player.lat);
       TUK.position.copy(pp2.pos);
       TUK.rotation.set(0, Math.atan2(pp2.tan.x, pp2.tan.z) + player.steer * 0.12, 0);
-      camPos.set(pp2.pos.x - pp2.tan.x * 9, 4.2, pp2.pos.z - pp2.tan.z * 9);
+      camPos.set(pp2.pos.x - pp2.tan.x * 9 * camDist, 4.2 * (0.55 + 0.45 * camDist), pp2.pos.z - pp2.tan.z * 9 * camDist);
       camera.position.lerp(camPos, 1 - Math.pow(0.02, dt));
       camera.lookAt(pp2.pos.x + pp2.tan.x * 6, 1.4, pp2.pos.z + pp2.tan.z * 6);
       return;
@@ -2615,6 +2644,28 @@
     if (e && e.pointerId !== undefined && e.pointerId !== dragId) return;
     dragging = false; dragId = null; steerTarget = 0;
   }
+  // small steering wheel, bottom-left: drag round it like a real wheel
+  var wheelEl = document.getElementById('wheel');
+  var wDrag = false, wId = null, wA0 = 0, wS0 = 0;
+  function wAngle(e) { var r = wheelEl.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); }
+  if (wheelEl) {
+    wheelEl.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); wDrag = true; wId = e.pointerId; wA0 = wAngle(e); wS0 = steerTarget;
+      try { wheelEl.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    wheelEl.addEventListener('pointermove', function (e) {
+      if (!wDrag || e.pointerId !== wId) return;
+      e.preventDefault();
+      var d = wAngle(e) - wA0;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      steerTarget = clamp(wS0 + d * 1.35, -1, 1);
+    });
+    function wEnd(e) { if (!wDrag) return; if (e && e.pointerId !== undefined && e.pointerId !== wId) return; wDrag = false; wId = null; steerTarget = 0; }
+    wheelEl.addEventListener('pointerup', wEnd);
+    wheelEl.addEventListener('pointercancel', wEnd);
+    window.addEventListener('blur', wEnd);
+  }
   document.addEventListener('pointerup', endDrag);
   document.addEventListener('pointercancel', endDrag);
   window.addEventListener('blur', endDrag);
@@ -2630,6 +2681,17 @@
   holdButton(document.getElementById('bGas'), function () { gas = true; audioInit(); }, function () { gas = false; });
   holdButton(document.getElementById('bBrake'), function () { brake = true; }, function () { brake = false; });
   holdButton(document.getElementById('bHorn'), function () { horn(); }, function () {});
+  var bRadioEl = document.getElementById('bRadio');
+  if (bRadioEl) {
+    bRadioEl.classList.toggle('act', radioOn);
+    bRadioEl.addEventListener('click', function () { setRadio(!radioOn); bRadioEl.classList.toggle('act', radioOn); });
+  }
+  var camDist = 1, bCamEl = document.getElementById('bCam');
+  if (bCamEl) bCamEl.addEventListener('click', function () {
+    camDist = camDist === 1 ? 1.45 : (camDist === 1.45 ? 0.78 : 1);
+    toast(camDist === 1 ? 'كاميرا عادية' : (camDist > 1 ? 'كاميرا بعيدة' : 'كاميرا قريبة'), '#bfe9ff');
+    beep(520, 0.05, 'square', 0.05);
+  });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowLeft') { steerTarget = -0.85; e.preventDefault(); }
@@ -2867,6 +2929,7 @@
       }
     }
     update(dt);
+    if (wheelEl) wheelEl.style.transform = 'rotate(' + (player.steer * 1.15).toFixed(3) + 'rad)';
     renderer.domElement.style.filter = flashT > 0 ? 'brightness(' + (1 + flashT * 2) + ')' : 'none';
     if (phoneBtnEl) phoneBtnEl.style.display = (state === 'play') ? 'flex' : 'none';
     if (state !== 'play' && phoneEl && phoneEl.classList.contains('on')) closePhone();
