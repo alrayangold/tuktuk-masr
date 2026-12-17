@@ -40,6 +40,12 @@
   #cLvl b{color:#8ef0c0;font-size:12px}
   #cStars b{color:#ffd75e;font-size:12px}
 
+  #bPause{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    width:38px;height:38px;border-radius:12px;pointer-events:auto;color:#fff;font-size:14px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,rgba(24,20,46,.8),rgba(10,8,22,.7));
+    border:1px solid rgba(255,255,255,.2);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+
   #objective{position:absolute;top:calc(104px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
     background:linear-gradient(180deg,rgba(24,150,105,.92),rgba(14,110,78,.92));
     border:1px solid rgba(150,255,210,.55);color:#f0fff8;
@@ -97,39 +103,76 @@
   #bBrake span{font-size:9px;font-weight:700;opacity:.85}
   #bHorn{right:110px;bottom:calc(20px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:12px}
 
-  /* ---------- overlays ---------- */
-  #start,#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:22px;text-align:center;color:#fff;
+  /* ---------- screens ---------- */
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px;text-align:center;color:#fff;overflow:auto;
     background:
       radial-gradient(ellipse at 50% 24%,rgba(84,44,150,.42),rgba(8,5,18,.72) 62%),
       linear-gradient(180deg,rgba(6,4,14,.55),rgba(6,4,14,.82))}
-  #over{display:none;background:
+  .screen.on{display:flex}
+  #over{background:
       radial-gradient(ellipse at 50% 36%,rgba(150,40,50,.42),rgba(8,5,18,.86) 64%),
       linear-gradient(180deg,rgba(10,4,10,.78),rgba(6,4,14,.9))}
-  .logo{width:74px;height:74px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+  #pause{background:radial-gradient(ellipse at 50% 40%,rgba(20,50,90,.55),rgba(6,6,16,.88) 66%)}
+
+  .logo{width:70px;height:70px;border-radius:22px;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(160deg,#1f7a4f,#0f4a2f);border:1px solid rgba(160,255,210,.35);
-    box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 30px rgba(60,220,150,.22);margin-bottom:12px}
-  .title{font-size:42px;font-weight:900;letter-spacing:-1.2px;
+    box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 30px rgba(60,220,150,.22);margin-bottom:10px}
+  .title{font-size:40px;font-weight:900;letter-spacing:-1.2px;
     background:linear-gradient(180deg,#fff8cc,#ffc24a 58%,#e07b00);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     text-shadow:0 8px 30px rgba(255,170,40,.28);line-height:1.08}
-  .sub{margin-top:9px;font-size:13px;opacity:.82;max-width:300px;line-height:1.7}
-  .badge{display:inline-flex;align-items:center;gap:5px;margin-top:12px;padding:4px 12px;border-radius:20px;
+  .hdr{font-size:23px;font-weight:900;color:#fff8cc;margin-bottom:14px;letter-spacing:-.4px}
+  .sub{margin-top:8px;font-size:12.5px;opacity:.82;max-width:290px;line-height:1.65}
+  .badge{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:4px 12px;border-radius:20px;
     font-size:10px;font-weight:800;letter-spacing:.3px;color:#9df5c8;
     background:rgba(40,200,140,.13);border:1px solid rgba(120,255,200,.3)}
-  .big{margin-top:22px;padding:15px 52px;border-radius:42px;border:none;font-size:19px;font-weight:900;color:#2a1400;
+
+  .big{margin-top:18px;padding:14px 54px;border-radius:42px;border:none;font-size:19px;font-weight:900;color:#2a1400;
     background:linear-gradient(180deg,#ffe98a,#ffb62e);
     box-shadow:0 9px 0 #a86600,0 16px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);
-    font-family:inherit;pointer-events:auto}
+    font-family:inherit;pointer-events:auto;cursor:pointer}
   .big:active{transform:translateY(4px);box-shadow:0 5px 0 #a86600,0 8px 20px rgba(0,0,0,.45)}
-  .how{margin-top:24px;font-size:11.5px;opacity:.68;line-height:2}
+  .big.sm{font-size:16px;padding:12px 38px;margin-top:12px}
+
+  .menuRow{display:flex;gap:10px;margin-top:14px}
+  .mini{padding:10px 18px;border-radius:16px;font-family:inherit;font-size:12.5px;font-weight:800;color:#e8f0ff;
+    background:linear-gradient(180deg,rgba(46,40,80,.85),rgba(22,18,44,.85));
+    border:1px solid rgba(160,170,255,.28);cursor:pointer;pointer-events:auto;
+    box-shadow:0 5px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+  .mini:active{transform:translateY(2px)}
+  .mini.back{margin-top:16px;background:linear-gradient(180deg,rgba(60,50,40,.8),rgba(28,22,18,.85));
+    border-color:rgba(255,210,140,.28);color:#ffe2b0}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px}
+  .lvlCard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:18px;
+    font-family:inherit;color:#fff;cursor:pointer;pointer-events:auto;
+    background:linear-gradient(180deg,rgba(40,60,54,.9),rgba(14,26,24,.92));
+    border:1px solid rgba(140,255,200,.25);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .lvlCard b{font-size:20px;color:#8ef0c0;font-variant-numeric:tabular-nums}
+  .lvlCard span{font-size:12px;font-weight:800;opacity:.95}
+  .lvlCard i{font-style:normal;font-size:9.5px;opacity:.6;margin-top:1px}
+  .lvlCard.locked{opacity:.42;background:linear-gradient(180deg,rgba(40,40,48,.9),rgba(16,16,22,.92));
+    border-color:rgba(255,255,255,.12)}
+  .lvlCard.locked b{color:#9aa0b0}
+  .lvlCard.sel{border-color:rgba(255,214,90,.85);box-shadow:0 0 0 2px rgba(255,200,80,.35),0 8px 22px rgba(0,0,0,.45)}
+
+  .rows{width:100%;max-width:320px;display:flex;flex-direction:column;gap:9px}
+  .row{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-radius:16px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);font-size:13px;font-weight:700}
+  .tgl{padding:6px 16px;border-radius:12px;font-family:inherit;font-size:12px;font-weight:900;cursor:pointer;
+    color:#0d2a1c;background:linear-gradient(180deg,#7cf0b4,#2fc47e);border:none;pointer-events:auto}
+  .tgl.off{color:#ffd0d0;background:linear-gradient(180deg,rgba(120,50,60,.9),rgba(60,20,26,.9))}
+
+  .how{margin-top:16px;font-size:11px;opacity:.68;line-height:1.95}
   .how b{color:#ffd75e}
-  .best{margin-top:12px;font-size:12px;color:#9df5c8;font-weight:700}
-  .stats{margin-top:14px;display:flex;gap:10px}
+  .best{margin-top:10px;font-size:12px;color:#9df5c8;font-weight:700}
+  .stats{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
   .stats div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:16px;
-    padding:9px 18px;font-size:11px;opacity:.95;min-width:82px}
-  .stats b{display:block;font-size:23px;color:#ffe57a;margin-top:3px;font-variant-numeric:tabular-nums}
-  .small{margin-top:18px;font-size:10.5px;opacity:.45;max-width:290px;line-height:1.8}
+    padding:8px 14px;font-size:10.5px;opacity:.95;min-width:74px}
+  .stats b{display:block;font-size:21px;color:#ffe57a;margin-top:2px;font-variant-numeric:tabular-nums}
+  .small{margin-top:12px;font-size:10.5px;opacity:.5;max-width:290px;line-height:1.75}
+  #unlockMsg{margin-top:8px;font-size:12px;font-weight:900;color:#8ef0c0}
 </style>
 </head>
 <body>
@@ -141,6 +184,7 @@
       <div class="glass stat" id="sScore"><small>النقاط</small><b id="scoreV">0</b></div>
       <div class="glass stat" id="sMoney"><small>الفلوس</small><b><span id="moneyV">0</span> ج</b></div>
     </div>
+    <button id="bPause">❚❚</button>
     <div id="chips">
       <div class="glass chip" id="cLvl"><i>مستوى</i><b id="lvlV">1</b><i>·</i><span id="distV">0</span><i>م</i></div>
       <div class="glass chip" id="cStars"><i>★</i><b id="starsV">0</b></div>
@@ -158,9 +202,10 @@
     <div class="btn" id="bHorn">كلاكس</div>
   </div>
 
-  <div id="start">
+  <!-- ================= main menu ================= -->
+  <div class="screen on" id="start">
     <div class="logo">
-      <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
         <path d="M9 30h30v6H9z" fill="#ffe08a"/>
         <path d="M12 18h24l3 12H9l3-12z" fill="#8ef0c0"/>
         <path d="M15 20h18v7H15z" fill="#123a28"/>
@@ -171,25 +216,61 @@
     </div>
     <div class="title">ريان مصر</div>
     <div class="sub">سوّق التوك توك في شوارع مصر، لمّ الزباين وصّلهم بسرعة، وخد الأجرة.</div>
+    <button class="big" id="bStart">انطلاق</button>
+    <div class="menuRow">
+      <button class="mini" id="bLevels">المستويات</button>
+      <button class="mini" id="bSettings">الإعدادات</button>
+    </div>
     <div class="badge">● شغالة من غير نت</div>
-    <button class="big" id="bStart">ابدأ اللعب</button>
-    <div class="how">◀ ▶ للتوجيه · <b>فرامل</b> للزحمة · <b>كلاكس</b><br>التوك توك بيمشي لوحده، إنت بس تسوق</div>
     <div class="best" id="bestLine"></div>
-    <div class="small">مفيش تحميل ولا حساب — ملف واحد بيفتح من المتصفح.</div>
+    <div class="how">◀ ▶ للتوجيه · <b>فرامل</b> للزحمة · <b>كلاكس</b><br>التوك توك بيمشي لوحده، إنت بس تسوق</div>
   </div>
 
-  <div id="over">
-    <div class="title" style="font-size:32px">خلصت اللعبة</div>
+  <!-- ================= level select ================= -->
+  <div class="screen" id="levels">
+    <div class="hdr">اختار المستوى</div>
+    <div class="grid" id="lvlGrid"></div>
+    <button class="mini back" id="bLevelBack">رجوع</button>
+  </div>
+
+  <!-- ================= settings ================= -->
+  <div class="screen" id="settings">
+    <div class="hdr">الإعدادات</div>
+    <div class="rows">
+      <div class="row"><span>الصوت</span><button class="tgl" id="tglSound">شغال</button></div>
+      <div class="row"><span>جرافيك أعلى</span><button class="tgl" id="tglGfx">عالي</button></div>
+      <div class="row"><span>اهتزاز</span><button class="tgl" id="tglVib">شغال</button></div>
+    </div>
+    <div class="small">لو التليفون بقى بطيء، اقفل «جرافيك أعلى» واللعبة هتبقى أسرع.</div>
+    <button class="mini" id="bReset" style="margin-top:14px">مسح التقدم</button>
+    <button class="mini back" id="bSetBack">رجوع</button>
+  </div>
+
+  <!-- ================= pause ================= -->
+  <div class="screen" id="pause">
+    <div class="hdr">اللعبة واقفة</div>
+    <div class="best" id="pStats"></div>
+    <button class="big sm" id="bResume">استكمال</button>
+    <button class="mini" id="bRestart" style="margin-top:12px">إعادة من الأول</button>
+    <button class="mini" id="bQuit" style="margin-top:9px">القائمة الرئيسية</button>
+  </div>
+
+  <!-- ================= game over ================= -->
+  <div class="screen" id="over">
+    <div class="hdr" style="font-size:27px">خلصت اللعبة</div>
     <div class="stats">
       <div>النقاط<b id="oScore">0</b></div>
       <div>الفلوس<b id="oMoney">0</b></div>
       <div>الزباين<b id="oFares">0</b></div>
+      <div>المسافة<b id="oDist">0</b></div>
     </div>
     <div class="best" id="oBest"></div>
-    <button class="big" id="bAgain">العب تاني</button>
+    <div id="unlockMsg"></div>
     <div class="small" id="oWhy"></div>
+    <button class="big" id="bAgain">العب تاني</button>
+    <button class="mini" id="bMenu" style="margin-top:12px">القائمة الرئيسية</button>
   </div>
 </div>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>
