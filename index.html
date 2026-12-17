@@ -1309,7 +1309,7 @@
     pm.castShadow = true;
     g.add(pm);
     var ring = new THREE.Mesh(RING_GEO, new THREE.MeshBasicMaterial({ color: 0x6ef2b0, transparent: true, opacity: 0.9 }));
-    ring.position.y = 0.06;
+    ring.position.y = 0.24;
     g.add(ring);
     scene.add(g);
     FARES.push({
@@ -1412,7 +1412,7 @@
     applyPalette(LVLS[lv - 1].pal);
     refillOrders();
     hudSync();
-    setTimeout(function () { if (state === 'play' && !ACTIVE) openPhone(); }, 1200);
+    setTimeout(function () { if (state === 'play' && !ACTIVE && !openPlaceId) openPhone(); }, 1200);
   }
 
   function hitCar(car) {
@@ -1582,7 +1582,7 @@
         // hide the passenger, show destination ring
         if (!f.dest) { f.mesh.visible = false; f.dest = spawnDestMarker(); }
         var dp = posAt(f.destS, 0);
-        f.dest.position.set(dp.pos.x, 0.04, dp.pos.z);
+        f.dest.position.set(dp.pos.x, 0.24, dp.pos.z);
         f.dest.material.opacity = 0.4 + 0.25 * Math.sin(f.t * 4);
         var dd = Math.abs(((f.destS - player.s + trackLen * 1.5) % trackLen) - trackLen * 0.5);
         if (dd < 4.0) {
@@ -1819,7 +1819,7 @@
       var ring = new THREE.Mesh(new THREE.RingGeometry(3.0, 3.6, 20),
         new THREE.MeshBasicMaterial({ color: pl.col, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
       ring.rotation.x = -Math.PI / 2;
-      ring.position.set(pl.side > 0 ? -6.2 : 6.2, 0.08, 0);
+      ring.position.set(pl.side > 0 ? -6.2 : 6.2, 0.22, 0);
       g.add(ring);
       pl.mesh = g; pl.beam = beam; pl.ring = ring;
       scene.add(g);
@@ -1869,6 +1869,7 @@
     ];
   }
   function openPlace(pl) {
+    closePhone();
     if (openPlaceId === pl.id) { renderPlace(pl); return; }
     openPlaceId = pl.id;
     elPlaceTitle.textContent = pl.name;
@@ -2193,6 +2194,7 @@
   }
   function openPhone() {
     if (!phoneEl) return;
+    if (openPlaceId) closePlace();
     renderPhone();
     phoneEl.classList.add('on');
     beep(520, 0.05, 'square', 0.05);
@@ -2215,7 +2217,7 @@
     pm.castShadow = true;
     g.add(pm);
     var ring = new THREE.Mesh(RING_GEO, new THREE.MeshBasicMaterial({ color: 0x6ef2b0, transparent: true, opacity: 0.9 }));
-    ring.position.y = 0.06;
+    ring.position.y = 0.24;
     ring.scale.setScalar(1.7);
     g.add(ring);
     var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 9, 8, 1, true),
@@ -2690,7 +2692,7 @@
   if (/[?&]ring=1/.test(q)) setTimeout(function () {
     if (!ORDERS.length) return;
     acceptOrder(0);
-    if (ACTIVE) { player.s = (ACTIVE.s - 9 + trackLen) % trackLen; player.lat = 0; player.spd = 0; gas = false; }
+    if (ACTIVE) { player.s = (ACTIVE.s - 4 + trackLen) % trackLen; player.lat = 0; player.spd = 0; gas = false; }
   }, 900);
   if (/[?&]still=1/.test(q)) setTimeout(function () { gas = false; brake = true; player.spd = 0; setTimeout(function () { brake = false; }, 400); }, 300);
   if (/[?&]jobtest=1/.test(q)) setTimeout(function () {
