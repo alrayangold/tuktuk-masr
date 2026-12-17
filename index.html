@@ -70,12 +70,12 @@
     pointer-events:none;opacity:0;transition:opacity .35s;
     background:linear-gradient(180deg,rgba(6,8,14,0) 0%,rgba(6,8,14,.55) 26%,rgba(4,5,10,.92) 100%)}
   #dash.on{opacity:1}
-  #wheel{position:absolute;left:8px;bottom:calc(10px + env(safe-area-inset-bottom));
-    width:104px;height:104px;pointer-events:auto;touch-action:none;z-index:4}
+  #wheel{position:absolute;left:10px;bottom:calc(12px + env(safe-area-inset-bottom));
+    width:92px;height:92px;pointer-events:auto;touch-action:none;z-index:4}
   #wheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
-  #pedals{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));
-    display:flex;align-items:flex-end;gap:9px;pointer-events:auto}
-  .pedal{width:62px;height:84px;border-radius:15px 15px 19px 19px;position:relative;
+  #pedals{position:absolute;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));
+    display:flex;align-items:flex-end;gap:8px;pointer-events:auto}
+  .pedal{width:56px;height:96px;border-radius:15px 15px 19px 19px;position:relative;
     background:linear-gradient(180deg,#2b3040,#12151f);border:1.5px solid rgba(255,255,255,.22);
     box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);
     display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;
@@ -87,15 +87,16 @@
     box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 22px rgba(80,240,170,.35)}
   #bBrake{background:linear-gradient(180deg,#4a2230,#1d0d13);border-color:rgba(255,150,150,.35)}
   #bBrake.act{border-color:rgba(255,120,120,.85);box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 22px rgba(255,90,90,.4)}
-  #icons{position:absolute;right:14px;bottom:calc(102px + env(safe-area-inset-bottom));
+  #icons{position:absolute;right:12px;bottom:calc(116px + env(safe-area-inset-bottom));
     display:flex;gap:7px;pointer-events:auto}
-  .ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-size:8.5px;font-weight:900;color:#e6ecff;letter-spacing:0;
     background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.20),rgba(0,0,0,.42));
     border:1.5px solid rgba(255,255,255,.26);box-shadow:0 5px 14px rgba(0,0,0,.5);
     user-select:none;-webkit-user-select:none;touch-action:none}
   .ic.act{background:radial-gradient(circle at 50% 30%,rgba(255,232,150,.75),rgba(255,170,40,.4))}
-  #bHorn{width:44px;height:44px;font-size:9px}
+  #bHorn{width:38px;height:38px;font-size:8.5px}
+  #clockV{color:#ff5a52}
 
   #cluster{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));
     width:84px;height:100px;padding:4px 0 5px;border-radius:15px 15px 20px 20px;pointer-events:none;
@@ -117,7 +118,7 @@
   .bar i{font-style:normal;width:19px;opacity:.75}
   .bar span{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
   .bar span b{display:block;height:100%;width:100%;border-radius:4px;transition:width .2s}
-  #mm{position:absolute;top:calc(86px + env(safe-area-inset-top));left:8px;width:66px;height:66px;
+  #mm{position:absolute;top:auto;bottom:calc(112px + env(safe-area-inset-bottom));left:10px;width:62px;height:62px;
     border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(8,10,16,.6);
     box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none}
   /* ---------------- phone / orders ---------------- */
@@ -452,12 +453,12 @@
 
   // ---------------- palettes (day / sunset / night) ----------------
   var PAL = [
-    { sky: 0x6ec2ef, skyTop: 0x1f6cb4, fog: 0xa9c9e2, fogD: 0.0035, sun: 0xfff4d6, sunI: 0.78, amb: 0x9fb6c9, ambI: 0.34,
-      ground: 0xd2b07a, road: 0x565b66, walk: 0xc4b594, kerb: 0xe8e0cd, bld: [0xe8b06a, 0xdc9a58, 0xf0c684, 0xc9873f, 0xe9bd7e], sunPos: [40, 70, 20], night: false, lamps: 0, signGlow: 0.25 },
+    { sky: 0x79c8f4, skyTop: 0x2a7ec6, fog: 0xbcd6e8, fogD: 0.0032, sun: 0xfff3d2, sunI: 0.94, amb: 0xa9bccd, ambI: 0.30,
+      ground: 0x9c968b, road: 0x646a73, walk: 0xc7b596, kerb: 0xd8cfba, bld: [0xa9513c, 0xc9b48c, 0x9c4a3a, 0xd6c4a0, 0xb26548], sunPos: [40, 70, 20], night: false, lamps: 0, signGlow: 0.25 },
     { sky: 0xe8804a, skyTop: 0x2a2568, fog: 0xd89663, fogD: 0.0045, sun: 0xffb066, sunI: 0.85, amb: 0x8a6f80, ambI: 0.36,
-      ground: 0xb07c42, road: 0x4a4450, walk: 0xa89a7e, kerb: 0xded0b6, bld: [0xd97a3a, 0xc4632c, 0xe89a52, 0xa85226, 0xdd8a45], sunPos: [-55, 18, 10], night: false, lamps: 0.35, signGlow: 0.6 },
+      ground: 0x8a8478, road: 0x585058, walk: 0xa89a7e, kerb: 0xded0b6, bld: [0xd97a3a, 0xc4632c, 0xe89a52, 0xa85226, 0xdd8a45], sunPos: [-55, 18, 10], night: false, lamps: 0.35, signGlow: 0.6 },
     { sky: 0x0a1230, skyTop: 0x03040f, fog: 0x0d1734, fogD: 0.006, sun: 0x9fb6e0, sunI: 0.42, amb: 0x54648e, ambI: 0.72,
-      ground: 0x1d2334, road: 0x272b36, walk: 0x333a48, kerb: 0x4e5466, bld: [0x38425c, 0x303a50, 0x424c68], sunPos: [-30, 55, -20], night: true, lamps: 1, signGlow: 1 }
+      ground: 0x20242c, road: 0x2c303a, walk: 0x333a48, kerb: 0x4e5466, bld: [0x38425c, 0x303a50, 0x424c68], sunPos: [-30, 55, -20], night: true, lamps: 1, signGlow: 1 }
   ];
 
   // ---------------- three.js base ----------------
@@ -743,6 +744,16 @@
   function facadeTex(variant) {
     return cvTex(128, 256, function (x, w, h) {
       x.fillStyle = '#f2ece0'; x.fillRect(0, 0, w, h);
+      if (variant === 1 || variant === 3) {
+        var bh = 9, bw = 22;
+        for (var by = 0; by < h; by += bh) {
+          x.fillStyle = 'rgba(255,255,255,.10)'; x.fillRect(0, by, w, 1);
+          var boff = (Math.floor(by / bh) % 2) ? bw / 2 : 0;
+          for (var bx = -bw; bx < w; bx += bw) {
+            x.fillStyle = 'rgba(86,54,44,.20)'; x.fillRect(bx + boff, by, 1.6, bh - 1);
+          }
+        }
+      }
       // faint horizontal banding
       for (var b = 0; b < h; b += 32) {
         x.fillStyle = 'rgba(190,180,164,' + (0.05 + (b / h) * 0.05) + ')';
@@ -993,8 +1004,8 @@
     return im;
   }
 
-  var BLD_COLS = [0xd9b98a, 0xcfae86, 0xe3c69b, 0xc49a6c, 0xdcc09a, 0xbfae95, 0xc9b7a0, 0xe6d8bd, 0xb9a893, 0xd2c3ad,
-    0xb08a6a, 0xa89a8e, 0xc7b3a1, 0x9c9484, 0xe0cba4, 0xb5b0a4];
+  var BLD_COLS = [0xa9513c, 0x9c4a3a, 0xb2604a, 0x8f4133, 0xc9b48c, 0xd6c4a0, 0xc2ad84, 0xbb9d76, 0xd8c9a8, 0xa8614a,
+    0x9d4c3c, 0xb8664c, 0xa5553f, 0xc6ab80, 0xd4c19b, 0x94402f];
   var SHOP_COLS = [0x1d3f4f, 0x5c1f24, 0x24303f, 0x3a2a1c, 0x1f3b2c, 0x40263f, 0x2b2f36];
   var SIGN_COLS = [0xd94f3a, 0x2f8fd0, 0xe0a72a, 0x3a9e6a, 0x8e44ad, 0xd35400, 0x1f6f8b];
   var STALL_COLS = [0xc0392b, 0xe0a72a, 0x2d7a46, 0x1f6f8b, 0x8e44ad, 0xb9770e];
@@ -1007,14 +1018,14 @@
   function buildCity() {
     var half = CFG.roadW / 2;
     var walkEdge = half + CFG.kerbW + CFG.walkW;
-    var blds = [], wins = [], roofs = [], shops = [], fronts = [], stalls = [], bals = [], acs = [], parked = [], wires = [];
-    var step = 5;
+    var blds = [], wins = [], roofs = [], shops = [], fronts = [], stalls = [], bals = [], acs = [], parked = [], wires = [], plinths = [], kerbs = [];
+    var step = 4;
     for (var i = 0; i < NS; i += step) {
       var S = SAMP[i];
       for (var side = -1; side <= 1; side += 2) {
-        if (Math.random() < 0.22) continue;
-        var off = side * (walkEdge + rnd(2.2, 7.5));
-        var w = rnd(7, 15), d = rnd(8, 17), h = rnd(5, 15) * (Math.random() < 0.18 ? 1.9 : 1);
+        if (Math.random() < 0.05) continue;
+        var off = side * walkEdge;
+        var w = rnd(8, 14), d = rnd(8, 18), h = rnd(9, 22) * (Math.random() < 0.25 ? 1.7 : 1);
         var px = S.p.x + S.n.x * off + S.n.x * (w / 2);
         var pz = S.p.z + S.n.z * off + S.n.z * (w / 2);
         var ry = Math.atan2(S.t.x, S.t.z);
@@ -1026,6 +1037,7 @@
         if (clash) continue;
         var bcol = pal.night ? shade(pick(pal.bld), 1.15) : pick(BLD_COLS);
         blds.push({ x: px, y: h / 2, z: pz, sx: w, sy: h, sz: d, ry: ry, c: bcol });
+        plinths.push({ x: px, y: 0.55, z: pz, sx: w * 1.008, sy: 1.1, sz: d * 1.008, ry: ry, c: 0xe9e2d3 });
         roofs.push({ x: px, y: h + 0.35, z: pz, sx: w * 1.03, sy: 0.7, sz: d * 1.03, ry: ry, c: shade(bcol, 0.82) });
         // street-level shopfront band + signboard (instanced: one draw call each)
         var fx = px - S.n.x * side * (w / 2 + 0.14), fz = pz - S.n.z * side * (w / 2 + 0.14);
@@ -1052,6 +1064,35 @@
         }
       }
     }
+    // yellow/black kerb stripes (reference style), one instanced mesh
+    var khalf = CFG.roadW / 2 + CFG.kerbW * 0.5;
+    for (var ki = 0; ki < NS; ki += 2) {
+      var SK = SAMP[ki];
+      var kry = Math.atan2(SK.t.x, SK.t.z);
+      for (var ks = -1; ks <= 1; ks += 2) {
+        kerbs.push({
+          x: SK.p.x + SK.n.x * ks * khalf, y: 0.175, z: SK.p.z + SK.n.z * ks * khalf,
+          sx: CFG.kerbW * 0.94, sy: 0.07, sz: 1.1, ry: kry,
+          c: ((ki / 2) % 2) ? 0xf0c020 : 0x24262b
+        });
+      }
+    }
+    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), kerbs, false, false);
+    // potted greenery along the pavement edge (keeps the street from feeling bare)
+    var pots = [];
+    for (var vi = 3; vi < NS; vi += 11) {
+      var SV = SAMP[vi];
+      var vry = Math.atan2(SV.t.x, SV.t.z);
+      for (var vs = -1; vs <= 1; vs += 2) {
+        var voff = vs * (walkEdge - 0.75);
+        pots.push({ x: SV.p.x + SV.n.x * voff, y: 0.42, z: SV.p.z + SV.n.z * voff,
+          sx: 0.85, sy: 0.55, sz: 0.85, ry: vry, c: 0x6b4a2f });
+        pots.push({ x: SV.p.x + SV.n.x * voff, y: 1.0, z: SV.p.z + SV.n.z * voff,
+          sx: 1.15, sy: 0.75, sz: 1.15, ry: vry, c: 0x3f7a3a });
+      }
+    }
+    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), pots, true, false);
+    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), plinths, true, false);
     // buildings split into 4 facade-texture buckets (4 draw calls total)
     var buckets = [[], [], [], []];
     for (var bi = 0; bi < blds.length; bi++) buckets[bi % 4].push(blds[bi]);
@@ -1087,9 +1128,9 @@
       { g: CONE, p: [0, 6.2, 0], s: [1.0, 0.45, 1.0], c: 0x2f6b3a, r: [0, 2.0, 0] }
     ]);
     var palms = [];
-    for (var j = 8; j < NS; j += 17) {
+    for (var j = 6; j < NS; j += 9) {
       var S2 = SAMP[j];
-      var side2 = (j % 34 === 8) ? -1 : 1;
+      var side2 = (j % 18 === 6) ? -1 : 1;
       var off2 = side2 * (walkEdge + rnd(0.5, 1.6));
       palms.push({
         x: S2.p.x + S2.n.x * off2, y: 0.16, z: S2.p.z + S2.n.z * off2,
@@ -1113,13 +1154,13 @@
       var ry3 = Math.atan2(S3.t.x, S3.t.z) + (side3 > 0 ? Math.PI : 0);
       lamps.push({ x: lx, y: 0.16, z: lz, sx: 1, sy: 1, sz: 1, ry: ry3 });
       glows.push({ x: lx + S3.n.x * -side3 * 1.1, y: 6.4, z: lz + S3.n.z * -side3 * 1.1, sx: 5.5, sy: 5.5, sz: 5.5, ry: 0 });
-      pools.push({ x: lx + S3.n.x * -side3 * 2.2, y: 0.03, z: lz + S3.n.z * -side3 * 2.2, sx: 13, sy: 13, sz: 13, ry: 0 });
+      pools.push({ x: lx + S3.n.x * -side3 * 2.4, y: 0.03, z: lz + S3.n.z * -side3 * 2.4, sx: 18, sy: 18, sz: 18, ry: 0 });
     }
     LAMPS = addInstanced(poleGeo, vcMat(), lamps, true, false);
-    var glowMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffcf7a });
+    var glowMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffbe63 });
     LAMP_GLOW = addInstanced(new THREE.PlaneGeometry(1, 1), glowMat, glows, false, false);
     LAMP_GLOW.visible = false;
-    var poolMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffcf7a, opacity: 0.55 });
+    var poolMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffb659, opacity: 0.78 });
     var poolGeo = new THREE.PlaneGeometry(1, 1); poolGeo.rotateX(-Math.PI / 2);
     POOLS = addInstanced(poolGeo, poolMat, pools, false, false);
     POOLS.visible = false;
@@ -1145,7 +1186,7 @@
     for (var pk2 = 0; pk2 < 26; pk2++) {
       var Sp = SAMP[Math.floor(Math.random() * NS)];
       var sd2 = Math.random() < 0.5 ? -1 : 1;
-      var off3 = sd2 * (half + CFG.kerbW + 1.5);
+      var off3 = sd2 * (half - 1.05);
       var ccol = [0xd8d8dc, 0x2c3e50, 0xb03a2e, 0x3f6b8a, 0xe6e6e2, 0x7d5a3c][pk2 % 6];
       var pr = Math.atan2(Sp.t.x, Sp.t.z);
       var px3 = Sp.p.x + Sp.n.x * off3, pz3 = Sp.p.z + Sp.n.z * off3;
@@ -1188,91 +1229,111 @@
 
   // ---------------- tuk-tuk model ----------------
   function buildTuk() {
-    var B = 0x1f8a58, BD = 0x14603d, BL = 0x2fb377, FADE = 0x2a9463, DK = 0x0d0d12, GL = 0x9fd8ff, FR = 0xf2f7ee;
+    var YEL = 0xf2b422, YELD = 0xd0951a, BLK = 0x1a1a20, BLK2 = 0x27272f, DK = 0x0e0e13;
+    var GL = 0x9fd8ff, FR = 0xf4f7ef, CH = 0xb9bec6, RED = 0xd8342a;
     var parts = [
-      // ---- rear passenger cabin: wider than the front, open sides ----
-      { g: BOX, p: [0, 0.56, -0.62], s: [1.66, 0.40, 2.02], c: BD },          // chassis / skirt
-      { g: BOX, p: [0, 0.92, -0.62], s: [1.70, 0.42, 1.98], c: B },           // lower body band
-      { g: BOX, p: [0.83, 1.22, -0.62], s: [0.07, 0.52, 1.96], c: B },        // side panel below the window
-      { g: BOX, p: [-0.83, 1.22, -0.62], s: [0.07, 0.52, 1.96], c: FADE },
-      { g: BOX, p: [0.84, 1.24, -0.62], s: [0.03, 0.16, 1.6], c: 0x0f4a2e },  // rubbing strip
-      { g: BOX, p: [-0.84, 1.24, -0.62], s: [0.03, 0.16, 1.6], c: 0x0f4a2e },
-      // thin painted pillars instead of solid walls
-      { g: BOX, p: [0.82, 1.78, -1.52], s: [0.07, 0.72, 0.07], c: FR },
-      { g: BOX, p: [-0.82, 1.78, -1.52], s: [0.07, 0.72, 0.07], c: FR },
-      { g: BOX, p: [0.82, 1.78, 0.28], s: [0.07, 0.72, 0.07], c: FR },
-      { g: BOX, p: [-0.82, 1.78, 0.28], s: [0.07, 0.72, 0.07], c: FR },
-      // roof: wider fabric/fibre top, slight lip
-      { g: BOX, p: [0, 2.20, -0.62], s: [1.92, 0.13, 2.10], c: B },
-      { g: BOX, p: [0, 2.30, -0.62], s: [1.78, 0.08, 1.96], c: FR },
-      { g: BOX, p: [0, 2.14, 0.42], s: [1.86, 0.10, 0.16], c: 0x14603d },
-      // rear door with inset panel, grooves and handle
-      { g: BOX, p: [0, 1.34, -1.56], s: [1.62, 1.30, 0.10], c: B },
-      { g: BOX, p: [0, 1.34, -1.63], s: [1.26, 0.92, 0.05], c: BD },
-      { g: BOX, p: [0, 1.10, -1.66], s: [1.10, 0.05, 0.03], c: 0x0e4a2d },
-      { g: BOX, p: [0, 1.58, -1.66], s: [1.10, 0.05, 0.03], c: 0x0e4a2d },
-      { g: BOX, p: [0.52, 1.34, -1.68], s: [0.16, 0.06, 0.05], c: 0xcfd6cf },
-      { g: BOX, p: [0, 1.98, -1.56], s: [1.22, 0.34, 0.06], c: 0x0b0b10 },    // rear window
-      // ---- front driver section: narrower, sloped nose ----
-      { g: BOX, p: [0, 0.58, 0.78], s: [1.36, 0.44, 1.42], c: BD },
-      { g: BOX, p: [0, 0.92, 0.86], s: [1.32, 0.30, 1.22], c: B },
-      { g: BOX, p: [0, 1.12, 1.02], s: [1.26, 0.26, 0.86], c: B, r: [-0.18, 0, 0] },  // sloped bonnet
-      { g: BOX, p: [0, 1.30, 1.18], s: [1.18, 0.20, 0.52], c: BL, r: [-0.34, 0, 0] },
-      { g: BOX, p: [0, 0.98, 1.52], s: [1.22, 0.30, 0.10], c: 0x14603d },
-      { g: BOX, p: [0, 0.46, 1.56], s: [1.30, 0.16, 0.16], c: 0xcfd6cf },     // front bumper
-      { g: BOX, p: [0, 0.72, 1.58], s: [1.06, 0.05, 0.06], c: 0xd2d8d2 },     // grille bars
-      { g: BOX, p: [0, 0.86, 1.58], s: [1.06, 0.05, 0.06], c: 0xd2d8d2 },
-      // windshield + A pillars
-      { g: BOX, p: [0, 1.66, 0.66], s: [1.20, 0.72, 0.07], c: GL },
-      { g: BOX, p: [0.60, 1.66, 0.66], s: [0.06, 0.74, 0.08], c: FR },
-      { g: BOX, p: [-0.60, 1.66, 0.66], s: [0.06, 0.74, 0.08], c: FR },
-      { g: BOX, p: [0, 2.02, 0.30], s: [1.46, 0.10, 0.95], c: B },            // front canopy
-      // driver: seat, body, head, arms, wheel
-      { g: BOX, p: [0.28, 1.30, 0.18], s: [0.44, 0.14, 0.44], c: 0x3b4152 },
-      { g: BOX, p: [0.28, 1.48, 0.02], s: [0.42, 0.50, 0.14], c: 0x3b4152 },
-      { g: BOX, p: [0.28, 1.66, 0.22], s: [0.34, 0.52, 0.30], c: 0x2b3550 },
-      { g: BOX, p: [0.28, 1.99, 0.24], s: [0.25, 0.25, 0.25], c: 0xd9a06a },
-      { g: BOX, p: [0.28, 2.10, 0.24], s: [0.26, 0.06, 0.26], c: 0x2b2118 },
-      { g: BOX, p: [0.10, 1.62, 0.44], s: [0.10, 0.10, 0.30], c: 0x2b3550 },
-      { g: BOX, p: [0.46, 1.62, 0.44], s: [0.10, 0.10, 0.30], c: 0x2b3550 },
-      { g: CYL, p: [0.28, 1.58, 0.60], s: [0.22, 0.05, 0.22], r: [Math.PI / 2, 0, 0], c: 0x121218 },
-      { g: CYL, p: [0.28, 1.47, 0.70], s: [0.05, 0.22, 0.05], r: [Math.PI / 2.6, 0, 0], c: 0x2b2b33 },
-      // passenger bench in the cabin
-      { g: BOX, p: [-0.10, 1.22, -0.70], s: [1.34, 0.16, 0.5], c: 0x6b3f5a },
-      { g: BOX, p: [-0.10, 1.42, -0.92], s: [1.34, 0.46, 0.14], c: 0x6b3f5a },
-      // lights
-      { g: BOX, p: [0.42, 1.06, 1.54], s: [0.24, 0.18, 0.08], c: 0xfff3c4 },
-      { g: BOX, p: [-0.42, 1.06, 1.54], s: [0.24, 0.18, 0.08], c: 0xfff3c4 },
-      { g: BOX, p: [0.60, 0.86, -1.62], s: [0.20, 0.30, 0.06], c: 0xff3b2a },
-      { g: BOX, p: [-0.60, 0.86, -1.62], s: [0.20, 0.30, 0.06], c: 0xff3b2a },
-      { g: BOX, p: [0, 0.86, -1.63], s: [0.30, 0.12, 0.05], c: 0xfff3c4 },
-      // mirrors on both sides
-      { g: BOX, p: [0.72, 1.62, 0.52], s: [0.05, 0.20, 0.05], c: 0x2b2b33 },
-      { g: BOX, p: [0.80, 1.70, 0.50], s: [0.04, 0.16, 0.12], c: 0x9fd8ff },
-      { g: BOX, p: [-0.72, 1.62, 0.52], s: [0.05, 0.20, 0.05], c: 0x2b2b33 },
-      { g: BOX, p: [-0.80, 1.70, 0.50], s: [0.04, 0.16, 0.12], c: 0x9fd8ff },
-      // spare tyre on the rear door + number plate + exhaust
-      { g: CYL, p: [0, 1.30, -1.70], s: [0.33, 0.10, 0.33], r: [Math.PI / 2, 0, 0], c: 0x14141a },
-      { g: BOX, p: [0, 0.72, -1.66], s: [0.46, 0.18, 0.04], c: 0xf7f7ec },
-      { g: CYL, p: [0.50, 0.38, -1.66], s: [0.08, 0.40, 0.08], c: 0x6a6f78 },
-      // mudflaps
-      { g: BOX, p: [0.80, 0.26, -1.46], s: [0.28, 0.32, 0.06], c: 0x14141a },
-      { g: BOX, p: [-0.80, 0.26, -1.46], s: [0.28, 0.32, 0.06], c: 0x14141a },
+      // ================= rear passenger cabin (wider than the front) =================
+      { g: BOX, p: [0, 0.50, -0.85], s: [1.60, 0.32, 1.92], c: DK },          // chassis
+      { g: BOX, p: [0.79, 0.80, -0.85], s: [0.07, 0.66, 1.90], c: BLK },      // lower side panel R
+      { g: BOX, p: [-0.79, 0.80, -0.85], s: [0.07, 0.66, 1.90], c: BLK },     // lower side panel L
+      { g: BOX, p: [0, 0.80, -1.80], s: [1.62, 0.66, 0.08], c: BLK },         // rear lower wall
+      { g: BOX, p: [0.80, 1.16, -0.85], s: [0.06, 0.22, 1.90], c: YEL },      // yellow waist band R
+      { g: BOX, p: [-0.80, 1.16, -0.85], s: [0.06, 0.22, 1.90], c: YEL },     // yellow waist band L
+      { g: BOX, p: [0.815, 1.16, -0.85], s: [0.02, 0.10, 1.70], c: YELD },    // band line R
+      { g: BOX, p: [-0.815, 1.16, -0.85], s: [0.02, 0.10, 1.70], c: YELD },   // band line L
+      // very thin pillars (open sides)
+      { g: BOX, p: [0.79, 1.68, -1.76], s: [0.05, 0.86, 0.05], c: BLK },
+      { g: BOX, p: [-0.79, 1.68, -1.76], s: [0.05, 0.86, 0.05], c: BLK },
+      { g: BOX, p: [0.79, 1.68, -0.88], s: [0.05, 0.86, 0.05], c: BLK },
+      { g: BOX, p: [-0.79, 1.68, -0.88], s: [0.05, 0.86, 0.05], c: BLK },
+      { g: BOX, p: [0.79, 1.68, 0.02], s: [0.05, 0.86, 0.05], c: BLK },
+      { g: BOX, p: [-0.79, 1.68, 0.02], s: [0.05, 0.86, 0.05], c: BLK },
+      // rounded fabric roof with a raised lip
+      { g: BOX, p: [0, 2.06, -0.85], s: [1.84, 0.08, 1.96], c: BLK2 },
+      { g: BOX, p: [0, 2.14, -0.85], s: [1.80, 0.10, 1.92], c: YEL },
+      { g: BOX, p: [0, 2.21, -0.85], s: [1.62, 0.06, 1.74], c: YELD },
+      { g: BOX, p: [0, 2.16, 0.06], s: [1.74, 0.09, 0.26], c: YELD, r: [0.28, 0, 0] },
+      { g: BOX, p: [0, 2.16, -1.76], s: [1.74, 0.09, 0.22], c: YELD, r: [-0.28, 0, 0] },
+      // side passenger door (right side) with window frame
+      { g: BOX, p: [0.815, 1.42, -1.30], s: [0.05, 0.60, 0.86], c: BLK },
+      { g: BOX, p: [0.835, 1.52, -1.30], s: [0.03, 0.34, 0.66], c: GL },
+      { g: BOX, p: [0.84, 1.30, -1.30], s: [0.03, 0.04, 0.30], c: CH },       // handle
+      // ---- rear door: inset panel, grooves, small lights, metal bumper, plate ----
+      { g: BOX, p: [0, 1.24, -1.80], s: [1.56, 1.16, 0.07], c: BLK },
+      { g: BOX, p: [0, 1.22, -1.845], s: [1.26, 0.86, 0.03], c: BLK2 },
+      { g: BOX, p: [0, 1.02, -1.865], s: [1.10, 0.04, 0.02], c: DK },
+      { g: BOX, p: [0, 1.26, -1.865], s: [1.10, 0.04, 0.02], c: DK },
+      { g: BOX, p: [0, 1.50, -1.865], s: [1.10, 0.04, 0.02], c: DK },
+      { g: BOX, p: [0.50, 1.34, -1.87], s: [0.14, 0.05, 0.03], c: CH },
+      { g: BOX, p: [0, 1.94, -1.80], s: [1.16, 0.32, 0.05], c: GL },          // rear window
+      { g: BOX, p: [0.62, 0.86, -1.83], s: [0.18, 0.24, 0.05], c: RED },      // tail lights
+      { g: BOX, p: [-0.62, 0.86, -1.83], s: [0.18, 0.24, 0.05], c: RED },
+      { g: BOX, p: [0, 0.58, -1.90], s: [1.58, 0.12, 0.12], c: CH },          // metal bumper
+      { g: BOX, p: [0, 0.70, -1.88], s: [0.42, 0.15, 0.03], c: FR },          // number plate
+      // ================= front driver section: oval nose, narrower =================
+      { g: BOX, p: [0, 0.52, 0.82], s: [1.32, 0.30, 1.52], c: DK },           // front floor
+      { g: BOX, p: [0, 0.84, 1.36], s: [1.28, 0.66, 0.66], c: BLK },          // nose body
+      { g: BOX, p: [0, 0.74, 1.70], s: [1.16, 0.42, 0.22], c: BLK2 },         // nose cap (rounded look)
+      { g: BOX, p: [0, 1.20, 1.34], s: [1.24, 0.26, 0.64], c: YEL },          // yellow cowl top
+      { g: BOX, p: [0, 1.34, 1.12], s: [1.18, 0.22, 0.60], c: YEL, r: [-0.22, 0, 0] },
+      { g: BOX, p: [0, 1.10, 1.66], s: [1.10, 0.14, 0.10], c: YELD },         // brow above the lights
+      // round headlights + small grille + front plate
+      { g: CYL, p: [0.42, 0.90, 1.79], s: [0.20, 0.03, 0.20], r: [Math.PI / 2, 0, 0], c: 0x2b2b33 },
+      { g: CYL, p: [-0.42, 0.90, 1.79], s: [0.20, 0.03, 0.20], r: [Math.PI / 2, 0, 0], c: 0x2b2b33 },
+      { g: CYL, p: [0.42, 0.90, 1.81], s: [0.15, 0.03, 0.15], r: [Math.PI / 2, 0, 0], c: 0xfff8d8 },
+      { g: CYL, p: [-0.42, 0.90, 1.81], s: [0.15, 0.03, 0.15], r: [Math.PI / 2, 0, 0], c: 0xfff8d8 },
+      { g: BOX, p: [0, 0.66, 1.80], s: [0.30, 0.14, 0.03], c: 0x1b1b21 },
+      { g: BOX, p: [0, 0.66, 1.82], s: [0.24, 0.03, 0.02], c: CH },
+      { g: BOX, p: [0, 1.03, 1.82], s: [0.26, 0.11, 0.03], c: 0xf2c020 },     // small plate above the grille
+      { g: BOX, p: [0, 0.36, 1.60], s: [0.26, 0.30, 0.26], c: 0x14141a },     // front wheel cowl
+      { g: BOX, p: [0, 1.32, 1.52], s: [1.14, 0.10, 0.34], c: YELD, r: [0.3, 0, 0] },
+      // front mudguard over the single front wheel
+      { g: BOX, p: [0, 0.90, 1.22], s: [0.38, 0.09, 0.86], c: BLK },
+      { g: BOX, p: [0, 0.72, 1.62], s: [0.36, 0.26, 0.10], c: BLK, r: [0.3, 0, 0] },
+      // windscreen, wiper, mirrors on thin arms
+      { g: BOX, p: [0, 1.66, 0.74], s: [1.16, 0.80, 0.05], c: GL, r: [-0.16, 0, 0] },
+      { g: BOX, p: [0.16, 1.52, 0.80], s: [0.03, 0.04, 0.42], c: 0x24242b, r: [0.46, 0, 0.22] },
+      { g: BOX, p: [0.60, 1.66, 0.72], s: [0.05, 0.84, 0.08], c: BLK },
+      { g: BOX, p: [-0.60, 1.66, 0.72], s: [0.05, 0.84, 0.08], c: BLK },
+      { g: BOX, p: [0.78, 1.80, 0.88], s: [0.22, 0.03, 0.03], c: CH },
+      { g: BOX, p: [-0.78, 1.80, 0.88], s: [0.22, 0.03, 0.03], c: CH },
+      { g: BOX, p: [0.90, 1.84, 0.86], s: [0.03, 0.20, 0.13], c: 0x1d2b36 },
+      { g: BOX, p: [-0.90, 1.84, 0.86], s: [0.03, 0.20, 0.13], c: 0x1d2b36 },
+      { g: BOX, p: [0.91, 1.84, 0.86], s: [0.01, 0.16, 0.10], c: GL },
+      { g: BOX, p: [-0.91, 1.84, 0.86], s: [0.01, 0.16, 0.10], c: GL },
+      // dashboard + steering
+      { g: BOX, p: [0, 1.16, 0.98], s: [1.08, 0.16, 0.28], c: 0x2b2b33 },
+      { g: CYL, p: [0.30, 1.40, 0.80], s: [0.16, 0.04, 0.16], r: [1.15, 0, 0], c: 0x121218 },
+      // driver
+      { g: BOX, p: [0.30, 1.28, 0.22], s: [0.42, 0.14, 0.42], c: 0x3b4152 },
+      { g: BOX, p: [0.30, 1.46, 0.06], s: [0.40, 0.48, 0.14], c: 0x3b4152 },
+      { g: BOX, p: [0.30, 1.64, 0.26], s: [0.32, 0.50, 0.28], c: 0x2b3550 },
+      { g: BOX, p: [0.30, 1.96, 0.28], s: [0.24, 0.24, 0.24], c: 0xd9a06a },
+      { g: BOX, p: [0.30, 2.06, 0.28], s: [0.25, 0.06, 0.25], c: 0x2b2118 },
+      { g: BOX, p: [0.12, 1.60, 0.46], s: [0.09, 0.09, 0.30], c: 0x2b3550 },
+      { g: BOX, p: [0.48, 1.60, 0.46], s: [0.09, 0.09, 0.30], c: 0x2b3550 },
+      // passenger bench + curtains
+      { g: BOX, p: [-0.08, 1.16, -0.92], s: [1.30, 0.16, 0.48], c: 0x6b3f5a },
+      { g: BOX, p: [-0.08, 1.36, -1.14], s: [1.30, 0.44, 0.14], c: 0x6b3f5a },
+      { g: BOX, p: [0.76, 1.66, -1.30], s: [0.02, 0.44, 0.70], c: 0xf2e6c8 },
+      { g: BOX, p: [-0.76, 1.66, -1.30], s: [0.02, 0.44, 0.70], c: 0xf2e6c8 },
+      // spare tyre, exhaust, mudflaps
+      { g: CYL, p: [-0.34, 1.22, -1.93], s: [0.23, 0.08, 0.23], r: [Math.PI / 2, 0, 0], c: 0x14141a },
+      { g: CYL, p: [0.54, 0.30, -1.86], s: [0.07, 0.40, 0.07], c: 0x6a6f78 },
+      { g: BOX, p: [0.76, 0.24, -1.62], s: [0.26, 0.30, 0.05], c: 0x14141a },
+      { g: BOX, p: [-0.76, 0.24, -1.62], s: [0.26, 0.30, 0.05], c: 0x14141a },
       // egyptian flag on the rear corner
-      { g: BOX, p: [-0.86, 2.62, -1.42], s: [0.04, 0.92, 0.04], c: 0xd8d8d8 },
-      { g: BOX, p: [-0.86, 2.98, -1.46], s: [0.02, 0.14, 0.42], c: 0xce1126 },
-      { g: BOX, p: [-0.86, 2.84, -1.46], s: [0.02, 0.14, 0.42], c: 0xf7f7ec },
-      { g: BOX, p: [-0.86, 2.70, -1.46], s: [0.02, 0.14, 0.42], c: 0x141414 },
-      // stickers + scuffs + dirt near the wheels
-      { g: BOX, p: [0.85, 1.16, -0.15], s: [0.03, 0.18, 0.30], c: 0xffd75e },
-      { g: BOX, p: [0.85, 1.02, -1.10], s: [0.03, 0.14, 0.22], c: 0x9fd8ff },
-      { g: BOX, p: [-0.85, 0.98, -0.40], s: [0.03, 0.10, 0.34], c: 0x6b5a3a },
-      { g: BOX, p: [0.82, 0.52, -1.35], s: [0.16, 0.22, 0.40], c: 0x4a3a24 },
-      { g: BOX, p: [-0.82, 0.52, -1.35], s: [0.16, 0.22, 0.40], c: 0x4a3a24 },
-      { g: BOX, p: [0.82, 0.50, 0.35], s: [0.14, 0.18, 0.34], c: 0x4a3a24 },
-      // side curtains in the cabin windows
-      { g: BOX, p: [0.80, 1.78, -0.62], s: [0.03, 0.50, 1.70], c: 0xf2e6c8 },
-      { g: BOX, p: [-0.80, 1.78, -0.62], s: [0.03, 0.50, 1.70], c: 0xf2e6c8 }
+      { g: BOX, p: [-0.84, 2.52, -1.62], s: [0.03, 0.86, 0.03], c: 0xd8d8d8 },
+      { g: BOX, p: [-0.84, 2.86, -1.66], s: [0.02, 0.13, 0.40], c: 0xce1126 },
+      { g: BOX, p: [-0.84, 2.73, -1.66], s: [0.02, 0.13, 0.40], c: 0xf7f7ec },
+      { g: BOX, p: [-0.84, 2.60, -1.66], s: [0.02, 0.13, 0.40], c: 0x141414 },
+      // stickers, scuffs and dirt
+      { g: BOX, p: [0.81, 1.00, -0.30], s: [0.02, 0.16, 0.26], c: 0xffd75e },
+      { g: BOX, p: [0.81, 0.94, -1.30], s: [0.02, 0.12, 0.20], c: 0x9fd8ff },
+      { g: BOX, p: [-0.81, 0.92, -0.60], s: [0.02, 0.09, 0.30], c: 0x6b5a3a },
+      { g: BOX, p: [0.78, 0.46, -1.50], s: [0.14, 0.20, 0.36], c: 0x4a3a24 },
+      { g: BOX, p: [-0.78, 0.46, -1.50], s: [0.14, 0.20, 0.36], c: 0x4a3a24 },
+      { g: BOX, p: [0.76, 0.44, 0.30], s: [0.12, 0.16, 0.30], c: 0x4a3a24 }
     ];
     var geo = mergeParts(parts);
     TUK = new THREE.Mesh(geo, vcMat());
@@ -1281,16 +1342,21 @@
     scene.add(TUK);
 
     // three wheels, like a real tuk tuk: one front, two rear
-    var wheelGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.24, 10);
+    var wheelGeo = new THREE.CylinderGeometry(0.40, 0.40, 0.16, 12);
     wheelGeo.rotateZ(Math.PI / 2);
     var wheelMat = new THREE.MeshLambertMaterial({ color: 0x14141a });
-    var wp = [[0, 0.44, 1.18], [0.82, 0.44, -0.98], [-0.82, 0.44, -0.98]];
+    var rimGeo = new THREE.CylinderGeometry(0.19, 0.19, 0.18, 8);
+    rimGeo.rotateZ(Math.PI / 2);
+    var rimMat = new THREE.MeshLambertMaterial({ color: 0xa8adb6 });
+    var wp = [[0, 0.40, 1.22], [0.80, 0.40, -1.02], [-0.80, 0.40, -1.02]];
     var wheelMeshes = [];
     for (var i = 0; i < 3; i++) {
       var wm = new THREE.Mesh(wheelGeo, wheelMat);
       wm.position.set(wp[i][0], wp[i][1], wp[i][2]);
       wm.castShadow = true;
       wm.userData.front = (i === 0);
+      var rim = new THREE.Mesh(rimGeo, rimMat);
+      wm.add(rim);
       TUK.add(wm);
       wheelMeshes.push(wm);
     }
@@ -1320,19 +1386,19 @@
     // side decals
     var decalMat = new THREE.MeshBasicMaterial({ map: TEX_TUK, transparent: true, depthWrite: false });
     for (var dc2 = 0; dc2 < 2; dc2++) {
-      var dec = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.52), decalMat);
-      dec.position.set(dc2 ? -0.80 : 0.80, 1.42, -0.15);
+      var dec = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.38), decalMat);
+      dec.position.set(dc2 ? -0.80 : 0.80, 0.86, -0.30);
       dec.rotation.y = dc2 ? -Math.PI / 2 : Math.PI / 2;
       TUK.add(dec);
     }
     // Al-Rayan brand stickers: rear door + both sides
     var bMat = new THREE.MeshBasicMaterial({ map: brandTexture(), transparent: true, depthWrite: false });
-    var bRear = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.34), bMat);
-    bRear.position.set(0, 0.90, -1.69); bRear.rotation.y = Math.PI;
+    var bRear = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.29), bMat);
+    bRear.position.set(0, 1.26, -1.88); bRear.rotation.y = Math.PI;
     TUK.add(bRear);
     for (var bs = 0; bs < 2; bs++) {
-      var bSide = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.36), bMat);
-      bSide.position.set(bs ? -0.86 : 0.86, 1.02, -0.15);
+      var bSide = new THREE.Mesh(new THREE.PlaneGeometry(0.60, 0.30), bMat);
+      bSide.position.set(bs ? -0.83 : 0.83, 0.86, -0.45);
       bSide.rotation.y = bs ? -Math.PI / 2 : Math.PI / 2;
       TUK.add(bSide);
     }
@@ -3274,6 +3340,14 @@
   }, 1400);
   if (/[?&]at=bump/.test(q)) setTimeout(function () { player.s = (BUMPS[0] - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
   if (/[?&]at=light/.test(q)) setTimeout(function () { player.s = (LIGHTS[0].s - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
+  if (/[?&]cam=front/.test(q)) setTimeout(function () {
+    var tf = posAt(player.s, player.lat), af = posAt((player.s + 6.0) % trackLen, player.lat);
+    CAMOVR = { pos: new THREE.Vector3(af.pos.x, 1.55, af.pos.z), look: new THREE.Vector3(tf.pos.x, 1.05, tf.pos.z) };
+  }, 1600);
+  if (/[?&]cam=side/.test(q)) setTimeout(function () {
+    var ts = posAt(player.s, player.lat), ss = posAt(player.s, player.lat + 4.6);
+    CAMOVR = { pos: new THREE.Vector3(ss.pos.x, 1.5, ss.pos.z), look: new THREE.Vector3(ts.pos.x, 1.05, ts.pos.z) };
+  }, 1600);
   if (/[?&]cam=tuk/.test(q)) setTimeout(function () {
     var tp = posAt(player.s, player.lat);
     CAMOVR = { pos: new THREE.Vector3(tp.pos.x + 4.3, 1.7, tp.pos.z + 5.2), look: new THREE.Vector3(tp.pos.x, 1.15, tp.pos.z) };
