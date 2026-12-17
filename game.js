@@ -295,10 +295,8 @@
     x.moveTo(w * 0.30, h * 0.185); x.lineTo(w * 0.70, h * 0.185);
     x.lineTo(w * 0.72, h * 0.225); x.lineTo(w * 0.28, h * 0.225);
     x.closePath(); x.fill();
-    x.fillStyle = '#1d6b46';
-    x.direction = 'rtl';
-    x.font = 'bold 15px Tahoma,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('توك توك', w / 2, h * 0.205);
+    x.fillStyle = '#2f9a68';
+    x.fillRect(w * 0.40, h * 0.198, w * 0.20, h * 0.008);
 
     // mirrors
     x.strokeStyle = '#8d9490'; x.lineWidth = 4; x.lineCap = 'round';
@@ -938,8 +936,13 @@
 
   function resize() {
     var el = document.getElementById('app');
-    var cw = el.clientWidth || window.innerWidth;
-    var ch = el.clientHeight || window.innerHeight;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var maxAspect = 0.66;
+    var sw = vw, sh = vh;
+    if (vw / vh > maxAspect) { sw = Math.round(vh * maxAspect); sh = vh; }
+    el.style.width = sw + 'px';
+    el.style.height = sh + 'px';
+    var cw = sw, ch = sh;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var iw = Math.min(CFG.maxW, Math.round(cw * dpr));
     var scale = iw / cw;
@@ -1279,7 +1282,7 @@
 
   resize();
   reset();
-  if (location.search.indexOf('auto=1') >= 0) setTimeout(function () {
+  if (/[?&]auto=1/.test(location.search)) {
     startGame();
     var m = /[?&]sim=(\d+)/.exec(location.search);
     var secs = m ? parseInt(m[1], 10) : 0;
@@ -1287,13 +1290,13 @@
       var tx = 0;
       for (var q = 0; q < fares.length; q++) {
         if (fares[q].state === 'carry') tx = fares[q].offset;
-        else if (fares[q].state === 'wait' && !fares[q].judged && fares[q].z - position < 9000) tx = fares[q].offset;
+        else if (fares[q].state === 'wait' && !fares[q].judged && relZ(fares[q].z) < 9000) tx = fares[q].offset;
       }
       steer = clamp((tx - playerX) * 2.2, -1, 1);
       braking = speed > 6900 && Math.abs(tx - playerX) > 0.5;
       update(1 / 60);
     }
-  }, 30);
+  }
   if (best > 0) document.getElementById('bestLine').textContent = 'أحسن نتيجة ليك: ' + best;
   requestAnimationFrame(frame);
 
