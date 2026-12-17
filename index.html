@@ -335,6 +335,11 @@
       <button class="mini" data-city="0">القاهرة</button>
       <button class="mini" data-city="1">الجيزة</button>
       <button class="mini" data-city="2">الإسكندرية</button>
+      <button class="mini" data-city="3">المنصورة</button>
+      <button class="mini" data-city="4">أسوان</button>
+      <button class="mini" data-city="5">الأقصر</button>
+      <button class="mini" data-city="6">بورسعيد</button>
+      <button class="mini" data-city="7">شرم الشيخ</button>
     </div>
     <div class="badge">● شغالة من غير نت</div>
     <div class="best" id="bestLine"></div>
@@ -7695,7 +7700,18 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
   // ---- cities: القاهرة / الجيزة / الإسكندرية ----
   var CITY = parseInt(store.get('city', '0'), 10) || 0;
-  var CITY_NAMES = ['القاهرة — وسط البلد', 'الجيزة — الهرم', 'الإسكندرية — الكورنيش'];
+  var CITY_NAMES = ['القاهرة — وسط البلد', 'الجيزة — الهرم', 'الإسكندرية — الكورنيش',
+    'المنصورة — الدلتا', 'أسوان — النيل', 'الأقصر — المعبد', 'بورسعيد — القناة', 'شرم الشيخ — البحر'];
+  var CITY_PAL = [
+    { g: 0x8e8a82, f: 0xbcd6e8, s: 0x79c8f4 },
+    { g: 0xc9a86e, f: 0xe6cf9f, s: 0xf0d9a8 },
+    { g: 0x9a9686, f: 0xcfdde6, s: 0x8fd0ee },
+    { g: 0x7f8a6a, f: 0xc9dcc4, s: 0x8ecdf0 },
+    { g: 0xd0a878, f: 0xf0d3a6, s: 0xf2cf9a },
+    { g: 0xcbb086, f: 0xecd8b4, s: 0xf0d7a6 },
+    { g: 0x9a9686, f: 0xd6e4ea, s: 0x8fd0ee },
+    { g: 0xa8b6b0, f: 0xbfe4ee, s: 0x7fd4f0 }
+  ];
   var SEA = null, PYR = null;
   try {
     SEA = new THREE.Mesh(new THREE.PlaneGeometry(520, 320), new THREE.MeshPhongMaterial({ color: 0x2f6f9c, shininess: 90, specular: 0x9fd0ff }));
@@ -7703,19 +7719,20 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     PYR = new THREE.Group();
     var pm2 = new THREE.MeshLambertMaterial({ color: 0xd9c9a3 });
     var pg2 = new THREE.ConeGeometry(36, 32, 4);
-    var a1 = new THREE.Mesh(pg2, pm2); a1.position.set(165, 16, -70); PYR.add(a1);
-    var a2 = new THREE.Mesh(pg2, pm2); a2.position.set(205, 11, -6); a2.scale.setScalar(0.70); PYR.add(a2);
-    var a3 = new THREE.Mesh(pg2, pm2); a3.position.set(175, 8, 55); a3.scale.setScalar(0.48); PYR.add(a3);
+    var a1 = new THREE.Mesh(pg2, pm2); a1.position.set(78, 16, -46); PYR.add(a1);
+    var a2 = new THREE.Mesh(pg2, pm2); a2.position.set(104, 11, 8); a2.scale.setScalar(0.70); PYR.add(a2);
+    var a3 = new THREE.Mesh(pg2, pm2); a3.position.set(86, 8, 62); a3.scale.setScalar(0.48); PYR.add(a3);
     PYR.visible = false; scene.add(PYR);
   } catch (e) {}
   function applyCity(id) {
     CITY = id; store.set('city', String(id));
-    var warm = id === 1, sea = id === 2;
+    var pal = CITY_PAL[id] || CITY_PAL[0];
+    var sea = (id === 2 || id === 6 || id === 7), warm = (id === 1);
     if (SEA) SEA.visible = sea;
     if (PYR) PYR.visible = warm;
-    if (GROUND) GROUND.material.color.setHex(sea ? 0x9a9686 : (warm ? 0xc9a86e : 0x8e8a82));
-    scene.fog.color.setHex(sea ? 0xcfdde6 : (warm ? 0xe6cf9f : 0xbcd6e8));
-    if (SKYDOME && SKYDOME.material) SKYDOME.material.color.setHex(sea ? 0x8fd0ee : (warm ? 0xf0d9a8 : 0x79c8f4));
+    if (GROUND) GROUND.material.color.setHex(pal.g);
+    scene.fog.color.setHex(pal.f);
+    if (SKYDOME && SKYDOME.material) SKYDOME.material.color.setHex(pal.s);
     var bs = document.querySelectorAll('[data-city]');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', parseInt(bs[i].getAttribute('data-city'), 10) === id);
   }
@@ -8118,6 +8135,25 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     dir.normalize();
     CAMOVR = { pos: new THREE.Vector3(pc.x - dir.x * 21, 4.6, pc.z - dir.z * 21), look: new THREE.Vector3(pc.x, 1.7, pc.z) };
   }, 1600);
+  var vpm = /[?&]vp=(shop|pyr|sea)/.exec(q);
+  if (vpm) setTimeout(function () {
+    try {
+      var mode = vpm[1], T = TUK.position;
+      var right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+      right.y = 0; right.normalize();
+      var pos, look;
+      if (mode === 'shop') {
+        pos = T.clone().addScaledVector(right, -7); pos.y = 3.4;
+        look = T.clone().addScaledVector(right, 9); look.y = 2.0;
+      } else {
+        var lm = mode === 'pyr' ? new THREE.Vector3(90, 20, 0) : new THREE.Vector3(130, 0.4, 0);
+        var dv = lm.clone().sub(T); dv.y = 0; dv.normalize();
+        pos = T.clone().addScaledVector(dv, -4); pos.y = 9.0;
+        look = lm.clone();
+      }
+      CAMOVR = { pos: pos, look: look };
+    } catch (e) { try { document.title = 'VPERR ' + e; } catch (q2) {} }
+  }, 2600);
   if (/[?&]drive=1/.test(q)) { startGame(1); gas = true; }
   if (/[?&]steertest=2/.test(q)) setTimeout(function () {
     var out = [], l0;
