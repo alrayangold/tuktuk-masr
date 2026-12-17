@@ -57,6 +57,13 @@
     text-shadow:0 3px 0 rgba(80,45,0,.9),0 8px 26px rgba(0,0,0,.85);
     opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;white-space:nowrap}
   #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #speech{position:absolute;left:50%;bottom:calc(196px + env(safe-area-inset-bottom));
+    transform:translate(-50%,10px);max-width:76%;padding:8px 13px;border-radius:14px;
+    background:rgba(10,16,26,.9);border:1px solid rgba(255,215,94,.55);color:#ffe9a8;
+    font-size:13px;font-weight:800;text-align:center;opacity:0;transition:.24s;pointer-events:none;z-index:60;
+    box-shadow:0 8px 22px rgba(0,0,0,.5)}
+  #speech.on{opacity:1;transform:translate(-50%,0)}
+  .row input[type=range]{width:116px;accent-color:#e8b53c;pointer-events:auto}
 
   /* ---------------- dashboard ---------------- */
   #dash{position:absolute;left:0;right:0;bottom:0;height:calc(158px + env(safe-area-inset-bottom));
@@ -242,6 +249,7 @@
     <canvas id="mm" width="78" height="78"></canvas>
     <div id="objective" class="hide">وصل الزبون</div>
     <div id="toast"></div>
+    <div id="speech"></div>
   </div>
 
   <div id="dash">
@@ -340,6 +348,9 @@
       <div class="row"><span>جرافيك أعلى</span><button class="tgl" id="tglGfx">عالي</button></div>
       <div class="row"><span>اهتزاز</span><button class="tgl" id="tglVib">شغال</button></div>
       <div class="row"><span>راديو</span><button class="tgl" id="tglRadio">شغال</button></div>
+      <div class="row"><span>صوت المؤثرات</span><input type="range" id="vSfx" min="0" max="100"></div>
+      <div class="row"><span>صوت الشارع</span><input type="range" id="vAmb" min="0" max="100"></div>
+      <div class="row"><span>صوت الراديو</span><input type="range" id="vMus" min="0" max="100"></div>
     </div>
     <div class="small">لو التليفون بقى بطيء، اقفل «جرافيك أعلى» واللعبة هتبقى أسرع.</div>
     <button class="mini" id="bReset" style="margin-top:14px">مسح التقدم</button>
@@ -586,6 +597,40 @@
   }
 
   // ---------------- canvas textures ----------------
+  var TEX_BRAND = null;
+  function brandTexture() {
+    if (TEX_BRAND) return TEX_BRAND;
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 256;
+    var x = c.getContext('2d');
+    // blue plate with gold frame
+    x.fillStyle = '#0a2540'; x.fillRect(0, 0, 512, 256);
+    var grd = x.createLinearGradient(0, 0, 0, 256);
+    grd.addColorStop(0, '#f7d774'); grd.addColorStop(0.5, '#e8b53c'); grd.addColorStop(1, '#b8862a');
+    x.fillStyle = grd; x.fillRect(10, 10, 492, 236);
+    x.fillStyle = '#0a2540'; x.fillRect(20, 20, 472, 216);
+    // gold badge
+    x.beginPath(); x.arc(104, 128, 62, 0, Math.PI * 2);
+    x.fillStyle = grd; x.fill();
+    x.beginPath(); x.arc(104, 128, 46, 0, Math.PI * 2);
+    x.fillStyle = '#0a2540'; x.fill();
+    x.fillStyle = '#f7d774';
+    x.font = 'bold 40px Tahoma, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('ر', 104, 128);
+    // name
+    x.textAlign = 'right'; x.fillStyle = '#f7d774';
+    x.font = 'bold 62px Tahoma, Arial';
+    x.fillText('وكالة الريان', 480, 96);
+    x.font = 'bold 52px Tahoma, Arial';
+    x.fillStyle = '#ffe9a8';
+    x.fillText('جولد بلس', 480, 172);
+    x.font = 'bold 26px Tahoma, Arial';
+    x.fillStyle = '#9fc4e8';
+    x.fillText('عقارات · سيارات · ذهب', 480, 218);
+    TEX_BRAND = new THREE.CanvasTexture(c);
+    if (THREE.sRGBEncoding !== undefined) TEX_BRAND.encoding = THREE.sRGBEncoding;
+    return TEX_BRAND;
+  }
   function signTexture(text, bg, fg) {
     var c = document.createElement('canvas');
     c.width = 256; c.height = 96;
@@ -1280,6 +1325,17 @@
       dec.rotation.y = dc2 ? -Math.PI / 2 : Math.PI / 2;
       TUK.add(dec);
     }
+    // Al-Rayan brand stickers: rear door + both sides
+    var bMat = new THREE.MeshBasicMaterial({ map: brandTexture(), transparent: true, depthWrite: false });
+    var bRear = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.34), bMat);
+    bRear.position.set(0, 0.90, -1.69); bRear.rotation.y = Math.PI;
+    TUK.add(bRear);
+    for (var bs = 0; bs < 2; bs++) {
+      var bSide = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.36), bMat);
+      bSide.position.set(bs ? -0.86 : 0.86, 1.02, -0.15);
+      bSide.rotation.y = bs ? -Math.PI / 2 : Math.PI / 2;
+      TUK.add(bSide);
+    }
     // headlight cones at night
     var coneMat = new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
     for (var h = 0; h < 2; h++) {
@@ -1666,6 +1722,10 @@
 
   // ---------------- audio ----------------
   var AC = null, engineOsc = null, engineGain = null, master = null;
+  var busSfx = null, busAmb = null, busMus = null;
+  var volSfx = (parseInt(store.get('vsfx', '85'), 10) || 0) / 100;
+  var volAmb = (parseInt(store.get('vamb', '70'), 10) || 0) / 100;
+  var volMus = (parseInt(store.get('vmus', '60'), 10) || 0) / 100;
   var muted = !sndOn;
   function audioInit() {
     if (AC) { if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} } return; }
@@ -1675,19 +1735,37 @@
       master = AC.createGain();
       master.gain.value = muted ? 0 : 0.9;
       master.connect(AC.destination);
+      busSfx = AC.createGain(); busSfx.gain.value = volSfx; busSfx.connect(master);
+      busAmb = AC.createGain(); busAmb.gain.value = volAmb; busAmb.connect(master);
+      busMus = AC.createGain(); busMus.gain.value = volMus; busMus.connect(master);
       engineOsc = AC.createOscillator();
       engineOsc.type = 'sawtooth';
       engineOsc.frequency.value = 60;
       var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 6;
       engineGain = AC.createGain(); engineGain.gain.value = 0;
-      engineOsc.connect(lp); lp.connect(engineGain); engineGain.connect(master);
+      engineOsc.connect(lp); lp.connect(engineGain); engineGain.connect(busSfx || master);
       engineOsc.start();
       ambienceInit();
     } catch (e) { AC = null; }
   }
+  var brakePrev = false;
+  function brakeRattle() {
+    if (!AC || muted) return;
+    var t0 = AC.currentTime, len = Math.floor(AC.sampleRate * 0.28);
+    var buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) * 0.5;
+    var src = AC.createBufferSource(); src.buffer = buf;
+    var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 620; bp.Q.value = 3.2;
+    var g = AC.createGain(); g.gain.value = 0.10;
+    src.connect(bp); bp.connect(g); g.connect(busSfx || master);
+    src.start(t0); src.stop(t0 + 0.3);
+  }
   function updateEngine(sp) {
     if (!AC || !engineOsc) return;
-    engineOsc.frequency.setTargetAtTime(48 + sp * 105, AC.currentTime, 0.08);
+    var brk = brake && Math.abs(sp) > 3;
+    if (brk && !brakePrev) brakeRattle();
+    brakePrev = brk;
+    engineOsc.frequency.setTargetAtTime((48 + sp * 105) * (brk ? 0.82 : 1), AC.currentTime, 0.08);
     engineGain.gain.setTargetAtTime(state === 'play' ? 0.035 + sp * 0.07 : 0, AC.currentTime, 0.15);
     if (state === 'play' && radioOn && AC) radioStart(); else radioStop();
   }
@@ -1696,7 +1774,7 @@
     var o = AC.createOscillator(), g = AC.createGain();
     o.type = type || 'square'; o.frequency.value = freq;
     g.gain.value = vol || 0.1;
-    o.connect(g); g.connect(master);
+    o.connect(g); g.connect(busSfx || master);
     var t = AC.currentTime;
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.start(t); o.stop(t + dur + 0.03);
@@ -1717,9 +1795,43 @@
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1);
-      o.connect(f); f.connect(g); g.connect(master);
+      o.connect(f); f.connect(g); g.connect(busSfx || master);
       o.start(t0); o.stop(t0 + 0.12);
     }
+  }
+  var SPEECH = {
+    pick: ['على الله يا معلم', 'خدني من هنا لو سمحت', 'أنا مستعجل شوية', 'خد بالك من المطبات', 'يالا بينا يا أسطى'],
+    done: ['تسلم إيدك يا معلم', 'ربنا يكرمك', 'شكراً، خليها عليا', 'الله ينور عليك']
+  };
+  function voiceSay(base) {
+    if (!AC || muted) return;
+    var n = 4 + Math.floor(Math.random() * 3);
+    for (var i = 0; i < n; i++) {
+      var t0 = AC.currentTime + i * 0.095;
+      var o = AC.createOscillator(), g = AC.createGain(), f1 = AC.createBiquadFilter(), f2 = AC.createBiquadFilter();
+      f1.type = 'bandpass'; f1.frequency.value = 430 + Math.random() * 260; f1.Q.value = 6;
+      f2.type = 'bandpass'; f2.frequency.value = 1450 + Math.random() * 700; f2.Q.value = 8;
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(base + Math.random() * 30, t0);
+      o.frequency.linearRampToValueAtTime(base * 0.86 + Math.random() * 20, t0 + 0.085);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.088);
+      o.connect(f1); f1.connect(f2); f2.connect(g); g.connect(busSfx || master);
+      o.start(t0); o.stop(t0 + 0.1);
+    }
+  }
+  function speakLine(kind, tone, who) {
+    var arr = SPEECH[kind] || SPEECH.pick;
+    var txt = arr[Math.floor(Math.random() * arr.length)];
+    var el = document.getElementById('speech');
+    if (el) {
+      el.textContent = (who ? who + ': ' : '') + txt;
+      el.classList.add('on');
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.classList.remove('on'); }, 2700);
+    }
+    voiceSay(tone || 160);
   }
   function ching() {
     if (!AC || muted) return;
@@ -1731,12 +1843,16 @@
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.exponentialRampToValueAtTime(0.085, t0 + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
-      o.connect(g); g.connect(master);
+      o.connect(g); g.connect(busSfx || master);
       o.start(t0); o.stop(t0 + 0.24);
     }
   }
+  var radioStation = parseInt(store.get('rstation', '0'), 10) || 0;
+  var RSTATIONS = ['أغاني', 'شعبي', 'كلام'];
   function radioTick() {
     if (!AC || muted || !radioOn || state !== 'play') return;
+    if (radioStation === 1) { radioSha3by(); return; }
+    if (radioStation === 2) { radioTalk(); return; }
     var scale = [0, 3, 5, 7, 10, 12, 10, 7, 5, 3];
     for (var i = 0; i < 6; i++) {
       var t0 = AC.currentTime + i * 0.30;
@@ -1747,7 +1863,7 @@
       g.gain.setValueAtTime(0.0001, t0);
       g.gain.exponentialRampToValueAtTime(0.03, t0 + 0.03);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
-      o.connect(lp); lp.connect(g); g.connect(master);
+      o.connect(lp); lp.connect(g); g.connect(busMus || master);
       o.start(t0); o.stop(t0 + 0.3);
     }
     // bass pulse
@@ -1756,8 +1872,55 @@
     bg.gain.setValueAtTime(0.0001, b0);
     bg.gain.exponentialRampToValueAtTime(0.05, b0 + 0.04);
     bg.gain.exponentialRampToValueAtTime(0.0001, b0 + 0.5);
-    bo.connect(bg); bg.connect(master);
+    bo.connect(bg); bg.connect(busMus || master);
     bo.start(b0); bo.stop(b0 + 0.55);
+  }
+  function radioSha3by() {
+    var t0 = AC.currentTime;
+    // darbuka-ish percussion + short riff
+    for (var i = 0; i < 8; i++) {
+      var tt = t0 + i * 0.24;
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(i % 2 ? 190 : 130, tt);
+      o.frequency.exponentialRampToValueAtTime(70, tt + 0.09);
+      g.gain.setValueAtTime(0.0001, tt);
+      g.gain.exponentialRampToValueAtTime(0.055, tt + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.12);
+      o.connect(g); g.connect(busMus || master);
+      o.start(tt); o.stop(tt + 0.14);
+    }
+    var sc = [0, 5, 7, 10, 12, 10, 7, 5];
+    for (var k = 0; k < 5; k++) {
+      var tk = t0 + 0.12 + k * 0.48;
+      var q = AC.createOscillator(), qg = AC.createGain(), qf = AC.createBiquadFilter();
+      qf.type = 'lowpass'; qf.frequency.value = 2200;
+      q.type = 'square';
+      q.frequency.value = 196 * Math.pow(2, sc[(k + radioStation) % sc.length] / 12);
+      qg.gain.setValueAtTime(0.0001, tk);
+      qg.gain.exponentialRampToValueAtTime(0.022, tk + 0.03);
+      qg.gain.exponentialRampToValueAtTime(0.0001, tk + 0.36);
+      q.connect(qf); qf.connect(qg); qg.connect(busMus || master);
+      q.start(tk); q.stop(tk + 0.4);
+    }
+  }
+  function radioTalk() {
+    // radio talk: fast formant babble, like a presenter speaking
+    var base = 118;
+    for (var i = 0; i < 11; i++) {
+      var t0 = AC.currentTime + i * 0.17;
+      var o = AC.createOscillator(), g = AC.createGain(), f1 = AC.createBiquadFilter(), f2 = AC.createBiquadFilter();
+      f1.type = 'bandpass'; f1.frequency.value = 500 + Math.random() * 380; f1.Q.value = 5;
+      f2.type = 'bandpass'; f2.frequency.value = 1500 + Math.random() * 900; f2.Q.value = 7;
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(base + Math.random() * 26, t0);
+      o.frequency.linearRampToValueAtTime(base * 0.9, t0 + 0.14);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.032, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+      o.connect(f1); f1.connect(f2); f2.connect(g); g.connect(busMus || master);
+      o.start(t0); o.stop(t0 + 0.17);
+    }
   }
   function radioStart() { if (radioTimer) return; radioTick(); radioTimer = setInterval(radioTick, 2100); }
   function radioStop() { if (radioTimer) { clearInterval(radioTimer); radioTimer = null; } }
@@ -1931,6 +2094,11 @@
       var sign2 = sign.clone();
       sign2.position.z = -0.05;
       g.add(sign2);
+      // Al-Rayan poster on the facade
+      var poster = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.95),
+        new THREE.MeshBasicMaterial({ map: brandTexture() }));
+      poster.position.set(-3.2, 2.35, 3.60);
+      g.add(poster);
       // marker beam
       var beamMat = new THREE.MeshBasicMaterial({ color: pl.col, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
       var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 12, 8, 1, true), beamMat);
@@ -2292,6 +2460,69 @@
 
   // ---------------- ambience (WebAudio only) ----------------
   var ambNoise = null, ambGain = null, birdT = 0, cricketT = 0;
+  var crowdNoise = null, crowdGain = null, streetT = 3, streetLfo = null;
+  function streetEvent() {
+    if (!AC || muted || state !== 'play') return;
+    var pickN = Math.random();
+    var t0 = AC.currentTime;
+    if (pickN < 0.34) {
+      // distant car horn
+      var f = 300 + Math.random() * 220;
+      for (var h = 0; h < 2; h++) {
+        var o = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 900;
+        o.type = 'square'; o.frequency.value = f * (h ? 0.75 : 1);
+        var st = t0 + h * 0.22;
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(0.022, st + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.17);
+        o.connect(lp); lp.connect(g); g.connect(busAmb || master);
+        o.start(st); o.stop(st + 0.19);
+      }
+    } else if (pickN < 0.56) {
+      // kids shouting
+      for (var k = 0; k < 3; k++) {
+        var ko = AC.createOscillator(), kg = AC.createGain(), kf = AC.createBiquadFilter();
+        kf.type = 'bandpass'; kf.frequency.value = 1300 + Math.random() * 700; kf.Q.value = 6;
+        ko.type = 'sawtooth';
+        ko.frequency.setValueAtTime(380 + Math.random() * 160, t0 + k * 0.16);
+        ko.frequency.linearRampToValueAtTime(300 + Math.random() * 120, t0 + k * 0.16 + 0.13);
+        kg.gain.setValueAtTime(0.0001, t0 + k * 0.16);
+        kg.gain.exponentialRampToValueAtTime(0.018, t0 + k * 0.16 + 0.03);
+        kg.gain.exponentialRampToValueAtTime(0.0001, t0 + k * 0.16 + 0.14);
+        ko.connect(kf); kf.connect(kg); kg.connect(busAmb || master);
+        ko.start(t0 + k * 0.16); ko.stop(t0 + k * 0.16 + 0.16);
+      }
+    } else if (pickN < 0.72) {
+      // dog barking far away
+      for (var d = 0; d < 2; d++) {
+        var ds = t0 + d * 0.26;
+        var dlen = Math.floor(AC.sampleRate * 0.09);
+        var db = AC.createBuffer(1, dlen, AC.sampleRate), dd = db.getChannelData(0);
+        for (var q = 0; q < dlen; q++) dd[q] = (Math.random() * 2 - 1) * (1 - q / dlen);
+        var dsrc = AC.createBufferSource(); dsrc.buffer = db;
+        var df = AC.createBiquadFilter(); df.type = 'bandpass'; df.frequency.value = 520; df.Q.value = 2.4;
+        var dg = AC.createGain(); dg.gain.value = 0.05;
+        dsrc.connect(df); df.connect(dg); dg.connect(busAmb || master);
+        dsrc.start(ds); dsrc.stop(ds + 0.1);
+      }
+    } else if (pickN < 0.88) {
+      // kiosk clatter: bottles and coins
+      for (var c = 0; c < 4; c++) {
+        var cs = t0 + Math.random() * 0.5;
+        var co = AC.createOscillator(), cg = AC.createGain();
+        co.type = 'triangle'; co.frequency.value = 1400 + Math.random() * 1600;
+        cg.gain.setValueAtTime(0.0001, cs);
+        cg.gain.exponentialRampToValueAtTime(0.016, cs + 0.005);
+        cg.gain.exponentialRampToValueAtTime(0.0001, cs + 0.07);
+        co.connect(cg); cg.connect(busAmb || master);
+        co.start(cs); co.stop(cs + 0.08);
+      }
+    } else {
+      // someone talking close by
+      voiceSay(135 + Math.random() * 60);
+    }
+  }
   function ambienceInit() {
     if (!AC || ambGain) return;
     try {
@@ -2307,8 +2538,17 @@
       ambNoise.buffer = buf; ambNoise.loop = true;
       var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.7;
       ambGain = AC.createGain(); ambGain.gain.value = 0;
-      ambNoise.connect(lp); lp.connect(ambGain); ambGain.connect(master);
+      ambNoise.connect(lp); lp.connect(ambGain); ambGain.connect(busAmb || master);
       ambNoise.start();
+      // crowd murmur layer (band-passed noise, slow wobble)
+      crowdGain = AC.createGain(); crowdGain.gain.value = 0; crowdGain.connect(busAmb || master);
+      var cb = AC.createBuffer(1, len, AC.sampleRate), cd = cb.getChannelData(0);
+      for (var j = 0; j < len; j++) cd[j] = (Math.random() * 2 - 1) * 0.6;
+      crowdNoise = AC.createBufferSource(); crowdNoise.buffer = cb; crowdNoise.loop = true;
+      var cf1 = AC.createBiquadFilter(); cf1.type = 'bandpass'; cf1.frequency.value = 780; cf1.Q.value = 1.1;
+      var cf2 = AC.createBiquadFilter(); cf2.type = 'bandpass'; cf2.frequency.value = 1750; cf2.Q.value = 1.6;
+      crowdNoise.connect(cf1); cf1.connect(cf2); cf2.connect(crowdGain);
+      crowdNoise.start();
     } catch (e) { ambGain = null; }
   }
   function chirp() {
@@ -2345,6 +2585,20 @@
     var target = state === 'play' ? (pal.night ? 0.040 : 0.055) : 0.015;
     if (muted) target = 0;
     ambGain.gain.setTargetAtTime(target, AC.currentTime, 0.5);
+    if (crowdGain) {
+      var cTarget = state === 'play' ? (pal.night ? 0.020 : 0.026) : 0.004;
+      if (muted) cTarget = 0;
+      crowdGain.gain.setTargetAtTime(cTarget, AC.currentTime, 0.7);
+      if (!streetLfo && crowdNoise) {
+        // slow wobble so the crowd sounds alive
+        try {
+          streetLfo = AC.createOscillator(); var lg = AC.createGain();
+          streetLfo.frequency.value = 0.23; lg.gain.value = 0.35;
+          streetLfo.connect(lg); lg.connect(crowdGain.gain); streetLfo.start();
+        } catch (e) { streetLfo = null; }
+      }
+    }
+    if (state === 'play' && !muted) { streetT -= dt; if (streetT <= 0) { streetEvent(); streetT = 1.6 + Math.random() * 3.2; } }
     birdT -= dt; cricketT -= dt;
     if (state === 'play' && !muted) {
       if (!pal.night && birdT <= 0) { chirp(); birdT = rnd(7, 15); }
@@ -2489,6 +2743,8 @@
     ORDERS.splice(i, 1);
     closePhone();
     toast('مشوار لـ ' + o.to + ' — ' + o.fare + ' ج', '#8ef0c0');
+    f.tone = 122 + ((i * 41) % 78);
+    setTimeout(function () { speakLine('pick', f.tone, f.name); }, 420);
     beep(720, 0.07, 'square', 0.09);
     document.getElementById('objective').classList.remove('hide');
     document.getElementById('objective').textContent = 'روح للزبون في ' + o.from;
@@ -2507,6 +2763,7 @@
     beep(880, 0.11, 'square', 0.11);
     ching();
     setTimeout(function () { voiceBlip('thanks'); }, 160);
+    setTimeout(function () { speakLine('done', f.tone || 150, f.name); }, 620);
     document.getElementById('objective').classList.add('hide');
     if (f.dest) scene.remove(f.dest);
     if (f.beam) scene.remove(f.beam);
@@ -2684,7 +2941,15 @@
   var bRadioEl = document.getElementById('bRadio');
   if (bRadioEl) {
     bRadioEl.classList.toggle('act', radioOn);
-    bRadioEl.addEventListener('click', function () { setRadio(!radioOn); bRadioEl.classList.toggle('act', radioOn); });
+    bRadioEl.addEventListener('click', function () {
+      if (radioOn) {
+        radioStation = (radioStation + 1) % RSTATIONS.length;
+        store.set('rstation', String(radioStation));
+        toast('راديو: ' + RSTATIONS[radioStation], '#bfe9ff');
+        radioStop(); if (AC) radioStart();
+      } else { setRadio(true); }
+      bRadioEl.classList.toggle('act', radioOn);
+    });
   }
   var camDist = 1, bCamEl = document.getElementById('bCam');
   if (bCamEl) bCamEl.addEventListener('click', function () {
@@ -2781,6 +3046,12 @@
     var b = document.getElementById('tglSound');
     b.textContent = on ? 'شغال' : 'مقفول';
     b.classList.toggle('off', !on);
+  }
+  function setVol(which, v) {
+    var g = v / 100;
+    if (which === 'sfx') { volSfx = g; store.set('vsfx', String(v)); if (busSfx) busSfx.gain.value = g; }
+    if (which === 'amb') { volAmb = g; store.set('vamb', String(v)); if (busAmb) busAmb.gain.value = g; }
+    if (which === 'mus') { volMus = g; store.set('vmus', String(v)); if (busMus) busMus.gain.value = g; }
   }
   function setGfx(on) {
     gfxHigh = on; store.set('gfx', on ? '1' : '0');
@@ -2962,6 +3233,13 @@
   applyPalette(0);
   resize();
   setSound(sndOn); setGfx(gfxHigh); setVib(vibOn);
+  ['sfx', 'amb', 'mus'].forEach(function (w) {
+    var el = document.getElementById('v' + w.charAt(0).toUpperCase() + w.slice(1));
+    if (!el) return;
+    el.value = String(Math.round((w === 'sfx' ? volSfx : w === 'amb' ? volAmb : volMus) * 100));
+    el.addEventListener('input', function () { setVol(w, parseInt(el.value, 10)); });
+    el.addEventListener('change', function () { setVol(w, parseInt(el.value, 10)); });
+  });
   setRadio(radioOn);
   buildLevels();
   document.getElementById('bestLine').textContent = best > 0 ? 'أحسن نتيجة ليك: ' + best : '';
