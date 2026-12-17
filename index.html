@@ -5265,7 +5265,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var S = SAMP[i];
       var sHere = (i / NS) * trackLen;
       for (var side = -1; side <= 1; side += 2) {
-        if (side === -1 && sHere > 8 && sHere < 150) continue;
+        if (side === -1 && sHere > 8 && sHere < 245) continue;
         if (Math.random() < 0.05) continue;
         var off = side * walkEdge;
         var w = rnd(8, 14), d = rnd(8, 18);
@@ -5514,6 +5514,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (var j = 6; j < NS; j += 9) {
       var S2 = SAMP[j];
       var side2 = (j % 18 === 6) ? -1 : 1;
+      if (side2 === -1 && (j / NS) * trackLen < 215) continue;
       var off2 = side2 * (walkEdge + rnd(0.5, 1.6));
       palms.push({
         x: S2.p.x + S2.n.x * off2, y: 0.16, z: S2.p.z + S2.n.z * off2,
@@ -6357,7 +6358,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       camera.position.copy(camPos);
       camera.lookAt(pp3.pos.x + pp3.tan.x * 11, 1.55, pp3.pos.z + pp3.tan.z * 11);
     }
-    camera.fov = 64 + sp * 10;
+    camera.fov = 82 + sp * 8;
     camera.updateProjectionMatrix();
 
     // sun follows player for tight shadows
@@ -7718,10 +7719,50 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   ];
   var SEA = null, PYR = null;
   try {
-    var seaMat = new THREE.MeshPhongMaterial({ color: 0x2f6f9c, shininess: 90, specular: 0x9fd0ff });
+    var seaMat = new THREE.MeshPhongMaterial({ color: 0x1a86b4, shininess: 95, specular: 0xa8d8ff, side: THREE.DoubleSide, fog: false });
     seaMat.polygonOffset = true; seaMat.polygonOffsetFactor = -8; seaMat.polygonOffsetUnits = -8;
-    SEA = new THREE.Mesh(new THREE.PlaneGeometry(300, 360), seaMat);
-    SEA.rotation.x = -Math.PI / 2; SEA.position.set(157, 0.14, -120); SEA.visible = false; scene.add(SEA);
+    // water ribbon that follows the open stretch of the road, so it never floods the street or the props
+    var sPos = [], sIdx = [], kk = 0;
+    for (var sv = 0; sv <= 205; sv += 4) {
+      var pi = posAt(sv, -10.6), po = posAt(sv, -160);
+      sPos.push(pi.pos.x, 0.15, pi.pos.z, po.pos.x, 0.15, po.pos.z);
+      if (kk > 0) { var a0 = (kk - 1) * 2; sIdx.push(a0, a0 + 1, a0 + 3, a0, a0 + 3, a0 + 2); }
+      kk++;
+    }
+    var sg = new THREE.BufferGeometry();
+    sg.setAttribute('position', new THREE.Float32BufferAttribute(sPos, 3));
+    sg.setIndex(sIdx);
+    sg.computeVertexNormals();
+    SEA = new THREE.Mesh(sg, seaMat);
+    SEA.visible = false; scene.add(SEA);
+    // sand beach strip between the walkway and the water
+    var bPos = [], bIdx = [], bk2 = 0;
+    for (var bv = 0; bv <= 205; bv += 4) {
+      var bi = posAt(bv, -10.1), bo = posAt(bv, -10.8);
+      bPos.push(bi.pos.x, 0.09, bi.pos.z, bo.pos.x, 0.09, bo.pos.z);
+      if (bk2 > 0) { var b0 = (bk2 - 1) * 2; bIdx.push(b0, b0 + 1, b0 + 3, b0, b0 + 3, b0 + 2); }
+      bk2++;
+    }
+    var bg = new THREE.BufferGeometry();
+    bg.setAttribute('position', new THREE.Float32BufferAttribute(bPos, 3));
+    bg.setIndex(bIdx);
+    bg.computeVertexNormals();
+    var beachMat = new THREE.MeshLambertMaterial({ color: 0xd9c9a4, side: THREE.DoubleSide });
+    beachMat.polygonOffset = true; beachMat.polygonOffsetFactor = -6; beachMat.polygonOffsetUnits = -6;
+    var BEACH = new THREE.Mesh(bg, beachMat);
+    BEACH.visible = false; scene.add(BEACH);
+    // corniche stone wall along the water edge
+    var wparts = [];
+    for (var wv = 0; wv < 205; wv += 4) {
+      var q0 = posAt(wv, -10.15), q1 = posAt(wv + 4, -10.15);
+      var mwx = (q0.pos.x + q1.pos.x) / 2, mwz = (q0.pos.z + q1.pos.z) / 2;
+      var wry = Math.atan2(q1.pos.x - q0.pos.x, q1.pos.z - q0.pos.z);
+      var wlen = Math.sqrt((q1.pos.x - q0.pos.x) * (q1.pos.x - q0.pos.x) + (q1.pos.z - q0.pos.z) * (q1.pos.z - q0.pos.z)) + 0.25;
+      wparts.push({ p: [mwx, 0.5, mwz], s: [0.5, 1.0, wlen], r: [0, wry, 0], c: 0xded6c4 });
+      wparts.push({ p: [mwx, 1.06, mwz], s: [0.62, 0.14, wlen], r: [0, wry, 0], c: 0xbfb5a0 });
+    }
+    var WALL = new THREE.Mesh(mergeParts(wparts), vcMat());
+    WALL.visible = false; scene.add(WALL);
     PYR = new THREE.Group();
     var pm2 = new THREE.MeshLambertMaterial({ color: 0xa88a60 });
     var pg2 = new THREE.ConeGeometry(40, 42, 4);
@@ -7735,6 +7776,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var pal = CITY_PAL[id] || CITY_PAL[0];
     var sea = (id === 2 || id === 6 || id === 7), warm = (id === 1);
     if (SEA) SEA.visible = sea;
+    if (typeof BEACH !== 'undefined' && BEACH) BEACH.visible = sea;
+    if (typeof WALL !== 'undefined' && WALL) WALL.visible = sea;
     if (PYR) PYR.visible = warm;
     if (GROUND) GROUND.material.color.setHex(pal.g);
     scene.fog.color.setHex(pal.f);
