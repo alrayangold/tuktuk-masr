@@ -3,89 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#120d24">
+<meta name="theme-color" content="#0b0a1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>توك توك مصر</title>
+<title>ريان مصر</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{width:100%;height:100%;overflow:hidden;background:#0a0715;
+  html,body{width:100%;height:100%;overflow:hidden;background:#07060f;
     font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Arial",sans-serif;
     user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
-  #app{position:fixed;top:0;left:50%;transform:translateX(-50%);height:100%;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  #app{position:fixed;top:0;left:50%;transform:translateX(-50%);height:100%;overflow:hidden;
+    box-shadow:0 0 80px rgba(0,0,0,.7)}
   canvas{display:block;width:100%;height:100%}
   .layer{position:absolute;inset:0;pointer-events:none}
 
   /* ---------- HUD ---------- */
-  #hud{opacity:0;transition:opacity .3s}
+  #hud{opacity:0;transition:opacity .35s}
   #hud.on{opacity:1}
-  .pill{position:absolute;background:rgba(10,8,22,.55);border:1px solid rgba(255,255,255,.14);
-    border-radius:14px;padding:5px 10px;color:#fff;font-size:13px;font-weight:700;
-    backdrop-filter:blur(4px);line-height:1.25;white-space:nowrap}
-  .pill small{display:block;font-size:9px;font-weight:600;opacity:.65;letter-spacing:.4px}
-  #hudMoney{top:calc(8px + env(safe-area-inset-top));right:8px;color:#ffe57a}
-  #hudScore{top:calc(8px + env(safe-area-inset-top));left:8px}
-  #hudLvl{top:calc(62px + env(safe-area-inset-top));left:8px;font-size:11px;padding:4px 9px}
-  #hudLvl b{color:#8ef0c0}
-  #hudStars{top:calc(62px + env(safe-area-inset-top));right:8px;font-size:11px;padding:4px 9px;color:#ffd75e}
+  .glass{background:linear-gradient(180deg,rgba(22,18,42,.72),rgba(10,8,22,.62));
+    border:1px solid rgba(255,255,255,.16);border-radius:16px;
+    box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 
-  #dmgWrap{position:absolute;bottom:calc(120px + env(safe-area-inset-bottom));right:10px;width:96px}
-  #dmgBar{height:8px;border-radius:6px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);overflow:hidden}
-  #dmgFill{height:100%;width:100%;background:linear-gradient(90deg,#3ee08a,#8ef0c0);transition:width .15s,background .3s}
-  #dmgWrap span{display:block;text-align:center;font-size:9px;color:#fff;opacity:.75;margin-top:2px}
+  #topbar{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;
+    display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .stat{padding:6px 12px;color:#fff;min-width:78px}
+  .stat small{display:block;font-size:9px;font-weight:700;letter-spacing:.6px;opacity:.6;margin-bottom:1px}
+  .stat b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+  #sMoney b{color:#ffd75e}
+  #sMoney{text-align:right}
+  #sScore{text-align:left}
+  #sScore b{color:#bfe9ff}
+  #chips{position:absolute;top:calc(64px + env(safe-area-inset-top));left:8px;right:8px;
+    display:flex;justify-content:space-between;gap:6px;font-size:10px;color:#dfe6ff}
+  .chip{padding:4px 10px;border-radius:12px;font-weight:700;display:flex;gap:5px;align-items:center}
+  .chip i{font-style:normal;opacity:.7}
+  #cLvl b{color:#8ef0c0;font-size:12px}
+  #cStars b{color:#ffd75e;font-size:12px}
 
-  #speedo{position:absolute;bottom:calc(118px + env(safe-area-inset-bottom));left:10px;
-    width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(20,16,40,.85),rgba(6,4,16,.9));
-    border:2px solid rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
-  #spdVal{font-size:22px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-  #speedo i{font-style:normal;font-size:8px;opacity:.6;letter-spacing:1px;margin-top:1px}
-
-  #objective{position:absolute;top:calc(112px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
-    background:rgba(20,120,90,.82);border:1px solid rgba(140,255,205,.5);color:#eafff5;
-    padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;
-    box-shadow:0 4px 18px rgba(0,0,0,.35)}
+  #objective{position:absolute;top:calc(104px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    background:linear-gradient(180deg,rgba(24,150,105,.92),rgba(14,110,78,.92));
+    border:1px solid rgba(150,255,210,.55);color:#f0fff8;
+    padding:6px 16px;border-radius:20px;font-size:12px;font-weight:800;white-space:nowrap;
+    box-shadow:0 6px 20px rgba(0,0,0,.4),0 0 22px rgba(80,255,180,.25)}
   #objective.hide{display:none}
-  #toast{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) scale(.7);
-    font-size:24px;font-weight:900;color:#ffe57a;text-shadow:0 3px 0 #6a3d00,0 6px 22px rgba(0,0,0,.7);
-    opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+
+  #toast{position:absolute;top:37%;left:50%;transform:translate(-50%,-50%) scale(.7);
+    font-size:24px;font-weight:900;color:#ffe57a;
+    text-shadow:0 3px 0 rgba(90,50,0,.9),0 8px 26px rgba(0,0,0,.8);
+    opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;white-space:nowrap}
   #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
+  /* speed gauge */
+  #speedo{position:absolute;bottom:calc(126px + env(safe-area-inset-bottom));left:10px;
+    width:84px;height:84px;border-radius:50%;
+    background:radial-gradient(circle at 50% 38%,#1b1734,#0a0817 72%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+    box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)}
+  #speedo::before{content:"";position:absolute;inset:-3px;border-radius:50%;
+    background:conic-gradient(from 135deg,#3ee08a var(--p,0deg),rgba(255,255,255,.07) 0deg);
+    -webkit-mask:radial-gradient(circle,transparent 36px,#000 37px);
+    mask:radial-gradient(circle,transparent 36px,#000 37px);
+    filter:drop-shadow(0 0 6px rgba(62,224,138,.45))}
+  #spdVal{font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+    text-shadow:0 0 12px rgba(120,255,190,.35)}
+  #speedo i{font-style:normal;font-size:8px;opacity:.55;letter-spacing:1.2px;margin-top:2px}
+
+  #dmgWrap{position:absolute;bottom:calc(132px + env(safe-area-inset-bottom));right:12px;width:104px;text-align:center}
+  #dmgBar{height:9px;border-radius:7px;background:rgba(4,2,12,.75);
+    border:1px solid rgba(255,255,255,.18);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+  #dmgFill{height:100%;width:100%;border-radius:6px;
+    background:linear-gradient(90deg,#2fbf74,#6ef2b0);transition:width .18s,background .35s;
+    box-shadow:0 0 10px rgba(80,240,170,.5)}
+  #dmgWrap span{display:block;font-size:9px;color:#cfe0ff;opacity:.7;margin-top:3px;letter-spacing:.3px}
+
   /* ---------- controls ---------- */
-  #ctrl{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}
+  #ctrl{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s}
   #ctrl.on{opacity:1}
   .btn{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;
     color:#fff;font-weight:900;border-radius:50%;
-    background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.22),rgba(255,255,255,.06));
-    border:2px solid rgba(255,255,255,.3);backdrop-filter:blur(3px);
-    box-shadow:0 6px 18px rgba(0,0,0,.35);transition:transform .07s,background .12s}
-  .btn.act{transform:scale(.93);background:radial-gradient(circle at 50% 35%,rgba(255,225,120,.55),rgba(255,180,40,.25))}
-  #bLeft{left:12px;bottom:calc(16px + env(safe-area-inset-bottom));width:88px;height:88px;font-size:40px}
-  #bRight{left:112px;bottom:calc(16px + env(safe-area-inset-bottom));width:88px;height:88px;font-size:40px}
-  #bBrake{right:12px;bottom:calc(16px + env(safe-area-inset-bottom));width:82px;height:82px;font-size:15px;
-    flex-direction:column;gap:2px;background:radial-gradient(circle at 50% 35%,rgba(255,90,90,.45),rgba(150,20,20,.3))}
-  #bHorn{right:104px;bottom:calc(20px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:22px}
-  .btn span{font-size:10px;font-weight:700;opacity:.85}
+    background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.26),rgba(255,255,255,.05) 62%,rgba(0,0,0,.18));
+    border:1.5px solid rgba(255,255,255,.34);
+    box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .08s,background .12s,box-shadow .12s}
+  .btn.act{transform:scale(.93);
+    background:radial-gradient(circle at 50% 30%,rgba(255,232,150,.75),rgba(255,170,40,.3));
+    box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 22px rgba(255,200,80,.45)}
+  #bLeft{left:10px;bottom:calc(14px + env(safe-area-inset-bottom));width:92px;height:92px;font-size:38px}
+  #bRight{left:114px;bottom:calc(14px + env(safe-area-inset-bottom));width:92px;height:92px;font-size:38px}
+  #bBrake{right:10px;bottom:calc(14px + env(safe-area-inset-bottom));width:88px;height:88px;font-size:15px;
+    flex-direction:column;gap:1px;
+    background:radial-gradient(circle at 50% 30%,rgba(255,110,110,.5),rgba(150,20,20,.35) 70%,rgba(60,6,6,.5));
+    border-color:rgba(255,150,150,.45)}
+  #bBrake span{font-size:9px;font-weight:700;opacity:.85}
+  #bHorn{right:110px;bottom:calc(20px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:12px}
 
   /* ---------- overlays ---------- */
   #start,#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:24px;text-align:center;color:#fff;
-    background:radial-gradient(ellipse at 50% 30%,rgba(60,30,110,.72),rgba(8,5,18,.94))}
-  #over{display:none;background:radial-gradient(ellipse at 50% 40%,rgba(110,30,40,.6),rgba(8,5,18,.94))}
-  .title{font-size:44px;font-weight:900;letter-spacing:-1px;
-    background:linear-gradient(180deg,#fff3b0,#ffb62e 60%,#e07b00);
+    padding:22px;text-align:center;color:#fff;
+    background:
+      radial-gradient(ellipse at 50% 24%,rgba(84,44,150,.42),rgba(8,5,18,.72) 62%),
+      linear-gradient(180deg,rgba(6,4,14,.55),rgba(6,4,14,.82))}
+  #over{display:none;background:
+      radial-gradient(ellipse at 50% 36%,rgba(150,40,50,.42),rgba(8,5,18,.86) 64%),
+      linear-gradient(180deg,rgba(10,4,10,.78),rgba(6,4,14,.9))}
+  .logo{width:74px;height:74px;border-radius:22px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#1f7a4f,#0f4a2f);border:1px solid rgba(160,255,210,.35);
+    box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 30px rgba(60,220,150,.22);margin-bottom:12px}
+  .title{font-size:42px;font-weight:900;letter-spacing:-1.2px;
+    background:linear-gradient(180deg,#fff8cc,#ffc24a 58%,#e07b00);
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:0 6px 26px rgba(255,170,40,.35);line-height:1.1}
-  .sub{margin-top:8px;font-size:13px;opacity:.85;max-width:300px;line-height:1.6}
-  .big{margin-top:26px;padding:15px 46px;border-radius:40px;border:none;font-size:19px;font-weight:900;color:#2a1400;
-    background:linear-gradient(180deg,#ffe98a,#ffb62e);box-shadow:0 8px 0 #b06f00,0 14px 30px rgba(0,0,0,.4);
+    text-shadow:0 8px 30px rgba(255,170,40,.28);line-height:1.08}
+  .sub{margin-top:9px;font-size:13px;opacity:.82;max-width:300px;line-height:1.7}
+  .badge{display:inline-flex;align-items:center;gap:5px;margin-top:12px;padding:4px 12px;border-radius:20px;
+    font-size:10px;font-weight:800;letter-spacing:.3px;color:#9df5c8;
+    background:rgba(40,200,140,.13);border:1px solid rgba(120,255,200,.3)}
+  .big{margin-top:22px;padding:15px 52px;border-radius:42px;border:none;font-size:19px;font-weight:900;color:#2a1400;
+    background:linear-gradient(180deg,#ffe98a,#ffb62e);
+    box-shadow:0 9px 0 #a86600,0 16px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);
     font-family:inherit;pointer-events:auto}
-  .big:active{transform:translateY(3px);box-shadow:0 5px 0 #b06f00,0 8px 20px rgba(0,0,0,.4)}
-  .how{margin-top:26px;font-size:12px;opacity:.7;line-height:2}
+  .big:active{transform:translateY(4px);box-shadow:0 5px 0 #a86600,0 8px 20px rgba(0,0,0,.45)}
+  .how{margin-top:24px;font-size:11.5px;opacity:.68;line-height:2}
   .how b{color:#ffd75e}
-  .best{margin-top:14px;font-size:12px;color:#9df5c8;font-weight:700}
-  .stats{margin-top:10px;display:flex;gap:18px;font-size:13px;opacity:.9}
-  .stats div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 16px}
-  .stats b{display:block;font-size:22px;color:#ffe57a;margin-top:2px}
-  .small{margin-top:18px;font-size:11px;opacity:.5;max-width:290px;line-height:1.7}
+  .best{margin-top:12px;font-size:12px;color:#9df5c8;font-weight:700}
+  .stats{margin-top:14px;display:flex;gap:10px}
+  .stats div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:16px;
+    padding:9px 18px;font-size:11px;opacity:.95;min-width:82px}
+  .stats b{display:block;font-size:23px;color:#ffe57a;margin-top:3px;font-variant-numeric:tabular-nums}
+  .small{margin-top:18px;font-size:10.5px;opacity:.45;max-width:290px;line-height:1.8}
 </style>
 </head>
 <body>
@@ -93,10 +137,14 @@
   <canvas id="cv"></canvas>
 
   <div class="layer" id="hud">
-    <div class="pill" id="hudMoney"><small>الفلوس</small><span id="moneyV">0</span> ج</div>
-    <div class="pill" id="hudScore"><small>النقاط</small><span id="scoreV">0</span></div>
-    <div class="pill" id="hudLvl">مستوى <b id="lvlV">1</b> · <span id="distV">0</span> م</div>
-    <div class="pill" id="hudStars">★ <span id="starsV">0</span></div>
+    <div id="topbar">
+      <div class="glass stat" id="sScore"><small>النقاط</small><b id="scoreV">0</b></div>
+      <div class="glass stat" id="sMoney"><small>الفلوس</small><b><span id="moneyV">0</span> ج</b></div>
+    </div>
+    <div id="chips">
+      <div class="glass chip" id="cLvl"><i>مستوى</i><b id="lvlV">1</b><i>·</i><span id="distV">0</span><i>م</i></div>
+      <div class="glass chip" id="cStars"><i>★</i><b id="starsV">0</b></div>
+    </div>
     <div id="dmgWrap"><div id="dmgBar"><div id="dmgFill"></div></div><span>حالة التوك توك</span></div>
     <div id="speedo"><div id="spdVal">0</div><i>كم/س</i></div>
     <div id="objective" class="hide">وصل الزبون</div>
@@ -106,21 +154,32 @@
   <div id="ctrl">
     <div class="btn" id="bLeft">◀</div>
     <div class="btn" id="bRight">▶</div>
-    <div class="btn" id="bBrake">فرامل<span>زحمة؟</span></div>
-    <div class="btn" id="bHorn" style="font-size:13px">كلاكس</div>
+    <div class="btn" id="bBrake">فرامل<span>لما الزحمة تشتد</span></div>
+    <div class="btn" id="bHorn">كلاكس</div>
   </div>
 
   <div id="start">
-    <div class="title">توك توك مصر</div>
-    <div class="sub">سوّق في شوارع مصر، لمّ الزباين، وصّلهم بسرعة وخد الأجرة. خلي بالك من العربيات.</div>
+    <div class="logo">
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M9 30h30v6H9z" fill="#ffe08a"/>
+        <path d="M12 18h24l3 12H9l3-12z" fill="#8ef0c0"/>
+        <path d="M15 20h18v7H15z" fill="#123a28"/>
+        <circle cx="15" cy="37" r="4" fill="#0b0a1a" stroke="#ffe08a" stroke-width="2"/>
+        <circle cx="33" cy="37" r="4" fill="#0b0a1a" stroke="#ffe08a" stroke-width="2"/>
+        <path d="M9 18l3-6h24l3 6" stroke="#ffe08a" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="title">ريان مصر</div>
+    <div class="sub">سوّق التوك توك في شوارع مصر، لمّ الزباين وصّلهم بسرعة، وخد الأجرة.</div>
+    <div class="badge">● شغالة من غير نت</div>
     <button class="big" id="bStart">ابدأ اللعب</button>
     <div class="how">◀ ▶ للتوجيه · <b>فرامل</b> للزحمة · <b>كلاكس</b><br>التوك توك بيمشي لوحده، إنت بس تسوق</div>
     <div class="best" id="bestLine"></div>
-    <div class="small">بتلعب من المتصفح على طول — مفيش تحميل ولا حساب.</div>
+    <div class="small">مفيش تحميل ولا حساب — ملف واحد بيفتح من المتصفح.</div>
   </div>
 
   <div id="over">
-    <div class="title" style="font-size:34px">خلصت اللعبة</div>
+    <div class="title" style="font-size:32px">خلصت اللعبة</div>
     <div class="stats">
       <div>النقاط<b id="oScore">0</b></div>
       <div>الفلوس<b id="oMoney">0</b></div>
@@ -131,6 +190,6 @@
     <div class="small" id="oWhy"></div>
   </div>
 </div>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
