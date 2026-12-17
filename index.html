@@ -106,6 +106,34 @@
   #mm{position:absolute;top:calc(92px + env(safe-area-inset-top));left:8px;width:78px;height:78px;
     border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(8,10,16,.6);
     box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:none}
+  /* ---------------- phone / orders ---------------- */
+  #phoneBtn{position:absolute;left:8px;bottom:calc(178px + env(safe-area-inset-bottom));z-index:6;
+    display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:13px;font-family:inherit;
+    border:1px solid rgba(140,255,200,.34);background:linear-gradient(180deg,rgba(24,120,80,.92),rgba(12,60,42,.92));
+    color:#eafff5;font-size:12px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  #phoneBtn b{background:#ffd75e;color:#1a1206;border-radius:9px;padding:0 6px;font-size:11px}
+  #phoneBtn.pulse{animation:pp 1.1s infinite}
+  @keyframes pp{0%,100%{box-shadow:0 0 0 0 rgba(110,242,176,.55)}50%{box-shadow:0 0 0 9px rgba(110,242,176,0)}}
+  #phone{position:absolute;left:8px;right:8px;bottom:calc(168px + env(safe-area-inset-bottom));z-index:7;
+    max-height:54%;display:none;flex-direction:column;gap:6px;padding:9px 10px 10px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(16,22,32,.97),rgba(8,10,16,.98));
+    border:1px solid rgba(140,255,200,.28);box-shadow:0 12px 34px rgba(0,0,0,.65)}
+  #phone.on{display:flex}
+  #phoneHead{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;color:#b8ffd8}
+  #phoneHead span:last-child{color:#ffd75e}
+  #phoneList{display:flex;flex-direction:column;gap:6px;overflow:auto}
+  .ord{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 9px;background:rgba(255,255,255,.045);
+    display:flex;flex-direction:column;gap:3px}
+  .ord.act{border-color:rgba(140,255,200,.5);background:rgba(30,180,120,.16)}
+  .ordTop{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#fff}
+  .ordTop span{color:#ffd75e;font-weight:900}
+  .ordSub{font-size:10.5px;color:#cfe3ff;opacity:.92}
+  .ordMeta{font-size:9.5px;color:#9fb4c9}
+  .ordBtn{align-self:stretch;margin-top:2px;padding:6px;border-radius:9px;font-family:inherit;font-size:11px;
+    font-weight:900;color:#04321f;border:0;background:linear-gradient(180deg,#6ef2b0,#2fbf74)}
+  #phoneClose{align-self:flex-end;padding:5px 12px;border-radius:9px;font-family:inherit;font-size:11px;font-weight:800;
+    border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#dfe6ff}
+
   #place{position:absolute;left:8px;right:8px;bottom:calc(168px + env(safe-area-inset-bottom));
     padding:8px 10px 9px;border-radius:15px;display:none;flex-direction:column;gap:5px;
     background:linear-gradient(180deg,rgba(20,26,38,.96),rgba(9,11,18,.97));
@@ -202,6 +230,7 @@
     <div id="chips">
       <div class="glass chip" id="cLvl"><i>مستوى</i><b id="lvlV">1</b><i>·</i><span id="distV">0</span><i>م</i></div>
       <div class="glass chip" id="cStars"><i>★</i><b id="starsV">0</b></div>
+      <div class="glass chip" id="cTime"><i>الساعة</i><b id="clockV">17:00</b></div>
     </div>
     <canvas id="mm" width="78" height="78"></canvas>
     <div id="objective" class="hide">وصل الزبون</div>
@@ -249,6 +278,13 @@
     <div id="bHorn">كلاكس</div>
   </div>
 
+  <button id="phoneBtn">طلبات<b id="phoneBadge">3</b></button>
+  <div id="phone">
+    <div id="phoneHead"><span>الريان موبايل</span><span id="phoneTime">17:00</span></div>
+    <div id="phoneList"></div>
+    <button id="phoneClose">قفل</button>
+  </div>
+
   <div id="place">
     <div id="placeTitle">الورشة</div>
     <div id="placeSub">تصليح وترقيات</div>
@@ -291,6 +327,7 @@
       <div class="row"><span>الصوت</span><button class="tgl" id="tglSound">شغال</button></div>
       <div class="row"><span>جرافيك أعلى</span><button class="tgl" id="tglGfx">عالي</button></div>
       <div class="row"><span>اهتزاز</span><button class="tgl" id="tglVib">شغال</button></div>
+      <div class="row"><span>راديو</span><button class="tgl" id="tglRadio">شغال</button></div>
     </div>
     <div class="small">لو التليفون بقى بطيء، اقفل «جرافيك أعلى» واللعبة هتبقى أسرع.</div>
     <button class="mini" id="bReset" style="margin-top:14px">مسح التقدم</button>
@@ -1363,6 +1400,9 @@
   function resetRun(lv) {
     level = lv;
     score = 0; money = 0; stars = 0; faresDone = 0; damage = 0;
+    moneyShown = 0; ratingSum = 0; ratingN = 0; gameMin = 17 * 60; ACTIVE = null; ORDERS = [];
+    for (var fi2 = FARES.length - 1; fi2 >= 0; fi2--) { scene.remove(FARES[fi2].mesh); if (FARES[fi2].dest) scene.remove(FARES[fi2].dest); if (FARES[fi2].beam) scene.remove(FARES[fi2].beam); }
+    FARES.length = 0;
     fuel = 100; energy = 100; engineLvl = 0; capLvl = 0; paintLvl = 0;
     fuelWarned = false; closePlace(); if (TUK && TUK.userData.bodyMat) TUK.userData.bodyMat.color.setHex(0xffffff);
     player.s = 0; player.lat = 0; player.spd = 0; player.steer = 0;
@@ -1370,8 +1410,9 @@
     for (var i = 0; i < FARES.length; i++) scene.remove(FARES[i].mesh);
     FARES = [];
     applyPalette(LVLS[lv - 1].pal);
-    spawnFare(); spawnFare();
+    refillOrders();
     hudSync();
+    setTimeout(function () { if (state === 'play' && !ACTIVE) openPhone(); }, 1200);
   }
 
   function hitCar(car) {
@@ -1488,6 +1529,7 @@
 
     updateTraffic(dt, false);
     updateFares(dt, pp3);
+    updateOrders(dt);
     updatePeds(dt, pp3);
     updatePlaces(dt, pp3);
     ambTick(dt);
@@ -1530,10 +1572,11 @@
         if (ds < 4.2 && Math.abs(f.lat - player.lat) < 4.0) {
           f.state = 'carry';
           f.ring.material.color.setHex(0xffd75e);
-          toast('الزبون ركب! وصّله', '#8ef0c0');
+          toast((f.name || 'الزبون') + ' ركب! وصّله لـ ' + (f.to || 'العنوان'), '#8ef0c0');
           beep(660, 0.09, 'square', 0.1);
+          voiceBlip('hello');
           document.getElementById('objective').classList.remove('hide');
-          document.getElementById('objective').textContent = 'وصّل الزبون — خد الأجرة ' + f.value + ' ج';
+          document.getElementById('objective').textContent = 'وصّل لـ ' + (f.to || 'العنوان') + ' — ' + f.value + ' ج';
         }
       } else if (f.state === 'carry') {
         // hide the passenger, show destination ring
@@ -1543,28 +1586,12 @@
         f.dest.material.opacity = 0.4 + 0.25 * Math.sin(f.t * 4);
         var dd = Math.abs(((f.destS - player.s + trackLen * 1.5) % trackLen) - trackLen * 0.5);
         if (dd < 4.0) {
-          money += f.value;
-          score += f.value * 6;
-          faresDone++;
-          stars = Math.max(stars, Math.min(5, Math.floor(faresDone / 3) + 1));
-          toast('+' + f.value + ' ج', '#ffe57a');
-          beep(880, 0.12, 'square', 0.11);
-          document.getElementById('objective').classList.add('hide');
-          if (f.dest) scene.remove(f.dest);
-          scene.remove(f.mesh);
-          FARES.splice(i, 1);
-          spawnFare();
-          var wantLevel = Math.min(LVLS.length, 1 + Math.floor(distM / 700));
-          if (wantLevel > level) {
-            level = wantLevel;
-            applyPalette(LVLS[level - 1].pal);
-            toast('مستوى ' + level, '#8ef0c0');
-            document.getElementById('lvlV').textContent = level;
-          }
+          deliverFare(f);
+          return;
         }
       }
     }
-    while (FARES.length < 2) spawnFare();
+
   }
 
   // ---------------- audio ----------------
@@ -1592,6 +1619,7 @@
     if (!AC || !engineOsc) return;
     engineOsc.frequency.setTargetAtTime(48 + sp * 105, AC.currentTime, 0.08);
     engineGain.gain.setTargetAtTime(state === 'play' ? 0.035 + sp * 0.07 : 0, AC.currentTime, 0.15);
+    if (state === 'play' && radioOn && AC) radioStart(); else radioStop();
   }
   function beep(freq, dur, type, vol) {
     if (!AC) return;
@@ -1602,6 +1630,72 @@
     var t = AC.currentTime;
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.start(t); o.stop(t + dur + 0.03);
+  }
+
+  // ---- customer voices, money, radio ----
+  var radioOn = store.get('radio', '1') === '1', radioTimer = null;
+  function voiceBlip(kind) {
+    if (!AC || muted) return;
+    var n = kind === 'thanks' ? 3 : 2;
+    for (var i = 0; i < n; i++) {
+      var t0 = AC.currentTime + i * 0.11;
+      var o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = 480 + Math.random() * 300; f.Q.value = 4;
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(150 + Math.random() * 60, t0);
+      o.frequency.linearRampToValueAtTime(115 + Math.random() * 45, t0 + 0.1);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1);
+      o.connect(f); f.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + 0.12);
+    }
+  }
+  function ching() {
+    if (!AC || muted) return;
+    var notes = [1245, 1660];
+    for (var i = 0; i < 2; i++) {
+      var t0 = AC.currentTime + i * 0.07;
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'triangle'; o.frequency.value = notes[i];
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.085, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + 0.24);
+    }
+  }
+  function radioTick() {
+    if (!AC || muted || !radioOn || state !== 'play') return;
+    var scale = [0, 3, 5, 7, 10, 12, 10, 7, 5, 3];
+    for (var i = 0; i < 6; i++) {
+      var t0 = AC.currentTime + i * 0.30;
+      var fq = 220 * Math.pow(2, scale[(i + (Math.random() < 0.5 ? 0 : 3)) % scale.length] / 12);
+      var o = AC.createOscillator(), g = AC.createGain(), lp = AC.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 1700;
+      o.type = 'triangle'; o.frequency.value = fq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.03, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+      o.connect(lp); lp.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + 0.3);
+    }
+    // bass pulse
+    var b0 = AC.currentTime, bo = AC.createOscillator(), bg = AC.createGain();
+    bo.type = 'sine'; bo.frequency.value = 110;
+    bg.gain.setValueAtTime(0.0001, b0);
+    bg.gain.exponentialRampToValueAtTime(0.05, b0 + 0.04);
+    bg.gain.exponentialRampToValueAtTime(0.0001, b0 + 0.5);
+    bo.connect(bg); bg.connect(master);
+    bo.start(b0); bo.stop(b0 + 0.55);
+  }
+  function radioStart() { if (radioTimer) return; radioTick(); radioTimer = setInterval(radioTick, 2100); }
+  function radioStop() { if (radioTimer) { clearInterval(radioTimer); radioTimer = null; } }
+  function setRadio(on) {
+    radioOn = on; store.set('radio', on ? '1' : '0');
+    var b = document.getElementById('tglRadio');
+    if (b) { b.textContent = on ? 'شغال' : 'مقفول'; b.classList.toggle('on', on); }
+    if (on && AC) radioStart(); else radioStop();
   }
   function horn() {
     if (!AC) return;
@@ -1616,7 +1710,9 @@
   var elGear = document.getElementById('gearTxt'), elToast = document.getElementById('toast');
   function hudSync() {
     elScore.textContent = Math.floor(score);
-    elMoney.textContent = Math.floor(money);
+    moneyShown += (money - moneyShown) * 0.16;
+    if (Math.abs(money - moneyShown) < 0.6) moneyShown = money;
+    elMoney.textContent = Math.floor(moneyShown);
     elLvl.textContent = level;
     elDist.textContent = Math.floor(distM);
     elStars.textContent = stars;
@@ -1751,7 +1847,7 @@
         { t: 'إصلاح التوك توك', c: damage * 14, ok: damage > 0, run: function () { damage = 0; toast('اتصلح! رجع جديد', '#8ef0c0'); } },
         { t: 'محرك أقوى +12 كم/س', c: 140 + engineLvl * 120, ok: engineLvl < 3, run: function () { engineLvl++; toast('محرك أقوى!', '#8ef0c0'); } },
         { t: 'سعة أكبر +8 ج للأجرة', c: 110 + capLvl * 90, ok: capLvl < 3, run: function () { capLvl++; toast('العربية وسعت!', '#8ef0c0'); } },
-        { t: 'دوكو جديد', c: 70, ok: true, run: function () { paintLvl = (paintLvl + 1) % PAINTS.length; applyPaint(); toast('دوكو جديد!', '#8ef0c0'); } }
+        { t: 'دوكو جديد — ' + ['أبيض', 'سماوي', 'أصفر', 'مرجاني', 'بنفسجي'][paintLvl], c: 70, ok: true, run: function () { paintLvl = (paintLvl + 1) % PAINTS.length; applyPaint(); toast('دوكو جديد!', '#8ef0c0'); renderPlace(pl); } }
       ];
     }
     if (pl.id === 'petrol') {
@@ -2026,6 +2122,172 @@
     }
   }
 
+  // ---------------- orders, phone, economy ----------------
+  var PNAMES = ['عم صابر', 'حسنين', 'أم خيرية', 'شعبان', 'مصطفى', 'سيدة', 'أبو ضحكة', 'كريم', 'نادية', 'عم فتحي',
+    'هدى', 'رجب', 'سلمى', 'أيمن', 'فاطمة', 'عبدو', 'الشيخ حامد', 'منى', 'طارق', 'زينب'];
+  var ORDERS = [], ACTIVE = null, gameMin = 17 * 60, moneyShown = 0, ratingSum = 0, ratingN = 0, orderSeq = 0;
+  var phoneEl = document.getElementById('phone'), phoneListEl = document.getElementById('phoneList');
+  var phoneBtnEl = document.getElementById('phoneBtn'), phoneBadgeEl = document.getElementById('phoneBadge');
+  var phoneTimeEl = document.getElementById('phoneTime'), clockEl = document.getElementById('clockV');
+  function fmtClock(m) {
+    var h = Math.floor(m / 60) % 24, mm = Math.floor(m % 60);
+    return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function makeOffer() {
+    var fi = Math.floor(Math.random() * DISTRICTS.length);
+    var ti = (fi + 1 + Math.floor(Math.random() * (DISTRICTS.length - 1))) % DISTRICTS.length;
+    var d = rndi(240, 820);
+    var fare = Math.round(d * 0.05 + rndi(5, 14));
+    return {
+      id: ++orderSeq,
+      name: PNAMES[Math.floor(Math.random() * PNAMES.length)],
+      from: DISTRICTS[fi], to: DISTRICTS[ti],
+      dist: d, fare: fare,
+      s: (player.s + rndi(60, 200)) % trackLen
+    };
+  }
+  function refillOrders() {
+    ORDERS = [];
+    for (var i = 0; i < 3; i++) ORDERS.push(makeOffer());
+    renderPhone();
+  }
+  function phoneBadgeSync() {
+    if (!phoneBadgeEl) return;
+    if (ACTIVE) { phoneBadgeEl.textContent = '★'; }
+    else phoneBadgeEl.textContent = String(ORDERS.length);
+    if (phoneBtnEl) {
+      if (!ACTIVE && ORDERS.length) phoneBtnEl.classList.add('pulse');
+      else phoneBtnEl.classList.remove('pulse');
+    }
+  }
+  function renderPhone() {
+    if (!phoneListEl) return;
+    phoneListEl.innerHTML = '';
+    if (ACTIVE) {
+      var box = document.createElement('div');
+      box.className = 'ord act';
+      var rest = Math.round(Math.abs(((ACTIVE.state === 'wait' ? ACTIVE.s : ACTIVE.destS) - player.s + trackLen * 1.5) % trackLen - trackLen * 0.5));
+      box.innerHTML = '<div class="ordTop"><b>' + ACTIVE.name + '</b><span>' + ACTIVE.value + ' ج</span></div>' +
+        '<div class="ordSub">' + ACTIVE.from + ' ← ' + ACTIVE.to + '</div>' +
+        '<div class="ordMeta">' + (ACTIVE.state === 'wait' ? 'روح للزبون' : 'وصّله للعنوان') + ' · باقي ' + rest + ' م</div>';
+      phoneListEl.appendChild(box);
+    } else {
+      for (var i = 0; i < ORDERS.length; i++) {
+        (function (i) {
+          var o = ORDERS[i];
+          var card = document.createElement('div');
+          card.className = 'ord';
+          card.innerHTML = '<div class="ordTop"><b>' + o.name + '</b><span>' + o.fare + ' ج</span></div>' +
+            '<div class="ordSub">' + o.from + ' ← ' + o.to + '</div>' +
+            '<div class="ordMeta">' + o.dist + ' م · بنزين حوالي ' + Math.max(1, Math.round(o.dist / 260)) + ' لتر</div>';
+          var btn = document.createElement('button');
+          btn.className = 'ordBtn';
+          btn.textContent = 'اقبل المشوار';
+          btn.addEventListener('click', function () { acceptOrder(i); });
+          card.appendChild(btn);
+          phoneListEl.appendChild(card);
+        })(i);
+      }
+    }
+    phoneBadgeSync();
+  }
+  function openPhone() {
+    if (!phoneEl) return;
+    renderPhone();
+    phoneEl.classList.add('on');
+    beep(520, 0.05, 'square', 0.05);
+  }
+  function closePhone() {
+    if (phoneEl) phoneEl.classList.remove('on');
+  }
+  function acceptOrder(i) {
+    var o = ORDERS[i];
+    if (!o || ACTIVE) return;
+    for (var k = FARES.length - 1; k >= 0; k--) {
+      scene.remove(FARES[k].mesh);
+      if (FARES[k].dest) scene.remove(FARES[k].dest);
+      if (FARES[k].beam) scene.remove(FARES[k].beam);
+    }
+    FARES.length = 0;
+    var side = Math.random() < 0.5 ? -1 : 1;
+    var g = new THREE.Group();
+    var pm = new THREE.Mesh(PASS_GEO, vcMat());
+    pm.castShadow = true;
+    g.add(pm);
+    var ring = new THREE.Mesh(RING_GEO, new THREE.MeshBasicMaterial({ color: 0x6ef2b0, transparent: true, opacity: 0.9 }));
+    ring.position.y = 0.06;
+    ring.scale.setScalar(1.7);
+    g.add(ring);
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 9, 8, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x6ef2b0, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    beam.position.y = 4.5;
+    g.add(beam);
+    scene.add(g);
+    var f = {
+      s: o.s, lat: side * (CFG.roadW / 2 + 1.3), state: 'wait', value: o.fare,
+      destS: (o.s + Math.max(90, Math.round(o.dist * 0.85))) % trackLen,
+      mesh: g, ring: ring, beam: beam, t: 0, name: o.name, to: o.to, from: o.from, dist: o.dist, dmg0: damage
+    };
+    FARES.push(f);
+    ACTIVE = f;
+    ORDERS.splice(i, 1);
+    closePhone();
+    toast('مشوار لـ ' + o.to + ' — ' + o.fare + ' ج', '#8ef0c0');
+    beep(720, 0.07, 'square', 0.09);
+    document.getElementById('objective').classList.remove('hide');
+    document.getElementById('objective').textContent = 'روح للزبون في ' + o.from;
+    phoneBadgeSync();
+  }
+  function deliverFare(f) {
+    money += f.value;
+    score += f.value * 6;
+    faresDone++;
+    var tripStars = clamp(5 - Math.round(Math.max(0, damage - (f.dmg0 || 0)) * 0.4), 1, 5);
+    ratingSum += tripStars; ratingN++;
+    stars = clamp(Math.round(ratingSum / ratingN), 1, 5);
+    var starTxt = '';
+    for (var i = 0; i < tripStars; i++) starTxt += '★';
+    toast('+' + f.value + ' ج ' + starTxt, '#ffe57a');
+    beep(880, 0.11, 'square', 0.11);
+    ching();
+    setTimeout(function () { voiceBlip('thanks'); }, 160);
+    document.getElementById('objective').classList.add('hide');
+    if (f.dest) scene.remove(f.dest);
+    if (f.beam) scene.remove(f.beam);
+    scene.remove(f.mesh);
+    var idx = FARES.indexOf(f);
+    if (idx >= 0) FARES.splice(idx, 1);
+    ACTIVE = null;
+    var wantLevel = Math.min(LVLS.length, 1 + Math.floor(distM / 700));
+    if (wantLevel > level) {
+      level = wantLevel;
+      applyPalette(LVLS[level - 1].pal);
+      toast('مستوى ' + level, '#8ef0c0');
+      document.getElementById('lvlV').textContent = level;
+    }
+    refillOrders();
+    setTimeout(function () { if (state === 'play') openPhone(); }, 1100);
+  }
+  function updateOrders(dt) {
+    gameMin += dt * 1.4;
+    var t = fmtClock(gameMin);
+    if (clockEl) clockEl.textContent = t;
+    if (phoneTimeEl) phoneTimeEl.textContent = t;
+    if (ACTIVE) {
+      var tgt = ACTIVE.state === 'wait' ? ACTIVE.s : ACTIVE.destS;
+      var rest = Math.round(Math.abs(((tgt - player.s + trackLen * 1.5) % trackLen) - trackLen * 0.5));
+      var el = document.getElementById('objective');
+      if (el && !el.classList.contains('hide')) {
+        el.textContent = ACTIVE.state === 'wait' ? ('روح للزبون · ' + rest + ' م') : ('وصّل لـ ' + ACTIVE.to + ' · ' + rest + ' م');
+      }
+    }
+  }
+  if (phoneBtnEl) phoneBtnEl.addEventListener('click', function () {
+    if (phoneEl && phoneEl.classList.contains('on')) closePhone(); else openPhone();
+  });
+  var phoneCloseEl = document.getElementById('phoneClose');
+  if (phoneCloseEl) phoneCloseEl.addEventListener('click', closePhone);
+
   // ---------------- minimap ----------------
   var mmCv = document.getElementById('mm'), mmCtx = mmCv ? mmCv.getContext('2d') : null;
   var mmPts = null, mmBox = null;
@@ -2076,6 +2338,21 @@
       var xy2 = mmXY(qq.pos.x, qq.pos.z);
       mmCtx.fillStyle = fa.state === 'wait' ? '#6ef2b0' : '#ffd75e';
       mmCtx.beginPath(); mmCtx.arc(xy2[0], xy2[1], 2.6, 0, 6.3); mmCtx.fill();
+    }
+    if (ACTIVE) {
+      var tgtS = ACTIVE.state === 'wait' ? ACTIVE.s : ACTIVE.destS;
+      var span = ((tgtS - player.s + trackLen) % trackLen);
+      mmCtx.strokeStyle = 'rgba(124,247,192,.95)';
+      mmCtx.lineWidth = 2.6;
+      mmCtx.setLineDash([3, 3]);
+      mmCtx.beginPath();
+      for (var ri = 0; ri <= 20; ri++) {
+        var q2 = posAt((player.s + span * ri / 20) % trackLen, 0);
+        var xy3 = mmXY(q2.pos.x, q2.pos.z);
+        if (ri === 0) mmCtx.moveTo(xy3[0], xy3[1]); else mmCtx.lineTo(xy3[0], xy3[1]);
+      }
+      mmCtx.stroke();
+      mmCtx.setLineDash([]);
     }
     var pp = posAt(player.s, player.lat);
     var pxy = mmXY(pp.pos.x, pp.pos.z);
@@ -2246,6 +2523,7 @@
   document.getElementById('bQuit').addEventListener('click', toMenu);
   document.getElementById('bMenu').addEventListener('click', toMenu);
   document.getElementById('tglSound').addEventListener('click', function () { setSound(!sndOn); });
+  document.getElementById('tglRadio').addEventListener('click', function () { setRadio(!radioOn); });
   document.getElementById('tglGfx').addEventListener('click', function () { setGfx(!gfxHigh); });
   document.getElementById('tglVib').addEventListener('click', function () { setVib(!vibOn); });
   document.getElementById('bReset').addEventListener('click', function () {
@@ -2371,6 +2649,8 @@
     else wheelAngle += (0 - wheelAngle) * clamp(dt * 6, 0, 1);
     wheelEl.style.transform = 'rotate(' + (wheelAngle * 0.62) + 'rad)';
     renderer.domElement.style.filter = flashT > 0 ? 'brightness(' + (1 + flashT * 2) + ')' : 'none';
+    if (phoneBtnEl) phoneBtnEl.style.display = (state === 'play') ? 'flex' : 'none';
+    if (state !== 'play' && phoneEl && phoneEl.classList.contains('on')) closePhone();
     if (SKYDOME && SKYDOME.mesh) { SKYDOME.mesh.position.copy(camera.position); SKYDOME.mesh.rotation.y += dt * 0.006; }
     renderScene();
     if (window.__stats) {
@@ -2394,9 +2674,11 @@
   buildPeds();
   buildAds();
   mmInit();
+  refillOrders();
   applyPalette(0);
   resize();
   setSound(sndOn); setGfx(gfxHigh); setVib(vibOn);
+  setRadio(radioOn);
   buildLevels();
   document.getElementById('bestLine').textContent = best > 0 ? 'أحسن نتيجة ليك: ' + best : '';
   TUK.position.set(0, 0, 0);
@@ -2404,6 +2686,29 @@
 
   // test hooks: ?auto=1&sim=SECONDS&lv=N
   var q = location.search;
+  if (/[?&]phone=1/.test(q)) setTimeout(function () { openPhone(); }, 700);
+  if (/[?&]ring=1/.test(q)) setTimeout(function () {
+    if (!ORDERS.length) return;
+    acceptOrder(0);
+    if (ACTIVE) { player.s = (ACTIVE.s - 9 + trackLen) % trackLen; player.lat = 0; player.spd = 0; gas = false; }
+  }, 900);
+  if (/[?&]still=1/.test(q)) setTimeout(function () { gas = false; brake = true; player.spd = 0; setTimeout(function () { brake = false; }, 400); }, 300);
+  if (/[?&]jobtest=1/.test(q)) setTimeout(function () {
+    if (!ORDERS.length) return;
+    acceptOrder(0);
+    var f = ACTIVE;
+    if (!f) return;
+    player.s = f.s; player.lat = f.lat; player.spd = 6;
+    setTimeout(function () {
+      var f2 = ACTIVE;
+      if (f2) {
+        var gm = /[?&]gap=(\d+)/.exec(q);
+        var gap = gm ? parseInt(gm[1], 10) : 0;
+        player.s = (f2.destS - gap + trackLen) % trackLen; player.lat = 0;
+      }
+    }, 700);
+  }, 700);
+  if (/[?&]accept=1/.test(q)) setTimeout(function () { if (ORDERS.length) acceptOrder(0); }, 900);
   if (/[?&]auto=1/.test(q)) {
     simMode = true;
     var lm = /[?&]lv=(\d+)/.exec(q);
