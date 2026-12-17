@@ -26,7 +26,7 @@
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   #topbar{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;
     display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-  .stat{padding:5px 12px;color:#fff;min-width:76px}
+  .stat{padding:4px 11px;color:#fff;min-width:70px}
   .stat small{display:block;font-size:8.5px;font-weight:700;letter-spacing:.7px;opacity:.55}
   .stat b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
   #sMoney{text-align:right}#sMoney b{color:#ffd75e}
@@ -38,7 +38,11 @@
     border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 14px rgba(0,0,0,.45)}
   #chips{position:absolute;top:calc(58px + env(safe-area-inset-top));left:8px;right:8px;
     display:flex;justify-content:space-between;gap:6px;font-size:10px;color:#dfe6ff}
-  .chip{padding:4px 10px;border-radius:11px;font-weight:700;display:flex;gap:5px;align-items:center}
+  .chip{padding:3px 9px;border-radius:10px;font-weight:700;display:flex;gap:4px;align-items:center;white-space:nowrap}
+  #lvlLine{display:block;font-size:9px;font-weight:700;letter-spacing:0;opacity:.85;margin-top:1px;color:#9ff0c8}
+  #lvlLine b,#lvlLine span{font-size:9px;font-weight:800;display:inline}
+  #cFuel b{color:#ffd75e;font-size:12px}
+  #cFuel.low b{color:#ff7a5e}
   .chip i{font-style:normal;opacity:.65}
   #cLvl b{color:#8ef0c0;font-size:12px}
   #cStars b{color:#ffd75e;font-size:12px}
@@ -223,14 +227,14 @@
 
   <div class="layer" id="hud">
     <div id="topbar">
-      <div class="glass stat" id="sScore"><small>النقاط</small><b id="scoreV">0</b></div>
+      <div class="glass stat" id="sScore"><small>النقاط</small><b id="scoreV">0</b><small id="lvlLine">مستوى <b id="lvlV">1</b> · <span id="distV">0</span> م</small></div>
       <div class="glass stat" id="sMoney"><small>الفلوس</small><b><span id="moneyV">0</span> ج</b></div>
     </div>
     <button id="bPause">❚❚</button>
     <div id="chips">
-      <div class="glass chip" id="cLvl"><i>مستوى</i><b id="lvlV">1</b><i>·</i><span id="distV">0</span><i>م</i></div>
-      <div class="glass chip" id="cStars"><i>★</i><b id="starsV">0</b></div>
       <div class="glass chip" id="cTime"><i>الساعة</i><b id="clockV">17:00</b></div>
+      <div class="glass chip" id="cStars"><i>★</i><b id="starsV">0</b></div>
+      <div class="glass chip" id="cFuel"><i>بنزين</i><b id="fuelV">100</b><i>%</i></div>
     </div>
     <canvas id="mm" width="78" height="78"></canvas>
     <div id="objective" class="hide">وصل الزبون</div>
@@ -1206,6 +1210,28 @@
       wheelMeshes.push(wm);
     }
     TUK.userData.wheels = wheelMeshes;
+    // ---- upgrade parts, hidden until bought ----
+    var upMat = new THREE.MeshLambertMaterial({ color: 0xa8b0bb });
+    var upDark = new THREE.MeshLambertMaterial({ color: 0x5d646e });
+    var upMotor = new THREE.Group();
+    var m1 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.7, 8), upDark);
+    m1.rotation.x = Math.PI / 2; m1.position.set(0.60, 0.72, -1.75); upMotor.add(m1);
+    var m2 = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.10, 0.10), upMat);
+    m2.position.set(0, 2.56, 0.62); upMotor.add(m2);
+    var m3 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.85, 8), upDark);
+    m3.position.set(-0.72, 2.20, 1.15); upMotor.add(m3);
+    TUK.add(upMotor);
+    var upCap = new THREE.Group();
+    var c1 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.34, 0.72), new THREE.MeshLambertMaterial({ color: 0xb0603a }));
+    c1.position.set(0.10, 2.92, -0.95); c1.scale.set(1.05, 1.15, 1.0); upCap.add(c1);
+    var c2 = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.30, 0.62), new THREE.MeshLambertMaterial({ color: 0x2f6f8f }));
+    c2.position.set(-0.28, 2.88, 0.30); c2.scale.set(1.0, 1.2, 1.0); upCap.add(c2);
+    var c3 = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.22, 0.5), new THREE.MeshLambertMaterial({ color: 0x6d5334 }));
+    c3.position.set(0, 2.78, -0.05); upCap.add(c3);
+    TUK.add(upCap);
+    TUK.userData.upMotor = [m1, m2, m3];
+    TUK.userData.upCap = [c1, c2, c3];
+    applyUpgrades();
     // side decals
     var decalMat = new THREE.MeshBasicMaterial({ map: TEX_TUK, transparent: true, depthWrite: false });
     for (var dc2 = 0; dc2 < 2; dc2++) {
@@ -1403,7 +1429,7 @@
     moneyShown = 0; ratingSum = 0; ratingN = 0; gameMin = 17 * 60; ACTIVE = null; ORDERS = [];
     for (var fi2 = FARES.length - 1; fi2 >= 0; fi2--) { scene.remove(FARES[fi2].mesh); if (FARES[fi2].dest) scene.remove(FARES[fi2].dest); if (FARES[fi2].beam) scene.remove(FARES[fi2].beam); }
     FARES.length = 0;
-    fuel = 100; energy = 100; engineLvl = 0; capLvl = 0; paintLvl = 0;
+    fuel = 100; energy = 100; engineLvl = 0; capLvl = 0; paintLvl = 0; applyUpgrades();
     fuelWarned = false; closePlace(); if (TUK && TUK.userData.bodyMat) TUK.userData.bodyMat.color.setHex(0xffffff);
     player.s = 0; player.lat = 0; player.spd = 0; player.steer = 0;
     distM = 0; shakeT = 0; flashT = 0; invuln = 0;
@@ -1566,8 +1592,8 @@
         var fp = posAt(f.s, f.lat);
         f.mesh.position.copy(fp.pos);
         f.mesh.rotation.y = Math.atan2(fp.tan.x, fp.tan.z);
-        f.ring.material.opacity = 0.45 + 0.4 * Math.sin(f.t * 5);
-        f.ring.scale.setScalar(1 + 0.08 * Math.sin(f.t * 5));
+        f.ring.material.opacity = 0.55 + 0.35 * Math.sin(f.t * 5);
+        f.ring.scale.setScalar(1 + 0.10 * Math.sin(f.t * 5));
         var ds = Math.abs(((f.s - player.s + trackLen * 1.5) % trackLen) - trackLen * 0.5);
         if (ds < 4.2 && Math.abs(f.lat - player.lat) < 4.0) {
           f.state = 'carry';
@@ -1716,6 +1742,12 @@
     elLvl.textContent = level;
     elDist.textContent = Math.floor(distM);
     elStars.textContent = stars;
+    var fv = document.getElementById('fuelV');
+    if (fv) {
+      fv.textContent = Math.round(clamp(fuel, 0, 100));
+      var cf = document.getElementById('cFuel');
+      if (cf) cf.className = 'glass chip' + (fuel < 20 ? ' low' : '');
+    }
     var kmh = Math.round(player.spd / CFG.maxSpeed * 120);
     var fEl = document.getElementById('fuelFill'), eEl = document.getElementById('energyFill');
     if (fEl) {
@@ -1845,8 +1877,8 @@
     if (pl.id === 'garage') {
       return [
         { t: 'إصلاح التوك توك', c: damage * 14, ok: damage > 0, run: function () { damage = 0; toast('اتصلح! رجع جديد', '#8ef0c0'); } },
-        { t: 'محرك أقوى +12 كم/س', c: 140 + engineLvl * 120, ok: engineLvl < 3, run: function () { engineLvl++; toast('محرك أقوى!', '#8ef0c0'); } },
-        { t: 'سعة أكبر +8 ج للأجرة', c: 110 + capLvl * 90, ok: capLvl < 3, run: function () { capLvl++; toast('العربية وسعت!', '#8ef0c0'); } },
+        { t: 'محرك أقوى +12 كم/س', c: 140 + engineLvl * 120, ok: engineLvl < 3, run: function () { engineLvl++; applyUpgrades(); toast('محرك أقوى — شكمان جديد (' + engineLvl + '/3)', '#8ef0c0'); } },
+        { t: 'سعة أكبر +8 ج للأجرة', c: 110 + capLvl * 90, ok: capLvl < 3, run: function () { capLvl++; applyUpgrades(); toast('العربية وسعت — شنطة زيادة (' + capLvl + '/3)', '#8ef0c0'); } },
         { t: 'دوكو جديد — ' + ['أبيض', 'سماوي', 'أصفر', 'مرجاني', 'بنفسجي'][paintLvl], c: 70, ok: true, run: function () { paintLvl = (paintLvl + 1) % PAINTS.length; applyPaint(); toast('دوكو جديد!', '#8ef0c0'); renderPlace(pl); } }
       ];
     }
@@ -1904,6 +1936,15 @@
 
   var PAINTS = [0xffffff, 0xa8d8ff, 0xffe08a, 0xff9b8a, 0xc8a8ff];
   function applyPaint() { if (TUK && TUK.userData.bodyMat) TUK.userData.bodyMat.color.setHex(PAINTS[paintLvl]); }
+  function applyUpgrades() {
+    if (!TUK || !TUK.userData.upMotor) return;
+    var m = TUK.userData.upMotor, c = TUK.userData.upCap, i;
+    for (i = 0; i < m.length; i++) m[i].visible = engineLvl > i;
+    for (i = 0; i < c.length; i++) c[i].visible = capLvl > i;
+    var w = TUK.userData.wheels || [];
+    var k = 1 + 0.11 * engineLvl;
+    for (i = 0; i < w.length; i++) { w[i].scale.setScalar(k); w[i].position.y = 0.42 * k; }
+  }
 
   function updatePlaces(dt, pp) {
     var near = null, bestD = 1e9;
@@ -2092,7 +2133,7 @@
       o.frequency.setValueAtTime(2300 + Math.random() * 900, t0);
       o.frequency.exponentialRampToValueAtTime(1500 + Math.random() * 600, t0 + 0.06);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.034, t0 + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
       o.connect(g); g.connect(master);
       o.start(t0); o.stop(t0 + 0.09);
@@ -2105,7 +2146,7 @@
       var o = AC.createOscillator(), g = AC.createGain();
       o.type = 'triangle'; o.frequency.value = 4200 + Math.random() * 300;
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.022, t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.015, t0 + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.035);
       o.connect(g); g.connect(master);
       o.start(t0); o.stop(t0 + 0.05);
@@ -2113,13 +2154,13 @@
   }
   function ambTick(dt) {
     if (!AC || !ambGain) return;
-    var target = state === 'play' ? (pal.night ? 0.055 : 0.075) : 0.02;
+    var target = state === 'play' ? (pal.night ? 0.040 : 0.055) : 0.015;
     if (muted) target = 0;
     ambGain.gain.setTargetAtTime(target, AC.currentTime, 0.5);
     birdT -= dt; cricketT -= dt;
     if (state === 'play' && !muted) {
-      if (!pal.night && birdT <= 0) { chirp(); birdT = rnd(3.5, 9); }
-      if (pal.night && cricketT <= 0) { cricket(); cricketT = rnd(0.9, 2.4); }
+      if (!pal.night && birdT <= 0) { chirp(); birdT = rnd(7, 15); }
+      if (pal.night && cricketT <= 0) { cricket(); cricketT = rnd(1.8, 4.0); }
     }
   }
 
@@ -2202,6 +2243,21 @@
   function closePhone() {
     if (phoneEl) phoneEl.classList.remove('on');
   }
+  function mkCustRing() {
+    var grp = new THREE.Group();
+    var ring = new THREE.Mesh(new THREE.RingGeometry(1.45, 2.25, 36),
+      new THREE.MeshBasicMaterial({ color: 0x35e6ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide,
+        depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.30; ring.renderOrder = 998;
+    grp.add(ring);
+    var disc = new THREE.Mesh(new THREE.CircleGeometry(1.45, 32),
+      new THREE.MeshBasicMaterial({ color: 0x35e6ff, transparent: true, opacity: 0.20,
+        depthWrite: false }));
+    disc.rotation.x = -Math.PI / 2; disc.position.y = 0.28; disc.renderOrder = 997;
+    grp.add(disc);
+    grp.userData.ring = ring;
+    return grp;
+  }
   function acceptOrder(i) {
     var o = ORDERS[i];
     if (!o || ACTIVE) return;
@@ -2216,10 +2272,20 @@
     var pm = new THREE.Mesh(PASS_GEO, vcMat());
     pm.castShadow = true;
     g.add(pm);
-    var ring = new THREE.Mesh(RING_GEO, new THREE.MeshBasicMaterial({ color: 0x6ef2b0, transparent: true, opacity: 0.9 }));
-    ring.position.y = 0.24;
-    ring.scale.setScalar(1.7);
+    var ring = new THREE.Mesh(new THREE.RingGeometry(1.45, 2.25, 36),
+      new THREE.MeshBasicMaterial({ color: 0x35e6ff, transparent: true, opacity: 0.85, side: THREE.DoubleSide,
+        depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.30;
+    ring.renderOrder = 998;
     g.add(ring);
+    var disc = new THREE.Mesh(new THREE.CircleGeometry(1.45, 32),
+      new THREE.MeshBasicMaterial({ color: 0x35e6ff, transparent: true, opacity: 0.20,
+        depthWrite: false }));
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.y = 0.28;
+    disc.renderOrder = 997;
+    g.add(disc);
     var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 9, 8, 1, true),
       new THREE.MeshBasicMaterial({ color: 0x6ef2b0, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     beam.position.y = 4.5;
@@ -2692,8 +2758,25 @@
   if (/[?&]ring=1/.test(q)) setTimeout(function () {
     if (!ORDERS.length) return;
     acceptOrder(0);
-    if (ACTIVE) { player.s = (ACTIVE.s - 4 + trackLen) % trackLen; player.lat = 0; player.spd = 0; gas = false; }
+    if (ACTIVE) { player.s = (ACTIVE.s - 6 + trackLen) % trackLen; player.lat = ACTIVE.lat; player.spd = 0; gas = false; player.heading = 0; }
   }, 900);
+  if (/[?&]up=(\d)/.test(q)) { var upN = parseInt(RegExp.$1, 10);
+    setTimeout(function () { engineLvl = Math.min(3, upN); capLvl = Math.min(3, upN); applyUpgrades(); }, 1600); }
+  if (/[?&]ringshow=1/.test(q)) setTimeout(function () {
+    var g2 = mkCustRing();
+    var pp2 = posAt((player.s + 10) % trackLen, player.lat + 4.2);
+    g2.position.copy(pp2.pos);
+    g2.rotation.y = Math.atan2(pp2.tan.x, pp2.tan.z);
+    scene.add(g2);
+    closePhone();
+    gas = false; player.spd = 0;
+    var t0 = Date.now();
+    setInterval(function () {
+      var k = Math.sin((Date.now() - t0) / 220);
+      g2.userData.ring.material.opacity = 0.6 + 0.3 * k;
+      g2.userData.ring.scale.setScalar(1 + 0.10 * k);
+    }, 50);
+  }, 1400);
   if (/[?&]still=1/.test(q)) setTimeout(function () { gas = false; brake = true; player.spd = 0; setTimeout(function () { brake = false; }, 400); }, 300);
   if (/[?&]jobtest=1/.test(q)) setTimeout(function () {
     if (!ORDERS.length) return;
