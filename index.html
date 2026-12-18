@@ -10365,12 +10365,19 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var ds = Math.abs(((p.s - player.s + trackLen * 1.5) % trackLen) - trackLen * 0.5);
       if (ds < 2.4 && Math.abs(lat - player.lat) < 2.4 && player.spd > 4) {
         p.cool = 3;
-        damage += 1;
-        score = Math.max(0, score - 70);
+        var hardHit = player.spd > 8;
+        if (hardHit) {
+          damage += 1;
+          score = Math.max(0, score - 70);
+          toast('خدت واحد! خلي بالك', '#ff8a6a');
+          beep(150, 0.22, 'sawtooth', 0.13);
+          if (vibOn && navigator.vibrate) { try { navigator.vibrate(90); } catch (e) {} }
+        } else {
+          player.spd = Math.max(2, player.spd * 0.45);
+          toast('خلي بالك من الناس', '#ffd27a');
+          beep(230, 0.12, 'sine', 0.07);
+        }
         shakeT = 0.55; flashT = 0.18;
-        toast('خدت واحد! خلي بالك', '#ff8a6a');
-        beep(150, 0.22, 'sawtooth', 0.13);
-        if (vibOn && navigator.vibrate) { try { navigator.vibrate(90); } catch (e) {} }
         p.s = (player.s + rnd(60, 140)) % trackLen;
       }
     }
@@ -10915,7 +10922,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var L = trackLen;
     if (!L) return;
     CO.built = true;
-    var s = L * 0.30;
+    var s = L * 0.18;
     CO.gateS = s;
     var pr = posAt(s, 0);
     var hw = CFG.roadW / 2 + CFG.kerbW + 1.0;
@@ -12038,6 +12045,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797567945 944716 -->
+<!-- build 1797568585 349695 -->
 </body>
 </html>
