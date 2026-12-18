@@ -22,5 +22,21 @@
   "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
   "license": "CC0",
   "duration_s": 4.19
+ },
+ "horn": {
+  "file": "assets/audio/horn.ogg",
+  "bytes": 7480,
+  "title": "Car Horn (Car Sound Effects Pack)",
+  "source": "https://opengameart.org/content/car-sound-effects-pack-low-quality",
+  "license": "CC0",
+  "duration_s": 0.48
+ },
+ "music": {
+  "file": "assets/audio/music.ogg",
+  "bytes": 887369,
+  "title": "Hyyoshi Arabian Style Background Music",
+  "source": "https://opengameart.org/content/hyyoshi-arabian-syle-backgound-music-rpg",
+  "license": "CC0",
+  "duration_s": 172.86
  }
 }
