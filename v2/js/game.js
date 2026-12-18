@@ -91,6 +91,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       cs.connect(cg); cg.connect(ctx.destination); cs.start(0);
       V2A.ambSrc = cs; V2A.crowdGain = cg;
     }
+    if (B.music) {
+      var ms = ctx.createBufferSource();
+      ms.buffer = B.music; ms.loop = true;
+      var mg = ctx.createGain(); mg.gain.value = 0.0;
+      ms.connect(mg); mg.connect(ctx.destination); ms.start(0);
+      V2A.musSrc = ms; V2A.musGain = mg;
+    }
     V2A.ready = true;
     try { console.log('V2AUDIO ready engine=' + !!B.engine + ' crowd=' + !!B.crowd + ' steps=' + !!B.steps + ' horn=' + !!B.horn + ' music=' + !!B.music); } catch (e) {}
   }
@@ -106,6 +113,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (V2A.engSrc) {
       var rate = 0.75 + norm * 1.25;
       V2A.engSrc.playbackRate.value += (rate - V2A.engSrc.playbackRate.value) * Math.min(1, dt * 4);
+    }
+    if (V2A.musGain) {
+      var mt = (playing && sndOn) ? (radioOn ? 0.035 : 0.085) : 0.0;
+      V2A.musGain.gain.value += (mt - V2A.musGain.gain.value) * Math.min(1, dt * 1.5);
     }
     if (V2A.crowdGain) {
       var ct = playing ? 0.12 : 0.06;
@@ -427,7 +438,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   })();
   var TEX_ASPHALT_PHOTO = (window.TEX2 && (TEX2.hdroad || TEX2.asphalt)) ? tex2(TEX2.hdroad ? 'hdroad' : 'asphalt', 1, 1) : null;
   var TEX_PAVE_PHOTO = (window.TEX2 && (TEX2.hdpave || TEX2.pave)) ? tex2(TEX2.hdpave ? 'hdpave' : 'pave', 1, 1.8) : null;
-  if (TEX_ASPHALT_PHOTO) TEX_ASPHALT_PHOTO.repeat.set(0.62, 0.62);
+  if (TEX_ASPHALT_PHOTO) TEX_ASPHALT_PHOTO.repeat.set(90, 90);
   var TEX_ASPHALT = cvTex(512, 512, function (x, w, h) {
     x.fillStyle = '#4d515b'; x.fillRect(0, 0, w, h);
     for (var p = 0; p < 9; p++) {
@@ -776,40 +787,43 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (var i = 0; i < NS; i++) {
       var A = SAMP[i], B = SAMP[(i + 1) % NS];
       var segLen = A.p.distanceTo(B.p);
+      if (segLen > 30) { window.__longSeg = (window.__longSeg || 0) + 1; if (!window.__longLog) { window.__longLog = 1; console.log('LONGSEG i=' + i + '/' + NS + ' len=' + segLen.toFixed(1)); } }
       var v0 = cum / 6, v1 = (cum + segLen) / 6;
       cum += segLen;
-      var a1 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, -half);
-      var a2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, half);
-      var b1 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -half);
-      var b2 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, half);
-      quad(a1, b1, b2, a2, cRoad, [0, v0], [0, v1], [1.9, v1], [1.9, v0]);
+      var nAu = A.n.clone().normalize(), nBu = B.n.clone().normalize();
+      var a1 = new THREE.Vector3().copy(A.p).addScaledVector(nAu, -half);
+      var a2 = new THREE.Vector3().copy(A.p).addScaledVector(nAu, half);
+      var b1 = new THREE.Vector3().copy(B.p).addScaledVector(nBu, -half);
+      var b2 = new THREE.Vector3().copy(B.p).addScaledVector(nBu, half);
+      var wRep = 1.0;
+      quad(a1, b1, b2, a2, cRoad, [0, cum / 6.0], [0, (cum + segLen) / 6.0], [wRep, (cum + segLen) / 6.0], [wRep, cum / 6.0]);
 
       // sidewalks (raised)
       var wOut = half + CFG.kerbW + CFG.walkW;
-      var s1 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, -(half + CFG.kerbW));
-      var s2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, -wOut);
-      var s3 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -(half + CFG.kerbW));
-      var s4 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -wOut);
+      var s1 = new THREE.Vector3().copy(A.p).addScaledVector(nAu, -(half + CFG.kerbW));
+      var s2 = new THREE.Vector3().copy(A.p).addScaledVector(nAu, -wOut);
+      var s3 = new THREE.Vector3().copy(B.p).addScaledVector(nBu, -(half + CFG.kerbW));
+      var s4 = new THREE.Vector3().copy(B.p).addScaledVector(nBu, -wOut);
       s1.y = s3.y = 0.24; s2.y = s4.y = 0.24;
-      quadW(s1, s3, s4, s2, cWalk, [0, v0], [0, v1], [1, v1], [1, v0]);
-      var r1 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, half + CFG.kerbW);
-      var r2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, wOut);
-      var r3 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, half + CFG.kerbW);
-      var r4 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, wOut);
+      quadW(s1, s3, s4, s2, cWalk, [0, cum / 3.0], [0, (cum + segLen) / 3.0], [1, (cum + segLen) / 3.0], [1, cum / 3.0]);
+      var r1 = new THREE.Vector3().copy(A.p).addScaledVector(nAu, half + CFG.kerbW);
+      var r2 = new THREE.Vector3().copy(A.p).addScaledVector(nAu, wOut);
+      var r3 = new THREE.Vector3().copy(B.p).addScaledVector(nBu, half + CFG.kerbW);
+      var r4 = new THREE.Vector3().copy(B.p).addScaledVector(nBu, wOut);
       r1.y = r3.y = 0.24; r2.y = r4.y = 0.24;
-      quadW(r1, r3, r4, r2, cWalk, [0, v0], [0, v1], [1, v1], [1, v0]);
+      quadW(r1, r3, r4, r2, cWalk, [0, cum / 3.0], [0, (cum + segLen) / 3.0], [1, (cum + segLen) / 3.0], [1, cum / 3.0]);
 
       // kerb faces
-      var k1 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, -half); k1.y = 0.0;
-      var k2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, -(half + CFG.kerbW)); k2.y = 0.24;
-      var k3 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -half); k3.y = 0.0;
-      var k4 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -(half + CFG.kerbW)); k4.y = 0.24;
+      var k1 = new THREE.Vector3().copy(A.p).addScaledVector(nAu, -half); k1.y = 0.0;
+      var k2 = new THREE.Vector3().copy(A.p).addScaledVector(nAu, -(half + CFG.kerbW)); k2.y = 0.24;
+      var k3 = new THREE.Vector3().copy(B.p).addScaledVector(nBu, -half); k3.y = 0.0;
+      var k4 = new THREE.Vector3().copy(B.p).addScaledVector(nBu, -(half + CFG.kerbW)); k4.y = 0.24;
       cKerb.set(0xd8d2c2);
       quadK(k1, k3, k4, k2, cKerb);
-      var m1 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, half); m1.y = 0.0;
-      var m2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, half + CFG.kerbW); m2.y = 0.24;
-      var m3 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, half); m3.y = 0.0;
-      var m4 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, half + CFG.kerbW); m4.y = 0.24;
+      var m1 = new THREE.Vector3().copy(A.p).addScaledVector(nAu, half); m1.y = 0.0;
+      var m2 = new THREE.Vector3().copy(A.p).addScaledVector(nAu, half + CFG.kerbW); m2.y = 0.24;
+      var m3 = new THREE.Vector3().copy(B.p).addScaledVector(nBu, half); m3.y = 0.0;
+      var m4 = new THREE.Vector3().copy(B.p).addScaledVector(nBu, half + CFG.kerbW); m4.y = 0.24;
       quadK(m1, m3, m4, m2, cKerb);
     }
     function buildMesh(V, N, U, C, mat) {
@@ -823,31 +837,47 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       scene.add(mesh);
       return mesh;
     }
-    var roadMat = new THREE.MeshPhongMaterial({ map: TEX_ASPHALT_PHOTO || TEX_ASPHALT, normalMap: TEX_ASPHALT_PHOTO ? null : N_ASPHALT, normalScale: new THREE.Vector2(0.9, 0.9), vertexColors: true, shininess: 6, specular: 0x12161c });
-    var walkMat = new THREE.MeshPhongMaterial({ map: TEX_PAVE_PHOTO || TEX_PAVE, normalMap: TEX_PAVE_PHOTO ? null : N_PAVE, normalScale: new THREE.Vector2(0.8, 0.8), vertexColors: true, shininess: 4, specular: 0x101418 });
+    var roadMat = new THREE.MeshLambertMaterial({ map: TEX_ASPHALT_PHOTO || TEX_ASPHALT, normalMap: TEX_ASPHALT_PHOTO ? null : N_ASPHALT, normalScale: new THREE.Vector2(0.9, 0.9), color: TEX_ASPHALT_PHOTO ? 0xb4b4b4 : 0xffffff, vertexColors: true });
+    var walkMat = new THREE.MeshLambertMaterial({ map: TEX_PAVE_PHOTO || TEX_PAVE, normalMap: TEX_PAVE_PHOTO ? null : N_PAVE, normalScale: new THREE.Vector2(0.8, 0.8), vertexColors: true });
     var kerbMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    try {
+      var maxAn = renderer.capabilities.getMaxAnisotropy();
+      [roadMat.map, walkMat.map, roadMat.normalMap, walkMat.normalMap].forEach(function (tx) {
+        if (tx) { tx.anisotropy = maxAn; tx.needsUpdate = true; }
+      });
+      console.log('ANISO ' + maxAn);
+    } catch (eAn) {}
+    setTimeout(function () { try { var im = ROAD.material.map && ROAD.material.map.image; console.log('TEXLOAD w=' + (im ? im.width : 'x') + ' h=' + (im ? im.height : 'x') + ' complete=' + (im ? im.complete : '-') + ' rep=' + (ROAD.material.map ? ROAD.material.map.repeat.x + ',' + ROAD.material.map.repeat.y : '-')); } catch (eTL) {} }, 4000);
+    console.log('TEXPIX photo=' + !!TEX_ASPHALT_PHOTO + ' keys=' + Object.keys(window.TEX2 || {}).join(',') + ' mapSrc=' + (roadMat.map && roadMat.map.image ? String(roadMat.map.image.src || (roadMat.map.image.width + 'x' + roadMat.map.image.height)).slice(0, 60) : 'none'));
+    try {
+      if (TEX_ASPHALT_PHOTO) { TEX_ASPHALT_PHOTO.repeat.set(1, 1); TEX_ASPHALT_PHOTO.offset.set(0, 0); TEX_ASPHALT_PHOTO.needsUpdate = true; }
+      if (TEX_PAVE_PHOTO) { TEX_PAVE_PHOTO.repeat.set(1, 1); TEX_PAVE_PHOTO.offset.set(0, 0); TEX_PAVE_PHOTO.needsUpdate = true; }
+      console.log('REPZERO asphalt=' + (TEX_ASPHALT_PHOTO ? TEX_ASPHALT_PHOTO.repeat.x : '-') + ' pave=' + (TEX_PAVE_PHOTO ? TEX_PAVE_PHOTO.repeat.x : '-'));
+    } catch (eRZ) {}
     ROAD = buildMesh(roadV, roadN, roadU, roadC, roadMat);
-    buildMesh(walkV, walkN, walkU, walkC, walkMat);
-    buildMesh(kerbV, kerbN, [], kerbC, kerbMat);
-
-    // lane dashes
-    var dv = [], dn = [], dc = [];
-    var cDash = new THREE.Color(0xf0e8cf);
-    var laneW = CFG.roadW / CFG.lanes;
-    for (var j = 0; j < NS; j += 2) {
-      var A2 = SAMP[j], B2 = SAMP[(j + 1) % NS];
-      for (var l = 1; l < CFG.lanes; l++) {
-        var off = -half + laneW * l;
-        var p1 = new THREE.Vector3().copy(A2.p).addScaledVector(A2.n, off - 0.09); p1.y = 0.012;
-        var p2 = new THREE.Vector3().copy(A2.p).addScaledVector(A2.n, off + 0.09); p2.y = 0.012;
-        var p3 = new THREE.Vector3().copy(B2.p).addScaledVector(B2.n, off - 0.09); p3.y = 0.012;
-        var p4 = new THREE.Vector3().copy(B2.p).addScaledVector(B2.n, off + 0.09); p4.y = 0.012;
-        var tri2 = [p1, p3, p4, p1, p4, p2];
-        for (var q = 0; q < 6; q++) {
-          dv.push(tri2[q].x, tri2[q].y, tri2[q].z); dn.push(0, 1, 0); dc.push(cDash.r, cDash.g, cDash.b);
+    if (/[?&]darkroad=1/.test(location.search)) { ROAD.material.map = null; ROAD.material.color.setHex(0x333333); ROAD.material.needsUpdate = true; console.log('ROAD dark nomap'); }
+    setTimeout(function () { if (/[?&]nosea=1/.test(location.search) && SEA) { SEA.visible = false; console.log('SEA hidden'); } }, 3000);
+    console.log('SEGS total=' + NS + ' long=' + (window.__longSeg || 0));
+    var WALKMESH = buildMesh(walkV, walkN, walkU, walkC, walkMat);
+    if (/[?&]nowalk=1/.test(location.search)) WALKMESH.visible = false;
+    var KERBMESH = buildMesh(kerbV, kerbN, [], kerbC, kerbMat);
+    setTimeout(function () {
+      try {
+        console.log('MAT sameRW=' + (ROAD.material === WALKMESH.material) + ' sameRK=' + (ROAD.material === KERBMESH.material) + ' roadMap=' + (ROAD.material.map ? (ROAD.material.map.uuid || '').slice(0, 6) : 'none') + ' walkMap=' + (WALKMESH.material.map ? (WALKMESH.material.map.uuid || '').slice(0, 6) : 'none') + ' kerbMap=' + (KERBMESH.material.map ? (KERBMESH.material.map.uuid || '').slice(0, 6) : 'none'));
+        if (/[?&]matflat=1/.test(location.search)) {
+          [ROAD, WALKMESH, KERBMESH].forEach(function (mm) {
+            var m = mm.material;
+            m.map = null; if (m.normalMap) m.normalMap = null; if (m.roughnessMap) m.roughnessMap = null;
+            m.color.setHex(0x333333); m.needsUpdate = true;
+          });
+          console.log('MATFLAT applied');
         }
-      }
-    }
+      } catch (eM) { console.log('MAT err ' + eM.message); }
+    }, 3600);
+    if (/[?&]nokerb=1/.test(location.search)) { KERBMESH.visible = false; console.log('KERB hidden v=' + (kerbV.length / 3)); }
+
+    // lane markings are baked into the asphalt texture (asphalt_lane.jpg) - no mesh
+    var dv = [], dn = [], dc = [];
     // zebra crossings
     var zv = [], zn = [], zc = [];
     var cZ = new THREE.Color(0xf2efe2);
@@ -855,11 +885,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var Sz = SAMP[zx];
       for (var b2 = 0; b2 < 6; b2++) {
         var off2 = -half + 1.0 + b2 * ((CFG.roadW - 2.0) / 5.4);
-        var q1 = new THREE.Vector3().copy(Sz.p).addScaledVector(Sz.n, off2 - 0.32);
-        var q2 = new THREE.Vector3().copy(Sz.p).addScaledVector(Sz.n, off2 + 0.32);
-        var q3 = new THREE.Vector3().copy(q1).addScaledVector(Sz.t, 2.6);
-        var q4 = new THREE.Vector3().copy(q2).addScaledVector(Sz.t, 2.6);
-        q1.y = q2.y = q3.y = q4.y = 0.014;
+        var nZ = Sz.n.clone().normalize();
+        var tZ = Sz.t.clone().normalize();
+        var q1 = new THREE.Vector3().copy(Sz.p).addScaledVector(nZ, off2 - 0.32);
+        var q2 = new THREE.Vector3().copy(Sz.p).addScaledVector(nZ, off2 + 0.32);
+        var q3 = new THREE.Vector3().copy(q1).addScaledVector(tZ, 2.6);
+        var q4 = new THREE.Vector3().copy(q2).addScaledVector(tZ, 2.6);
+        q1.y = q2.y = q3.y = q4.y = 0.048;
         var tr = [q1, q2, q4, q1, q4, q3];
         for (var tq = 0; tq < 6; tq++) { zv.push(tr[tq].x, tr[tq].y, tr[tq].z); zn.push(0, 1, 0); zc.push(cZ.r, cZ.g, cZ.b); }
       }
@@ -868,22 +900,391 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     zg.setAttribute('position', new THREE.Float32BufferAttribute(zv, 3));
     zg.setAttribute('normal', new THREE.Float32BufferAttribute(zn, 3));
     zg.setAttribute('color', new THREE.Float32BufferAttribute(zc, 3));
-    scene.add(new THREE.Mesh(zg, vcMat()));
+    var zebMat = vcMat();
+    zebMat.polygonOffset = true; zebMat.polygonOffsetFactor = -4; zebMat.polygonOffsetUnits = -4;
+    zebMat.depthWrite = false;
+    var zebMesh = new THREE.Mesh(zg, zebMat);
+    zebMesh.renderOrder = 1;
+    scene.add(zebMesh);
 
-    var dg = new THREE.BufferGeometry();
-    dg.setAttribute('position', new THREE.Float32BufferAttribute(dv, 3));
-    dg.setAttribute('normal', new THREE.Float32BufferAttribute(dn, 3));
-    dg.setAttribute('color', new THREE.Float32BufferAttribute(dc, 3));
-    var dm = new THREE.Mesh(dg, vcMat());
-    scene.add(dm);
-    DASHES = dm;
+    DASHES = null;
+    setTimeout(function () {
+      try {
+        var tr = [];
+        var cand = [];
+        scene.traverse(function (o) {
+          if (!o.isMesh && !o.isSprite) return;
+          var m = o.material;
+          if (!m || (!m.transparent && m.opacity === 1)) return;
+          var bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
+          var cy = (bb.min.y + bb.max.y) / 2;
+          var horiz = Math.max(sz.x, sz.z);
+          var d = bb.getCenter(new THREE.Vector3()).distanceTo(camera.position);
+          var line = o.type + ' y=' + cy.toFixed(2) + ' h=' + sz.y.toFixed(2) + ' w=' + horiz.toFixed(1) + ' d=' + d.toFixed(1) + ' op=' + m.opacity + ' col=' + (m.color ? m.color.getHexString() : '-');
+          if (m.transparent) tr.push(line);
+          if (m.transparent && sz.y < 2.5 && horiz > 40) cand.push(o);
+        });
+        tr.sort(function (a, b) { return parseFloat(a.split('d=')[1]) - parseFloat(b.split('d=')[1]); });
+        console.log('WATER n=' + tr.length + ' cand=' + cand.length);
+        var flats = [];
+        scene.traverse(function (o) {
+          if (!o.isMesh || !o.geometry) return;
+          var bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
+          var horiz = Math.max(sz.x, sz.z);
+          if (horiz > 80 && sz.y < 4 && o !== ROAD && o !== WALKMESH) {
+            var m = o.material;
+            flats.push({ o: o, s: horiz.toFixed(0) + 'x' + sz.y.toFixed(2) + 'x' + sz.z.toFixed(0) + ' y=' + ((bb.min.y + bb.max.y) / 2).toFixed(2) + ' col=' + (m && m.color ? m.color.getHexString() : '-') + ' map=' + (m && m.map ? 'y' : 'n') });
+          }
+        });
+        var nd = [];
+        scene.traverse(function (o) {
+          if (!o.material) return;
+          var ms = Array.isArray(o.material) ? o.material : [o.material];
+          ms.forEach(function (m) {
+            if (m && m.depthTest === false) {
+              var bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
+              nd.push(o.type + ' sz=' + sz.x.toFixed(1) + 'x' + sz.y.toFixed(1) + 'x' + sz.z.toFixed(1) + ' col=' + (m.color ? m.color.getHexString() : '-') + ' ro=' + o.renderOrder);
+              if (/[?&]nodepth=1/.test(location.search)) o.visible = false;
+            }
+          });
+        });
+        try {
+          var cp = camera.position.clone();
+          var inside = [];
+          scene.traverse(function (o) {
+            if (!o.isMesh || !o.geometry) return;
+            var bs = o.geometry.boundingSphere;
+            if (!bs) { o.geometry.computeBoundingSphere(); bs = o.geometry.boundingSphere; }
+            var c = bs.center.clone().applyMatrix4(o.matrixWorld);
+            var r = bs.radius * Math.max(o.scale.x, o.scale.y, o.scale.z);
+            var d = c.distanceTo(cp);
+            if (d < r + 0.5) {
+              var bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
+              inside.push('v=' + o.geometry.attributes.position.count + ' r=' + r.toFixed(1) + ' d=' + d.toFixed(2) + ' sz=' + sz.x.toFixed(1) + 'x' + sz.y.toFixed(1) + 'x' + sz.z.toFixed(1) + ' col=' + (o.material && o.material.color ? o.material.color.getHexString() : '-') + ' map=' + (o.material && o.material.map ? 'y' : 'n') + ' side=' + (o.material ? o.material.side : '-') + ' op=' + (o.material ? o.material.opacity : '-'));
+            }
+          });
+          console.log('CAMINSIDE n=' + inside.length + ' camY=' + cp.y.toFixed(2) + ' :: ' + inside.slice(0, 6).join(' | '));
+          var lowflat = [];
+          scene.traverse(function (o) {
+            if (!o.isMesh || !o.geometry || !o.visible) return;
+            var bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
+            var horiz = Math.max(sz.x, sz.z);
+            if (sz.y < 4.0 && horiz > 6 && bb.max.y > 0.8 && bb.min.y < 3.6) {
+              var cy2 = (bb.min.y + bb.max.y) / 2;
+              if (1) lowflat.push({ o: o, s: 'y=' + cy2.toFixed(2) + ' h=' + sz.y.toFixed(2) + ' w=' + horiz.toFixed(1) + ' col=' + (o.material && o.material.color ? o.material.color.getHexString() : '-') + ' map=' + (o.material && o.material.map ? 'y' : 'n') });
+            }
+          });
+          try {
+            var RW = scene.children.filter(function (c) { return c.isMesh && c.material && c.material.map && c.geometry && c.geometry.attributes.position.count > 500 && Math.abs(new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3()).y) < 1; });
+            console.log('FLATROAD n=' + RW.length + ' :: ' + RW.map(function (c, i) { return i + ':v' + c.geometry.attributes.position.count + ' map=' + (c.material.map.uuid || '').slice(0, 6) + ' sameAs0=' + (c.material === RW[0].material); }).join(' | '));
+            if (/[?&]matflat=1/.test(location.search)) {
+              RW.forEach(function (c) { var m = c.material; m.map = null; m.normalMap = null; m.color.setHex(0x333333); m.needsUpdate = true; });
+              console.log('MATFLAT applied to ' + RW.length);
+            }
+          } catch (eMF) { console.log('MATFLAT err ' + eMF.message); }
+          try {
+            var els = document.querySelectorAll('div,canvas,section,span');
+            var hits = [];
+            for (var q = 0; q < els.length; q++) {
+              var el = els[q], cs = getComputedStyle(el);
+              if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+              var r = el.getBoundingClientRect();
+              if (r.height < window.innerHeight * 0.25) continue;
+              hits.push((el.id || el.tagName) + ' ' + Math.round(r.top) + 'h' + Math.round(r.height) + ' bg=' + cs.backgroundColor + ' bgi=' + (cs.backgroundImage || 'none').slice(0, 40) + ' op=' + cs.opacity + ' mask=' + (cs.webkitMaskImage || cs.maskImage || 'none').slice(0, 30) + ' filt=' + cs.filter);
+            }
+            console.log('DOMHITS n=' + hits.length + ' :: ' + hits.join(' | '));
+            var cv2 = document.querySelector('canvas');
+            var ccs = getComputedStyle(cv2);
+            console.log('CANVAS mask=' + (ccs.webkitMaskImage || ccs.maskImage || 'none').slice(0, 40) + ' filter=' + ccs.filter + ' bg=' + ccs.backgroundColor);
+            if (/[?&]nomask=1/.test(location.search)) { cv2.style.webkitMaskImage = 'none'; cv2.style.maskImage = 'none'; cv2.style.filter = 'none'; console.log('NOMASK applied'); }
+          } catch (eDm) { console.log('DOM err ' + eDm.message); }
+          var camkids = [];
+          camera.traverse(function (o) { if (o !== camera) { var bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()); camkids.push(o.type + ' sz=' + sz.x.toFixed(1) + 'x' + sz.y.toFixed(1) + 'x' + sz.z.toFixed(1) + ' col=' + (o.material && o.material.color ? o.material.color.getHexString() : '-')); } });
+          console.log('CAMKIDS n=' + camkids.length + ' :: ' + camkids.join(' | '));
+          console.log('RENDERINFO ' + JSON.stringify(renderer.info.render) + ' composer=' + (typeof composer) + ' rt=' + (typeof BLOOM));
+          console.log('LOWFLAT n=' + lowflat.length + ' :: ' + lowflat.map(function (f) { return f.s; }).join(' | '));
+          if (/[?&]nolow=1/.test(location.search)) { lowflat.forEach(function (f) { f.o.visible = false; }); console.log('LOWFLAT hidden ' + lowflat.length); }
+        } catch (eCi) { console.log('CAMINSIDE err ' + eCi.message); }
+        if (/[?&]noinst=1/.test(location.search)) {
+          var ni = 0;
+          scene.traverse(function (o) { if (o.isInstancedMesh && o.visible) { o.visible = false; ni++; } });
+          console.log('NOINST hidden ' + ni);
+        }
+        if (/[?&]nopools=1/.test(location.search)) {
+          try { POOLS.visible = false; console.log('POOLS hidden vis was=' + POOLS.visible + ' count=' + (POOLS.count || 0)); } catch (eP) { console.log('POOLS err ' + eP.message); }
+        }
+        if (/[?&]sweep=1/.test(location.search)) {
+          var all = [];
+          scene.traverse(function (o) { if (o.isMesh && o.geometry && o.visible) all.push(o); });
+          var gl = renderer.getContext(), cv = renderer.domElement;
+          var sx = Math.round(cv.width * (195 / 390)), sy = Math.round(cv.height * (844 - 600) / 844);
+          var buf = new Uint8Array(4);
+          function sample() { gl.readPixels(sx, sy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buf); return buf[0] + buf[1] + buf[2]; }
+          var base = null, i = 0;
+          var iv = setInterval(function () {
+            if (i === 0) { base = sample(); console.log('SWEEP base=' + base + ' px=' + sx + ',' + sy + ' n=' + all.length); }
+            if (i >= all.length) { clearInterval(iv); console.log('SWEEP end'); return; }
+            var o = all[i];
+            o.visible = false;
+            requestAnimationFrame(function () {
+              var v = sample();
+              if (v < base - 60) {
+                var bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
+                console.log('SWEEP HIT i=' + i + ' ' + o.type + ' v=' + o.geometry.attributes.position.count + ' sz=' + sz.x.toFixed(1) + 'x' + sz.y.toFixed(1) + 'x' + sz.z.toFixed(1) + ' col=' + (o.material && o.material.color ? o.material.color.getHexString() : '-') + ' map=' + (o.material && o.material.map ? 'y' : 'n') + ' val=' + v);
+              }
+              if (v < base - 60) { o.visible = true; } else { o.visible = true; }
+              i++;
+            });
+          }, 120);
+        }
+        if (/[?&]noroad=1/.test(location.search)) {
+          ROAD.visible = false;
+          console.log('NOROAD hidden col=' + (ROAD.material && ROAD.material.color ? ROAD.material.color.getHexString() : '-') + ' map=' + (ROAD.material && ROAD.material.map ? 'y' : 'n') + ' rep=' + (ROAD.material && ROAD.material.map ? ROAD.material.map.repeat.x.toFixed(2) + ',' + ROAD.material.map.repeat.y.toFixed(2) : '-'));
+        }
+        var hr = /[?&]hr=(\d+)-(\d+)/.exec(location.search);
+        if (hr) {
+          var a0 = +hr[1], b0 = +hr[2];
+          var log = [];
+          scene.children.forEach(function (c, i) {
+            if (i >= a0 && i <= b0) { c.visible = false; log.push(i + ':' + c.type); }
+          });
+          console.log('HIDRANGE ' + log.join(','));
+          scene.children.slice(5, 13).forEach(function (c, i) {
+            var bb = new THREE.Box3().setFromObject(c), sz = bb.getSize(new THREE.Vector3());
+            console.log('CH ' + (i + 5) + ' ' + c.type + ' v=' + (c.geometry ? c.geometry.attributes.position.count : 0) + ' sz=' + sz.x.toFixed(1) + 'x' + sz.y.toFixed(1) + 'x' + sz.z.toFixed(1) + ' y=' + ((bb.min.y + bb.max.y) / 2).toFixed(2) + ' col=' + (c.material && c.material.color ? c.material.color.getHexString() : '-') + ' map=' + (c.material && c.material.map ? 'y' : 'n') + ' vis=' + c.visible);
+          });
+        }
+        if (/[?&]hidall=1/.test(location.search)) {
+          scene.children.forEach(function (c) { if (c.isMesh || c.isGroup || c.isSprite) c.visible = false; });
+          console.log('HIDALL done');
+        }
+        console.log('NODEPTH n=' + nd.length + ' :: ' + nd.slice(0, 8).join(' | '));
+        console.log('FLATS n=' + flats.length + ' :: ' + flats.map(function (f) { return f.s; }).join(' | '));
+        if (/[?&]flats=1/.test(location.search)) {
+          var hid = 0;
+          flats.forEach(function (f) { f.o.visible = false; hid++; });
+          console.log('FLATS hidden ' + hid);
+        }
+        if (/[?&]sinkwater=1/.test(location.search)) {
+          cand.forEach(function (o) { o.position.y -= 6; });
+          console.log('WATER sunk ' + cand.length);
+        }
+      } catch (eTr) { console.log('WATER err ' + eTr.message); }
+    }, 3200);
+    if (/[?&]paintroad=1/.test(location.search)) { ROAD.material = new THREE.MeshBasicMaterial({ color: 0x00ff00 }); console.log('ROAD green'); }
+    if (/[?&]paintwalk=1/.test(location.search)) { WALKMESH.material = new THREE.MeshBasicMaterial({ color: 0x0000ff }); console.log('WALK blue'); }
+    if (/[?&]notex=1/.test(location.search)) {
+      try { ROAD.material.map = null; ROAD.material.needsUpdate = true; WALKMESH.material.map = null; WALKMESH.material.needsUpdate = true; console.log('NOTEX road+walk map removed'); } catch (eNT) {}
+    }
+    if (/[?&]noshadow=1/.test(location.search)) {
+      renderer.shadowMap.enabled = false;
+      scene.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; if (o.material) o.material.needsUpdate = true; } });
+      console.log('SHADOW off hard');
+    }
+    if (/[?&]dashwire=1/.test(location.search)) { var dwm = new THREE.MeshBasicMaterial({ color: 0xff0000, wireframe: true }); dm.material = dwm; console.log('DASH wireframe'); }
+    if (/[?&]paintdash=1/.test(location.search)) { dm.material = new THREE.MeshBasicMaterial({ color: 0xff0000 }); console.log('DASH painted red'); }
+    if (/[?&]nodash=1/.test(location.search)) { dm.visible = false; console.log('DASH off'); }
+    setTimeout(function () { console.log('DASHSKIP ' + (window.__skipDash || 0) + ' verts=' + (dv.length / 3)); }, 2500);
 
     // ground plate
     var gg = new THREE.PlaneGeometry(1400, 1400);
     gg.rotateX(-Math.PI / 2);
-    GROUND = new THREE.Mesh(gg, new THREE.MeshPhongMaterial({ color: 0x8e8a82, map: TEX_PAVE_PHOTO || TEX_PAVE, shininess: 2, specular: 0x0c0f14 }));
+    var gTex = TEX_PAVE.clone();
+    gTex.needsUpdate = true;
+    gTex.wrapS = gTex.wrapT = THREE.RepeatWrapping;
+    gTex.repeat.set(180, 180);
+    GROUND = new THREE.Mesh(gg, new THREE.MeshPhongMaterial({ color: 0x7c7870, map: gTex, shininess: 2, specular: 0x0c0f14 }));
     GROUND.position.set(168, -0.06, -110);
     GROUND.receiveShadow = true;
+    if (/[?&]noground=1/.test(location.search)) GROUND.visible = false;
+    if (/[?&]nobloom=1/.test(location.search)) {
+      try { BLOOM.on = false; console.log('BLOOM off'); } catch (eBl) { console.log('BLOOM err ' + eBl.message); }
+    }
+    if (/[?&]dom=1/.test(location.search)) {
+      setTimeout(function () {
+        try {
+          [[195, 560], [195, 700], [195, 500], [195, 460]].forEach(function (pt) {
+            var el = document.elementFromPoint(pt[0], pt[1]);
+            if (!el) { console.log('DOM ' + pt + ' none'); return; }
+            var cs = getComputedStyle(el);
+            console.log('DOM ' + pt.join(',') + ' <' + el.tagName + ' id=' + el.id + ' cls=' + el.className + '> bg=' + cs.backgroundColor + ' bgimg=' + cs.backgroundImage.slice(0, 60) + ' op=' + cs.opacity);
+          });
+        } catch (eD) { console.log('DOM err ' + eD.message); }
+      }, 2600);
+    }
+    if (/[?&]fogtest=1/.test(location.search)) {
+      try { if (scene.fog) { scene.fog.color.setHex(0xff00ff); console.log('FOGTEST magenta'); } } catch (eF) {}
+    }
+    if (/[?&]bg=1/.test(location.search)) {
+      setTimeout(function () {
+        try {
+          var bg = scene.background;
+          var bgc = bg && bg.isColor ? bg.getHexString() : (bg ? 'tex' : 'null');
+          var fog = scene.fog;
+          console.log('BG background=' + bgc + ' fog=' + (fog ? (fog.color ? fog.color.getHexString() : '?') + ' near=' + fog.near + ' far=' + fog.far : 'none') +
+            ' clear=' + (renderer.getClearColor ? renderer.getClearColor(new THREE.Color()).getHexString() : '?'));
+        } catch (eB) { console.log('BG err ' + eB.message); }
+      }, 2000);
+    }
+    if (/[?&]children=1/.test(location.search)) {
+      setTimeout(function () {
+        try {
+          var lines = [];
+          scene.children.forEach(function (c, i) {
+            if (i > 22) return;
+            var bb = new THREE.Box3().setFromObject(c), sz = bb.getSize(new THREE.Vector3());
+            var mat = (c.material && c.material.length ? c.material[0] : c.material) || {};
+            var vv = (c.geometry && c.geometry.attributes && c.geometry.attributes.position) ? c.geometry.attributes.position.count : -1;
+            lines.push(i + ' ' + c.type + ' v=' + vv + ' col=' + (mat.color ? mat.color.getHexString() : '-') +
+              ' map=' + (mat.map ? 'y' : 'n') + ' tr=' + mat.transparent + ' op=' + mat.opacity +
+              ' sz=' + sz.x.toFixed(0) + 'x' + sz.y.toFixed(1) + 'x' + sz.z.toFixed(0) + ' y=' + bb.min.y.toFixed(1));
+          });
+          console.log('CHILDREN | ' + lines.join(' | '));
+        } catch (eCh) { console.log('CHILDREN err ' + eCh.message); }
+      }, 2500);
+    }
+    if (/[?&]camkids=1/.test(location.search)) {
+      setTimeout(function () {
+        try {
+          var cl = [];
+          camera.children.forEach(function (c, i) {
+            var bb = new THREE.Box3().setFromObject(c), sz = bb.getSize(new THREE.Vector3());
+            cl.push(i + ' ' + c.type + ' sz=' + sz.x.toFixed(1) + 'x' + sz.y.toFixed(1) + 'x' + sz.z.toFixed(1) + ' op=' + (c.material ? c.material.opacity : '-'));
+          });
+          console.log('CAMKIDS n=' + camera.children.length + ' | ' + cl.join(' | '));
+          if (/[?&]hidecam=1/.test(location.search)) {
+            camera.children.forEach(function (c) { c.visible = false; });
+            console.log('CAMKIDS hidden all');
+          }
+        } catch (eCK) { console.log('CAMKIDS err ' + eCK.message); }
+      }, 2600);
+    }
+    if (/[?&]dump13=1/.test(location.search)) {
+      setTimeout(function () {
+        try {
+          [12, 13, 14].forEach(function (i) {
+            var o = scene.children[i];
+            if (!o || !o.geometry) { console.log('D13 ' + i + ' no geom'); return; }
+            var g = o.geometry, P = g.attributes.position, n = P ? P.count : 0;
+            var bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
+            var pts = [];
+            for (var k = 0; k < Math.min(n, 6); k++) pts.push(P.getX(k).toFixed(1) + ',' + P.getY(k).toFixed(2) + ',' + P.getZ(k).toFixed(1));
+            var m = o.material;
+            console.log('D13 ' + i + ' v=' + n + ' name=' + (o.name || '-') + ' sz=' + sz.x.toFixed(1) + 'x' + sz.y.toFixed(2) + 'x' + sz.z.toFixed(1) +
+              ' mat=' + (m ? m.type + ' col=' + (m.color ? m.color.getHexString() : '-') + ' map=' + (m.map ? 'y' : 'n') + ' side=' + m.side + ' transparent=' + m.transparent + ' op=' + m.opacity : '-') +
+              ' pts=' + pts.join(' ; '));
+          });
+        } catch (eD13) { console.log('D13 err ' + eD13.message); }
+      }, 2600);
+    }
+    if (/[?&]els=1/.test(location.search)) {
+      setTimeout(function () {
+        try {
+          var out = [];
+          document.querySelectorAll('body *').forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.height < 8 || r.width < 8) return;
+            if (r.bottom < 520 || r.top > 844) return;
+            var cs = getComputedStyle(el);
+            var bg = cs.backgroundColor, bi = cs.backgroundImage;
+            if (bg === 'rgba(0, 0, 0, 0)' && bi === 'none') return;
+            out.push(el.tagName + '#' + el.id + '.' + (el.className || '') + ' [' + Math.round(r.top) + '-' + Math.round(r.bottom) + '] bg=' + bg + ' bi=' + bi.slice(0, 50) + ' op=' + cs.opacity);
+          });
+          console.log('ELS ' + out.length + ' :: ' + out.join(' || '));
+        } catch (eE) { console.log('ELS err ' + eE.message); }
+      }, 2600);
+    }
+    if (/[?&]paint=1/.test(location.search)) {
+      setTimeout(function () {
+        try {
+          var cols = { 13: 0xff0000, 14: 0x0000ff, 12: 0x00ff00, 10: 0xffff00, 11: 0xff00ff };
+          Object.keys(cols).forEach(function (k) {
+            var o = scene.children[+k];
+            if (o && o.material) { o.material = new THREE.MeshBasicMaterial({ color: cols[k] }); console.log('PAINT ' + k + ' ok'); }
+          });
+        } catch (eP) { console.log('PAINT err ' + eP.message); }
+      }, 2600);
+    }
+    if (/[?&]band=1/.test(location.search)) {
+      setTimeout(function () {
+        try {
+          var rc = new THREE.Raycaster();
+          rc.setFromCamera(new THREE.Vector2(0.0, -0.75), camera);
+          var hits = rc.intersectObjects(scene.children, true);
+          if (!hits.length) { console.log('BAND nohit'); return; }
+          var h = hits[0], o = h.object;
+          var list = [];
+          for (var hi = 0; hi < Math.min(hits.length, 6); hi++) {
+            var ob = hits[hi].object, mm2 = ob.material;
+            list.push(hits[hi].distance.toFixed(2) + 'm ' + ob.type + ' mat=' + (mm2 ? mm2.type : '-') + ' tr=' + (mm2 ? mm2.transparent : '-') + ' op=' + (mm2 ? mm2.opacity : '-') + ' col=' + (mm2 && mm2.color ? mm2.color.getHexString() : '-'));
+          }
+          console.log('HITS ' + list.join(' || '));
+          var g = o.geometry, P = g.attributes.position, U = g.attributes.uv;
+          var umin = 9e9, umax = -9e9, vmin = 9e9, vmax = -9e9;
+          if (U) for (var i = 0; i < U.count; i++) { var u = U.getX(i), v = U.getY(i); if (u < umin) umin = u; if (u > umax) umax = u; if (v < vmin) vmin = v; if (v > vmax) vmax = v; }
+          var m = o.material;
+          var src = (m && m.map && m.map.image) ? (m.map.image.src || m.map.image.width + 'x' + m.map.image.height) : 'none';
+          if (src && src.length > 80) src = src.slice(0, 80);
+          console.log('BAND dist=' + h.distance.toFixed(2) + ' v=' + P.count + ' idx=' + (g.index ? g.index.count : 0) +
+            ' mat=' + (m ? m.type : '-') + ' col=' + (m && m.color ? m.color.getHexString() : '-') +
+            ' map=' + src + ' uv=' + umin.toFixed(2) + '..' + umax.toFixed(2) + ' / ' + vmin.toFixed(2) + '..' + vmax.toFixed(2) +
+            ' sz=' + new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).toArray().map(function (x) { return x.toFixed(1); }).join('x') +
+            ' sameAsRoad=' + (o === ROAD) + ' sameAsWalk=' + (o === WALKMESH));
+        } catch (eB2) { console.log('BAND err ' + eB2.message); }
+      }, 3200);
+    }
+    var HIDE = /[?&]hide=(\d+)/.exec(location.search);
+    if (HIDE) {
+      setTimeout(function () {
+        try {
+          var ix = parseInt(HIDE[1], 10);
+          if (scene.children[ix]) { scene.children[ix].visible = false; console.log('HIDDEN ' + ix + ' ' + scene.children[ix].type); }
+        } catch (eH) { console.log('HIDE err ' + eH.message); }
+      }, 2500);
+    }
+    if (/[?&]ray=1/.test(location.search)) {
+      setTimeout(function () {
+        try {
+          var rc = new THREE.Raycaster();
+          var pts = [[0.5, -0.7], [0.5, -0.3], [0.2, -0.5], [0.5, 0.1]];
+          pts.forEach(function (pt) {
+            rc.setFromCamera(new THREE.Vector2(pt[0], pt[1]), camera);
+            var hits = rc.intersectObjects(scene.children, true);
+            var h = hits[0];
+            if (!h) { console.log('RAY ' + pt + ' -> none'); return; }
+            var o = h.object, chain = [], p = o;
+            for (var d = 0; d < 4 && p; d++) { chain.push(p.type + (p.name ? '(' + p.name + ')' : '')); p = p.parent; }
+            var bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3());
+            var mat = o.material || {};
+            var idx = scene.children.indexOf(o);
+            var mimg = (o.material && o.material.map && o.material.map.image) ? (o.material.map.image.src || o.material.map.image.tagName || 'img?') : '-';
+            if (typeof mimg === 'string' && mimg.length > 70) mimg = mimg.slice(0, 70);
+            console.log('RAY idx=' + idx + ' mapSrc=' + mimg + ' verts=' + (o.geometry && o.geometry.attributes && o.geometry.attributes.position ? o.geometry.attributes.position.count : -1) + ' vc=' + (o.material && o.material.vertexColors));
+            console.log('RAY ' + pt.join(',') + ' dist=' + h.distance.toFixed(1) + ' obj=' + chain.join('<') +
+              ' geo=' + (o.geometry ? o.geometry.type : 'none') +
+              ' size=' + sz.x.toFixed(1) + 'x' + sz.y.toFixed(1) + 'x' + sz.z.toFixed(1) +
+              ' mat=' + (mat.type || '?') + ' op=' + mat.opacity + ' tr=' + mat.transparent +
+              ' color=' + (mat.color ? mat.color.getHexString() : '-') + ' map=' + (mat.map ? 'yes' : 'no'));
+          });
+        } catch (eR) { console.log('RAY err ' + eR.message); }
+      }, 2500);
+    }
+    if (/[?&]scenedump=1/.test(location.search)) {
+      setTimeout(function () {
+        try {
+          var out = [];
+          scene.children.forEach(function (c, i) {
+            var bb = new THREE.Box3().setFromObject(c);
+            var sz = bb.getSize(new THREE.Vector3());
+            var big = Math.max(sz.x, sz.y, sz.z);
+            if (big > 60 || !isFinite(big)) {
+              out.push(i + ':' + (c.type || '?') + ' big=' + big.toFixed(0) + ' y=' + bb.min.y.toFixed(1) + '..' + bb.max.y.toFixed(1));
+            }
+          });
+          console.log('SCENE children=' + scene.children.length + ' | ' + out.join(' | '));
+        } catch (eSD) { console.log('SCENE err ' + eSD.message); }
+      }, 2500);
+    }
     scene.add(GROUND);
   }
   var ROAD, DASHES, GROUND;
@@ -2219,6 +2620,15 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
             }
           });
           TUK.add(m);
+          if (/[?&]notuk=1/.test(location.search)) { try { TUK.visible = false; console.log('TUK hidden'); } catch (eTK) {} }
+          try {
+            m.traverse(function (o) {
+              if (!o.isMesh) return;
+              var bbq = new THREE.Box3().setFromObject(o), szq = bbq.getSize(new THREE.Vector3());
+              var bigq = Math.max(szq.x, szq.y, szq.z);
+              if (bigq > 2.2) console.log('TUKPART big=' + bigq.toFixed(2) + ' ' + szq.x.toFixed(1) + 'x' + szq.y.toFixed(1) + 'x' + szq.z.toFixed(1) + ' y=' + bbq.min.y.toFixed(2));
+            });
+          } catch (eTQ) {}
           try {
             for (var t7 = 0; t7 < TUKTRAFFIC.length; t7++) TUKTRAFFIC[t7].add(m.clone());
           } catch (e) {}
@@ -3010,6 +3420,17 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (on && AC) radioStart(); else radioStop();
   }
   function horn() {
+    if (V2A.ready && V2A.buf.horn) {
+      try {
+        var hb = V2A.ctx.createBufferSource();
+        hb.buffer = V2A.buf.horn;
+        hb.playbackRate.value = 0.92 + Math.random() * 0.22;
+        var hg = V2A.ctx.createGain(); hg.gain.value = 0.55;
+        hb.connect(hg); hg.connect(V2A.ctx.destination);
+        hb.start(0);
+        return;
+      } catch (eH) {}
+    }
     if (!AC) return;
     beep(420, 0.15, 'square', 0.09);
     setTimeout(function () { beep(330, 0.17, 'square', 0.08); }, 85);
