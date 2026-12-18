@@ -1516,14 +1516,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var walkEdge = half + CFG.kerbW + CFG.walkW;
     var blds = [], wins = [], roofs = [], shops = [], fronts = [], stalls = [], bals = [], acs = [], parked = [], wires = [], plinths = [], kerbs = [], SF = [], recesses = [];
     var rails = [], sills = [], tanks = [], dishes = [], roofRooms = [], cols = [], laundry = [], signs = [], grime = [], paras = [], frames = [], shutters = [];
-    var step = 4;
+    var step = 3;
     for (var i = 0; i < NS; i += step) {
       var S = SAMP[i];
       var sHere = (i / NS) * trackLen;
       for (var side = -1; side <= 1; side += 2) {
         if (CD.sea && side === -1 && sHere > 8 && sHere < 245) continue;
         if (CD.land && side === 1 && sHere > CD.land[0] && sHere < CD.land[1]) continue;
-        if (Math.random() < CD.dens) continue;
+        if (Math.random() < CD.dens * 0.55) continue;
         var off = side * (walkEdge + CD.set);
         var w = rnd(CD.wLo * 0.78, CD.wHi * 1.42), d = rnd(8, 18);
         var floors = CD.fLo + Math.floor(Math.random() * (CD.fHi - CD.fLo + 1));
@@ -3547,7 +3547,15 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     { id: 'barber', kind: 'shop', name: 'الحلاق', sub: 'حلاقة وتهذيب', frac: 0.72, side: 1, col: 0x3f6fb0, sign: 'حلاق الأسطى كريم',
       goods: [ { n: 'حلاقة شعر', c: 40, e: 20, sc: 60 }, { n: 'حلاقة دقن', c: 25, e: 15, sc: 40 }, { n: 'ماسك وش', c: 35, e: 25, sc: 40 } ] },
     { id: 'mobile', kind: 'shop', name: 'موبايلات', sub: 'خطوط وشواحن', frac: 0.93, side: -1, col: 0x8a4ab0, sign: 'موبايلات الريان جولد',
-      goods: [ { n: 'شاحن سريع', c: 90, e: 10, sc: 50 }, { n: 'خط جديد', c: 60, e: 10, sc: 40 }, { n: 'سماعة', c: 120, e: 10, sc: 70 }, { n: 'جراب', c: 45, e: 5, sc: 20 } ] }
+      goods: [ { n: 'شاحن سريع', c: 90, e: 10, sc: 50 }, { n: 'خط جديد', c: 60, e: 10, sc: 40 }, { n: 'سماعة', c: 120, e: 10, sc: 70 }, { n: 'جراب', c: 45, e: 5, sc: 20 } ] },
+    { id: 'fruits', kind: 'shop', name: 'الخضار والفاكهة', sub: 'طازة كل يوم', frac: 0.16, side: -1, col: 0x3f8f3a, sign: 'خضار عم صابر',
+      goods: [ { n: 'كيلو طماطم', c: 18, e: 25 }, { n: 'كيلو موز', c: 30, e: 30 }, { n: 'كيلو بطاطس', c: 15, e: 22 }, { n: 'خيار', c: 12, e: 15 } ] },
+    { id: 'hardware', kind: 'shop', name: 'الحداد والأدوات', sub: 'كل حاجة للبيت', frac: 0.31, side: 1, col: 0x6b6f77, sign: 'حداد الأسطى مجدي',
+      goods: [ { n: 'مفتاح إنجليزي', c: 75, e: 8, sc: 40 }, { n: 'مسامير', c: 20, e: 30 }, { n: 'شاكوش', c: 65, e: 10, sc: 35 }, { n: 'سلك', c: 35, e: 20 } ] },
+    { id: 'tailor', kind: 'shop', name: 'الترزي', sub: 'خياطة وتعديل', frac: 0.55, side: -1, col: 0x8a3f6b, sign: 'ترزي الأسطى نبيل',
+      goods: [ { n: 'تضييق بنطلون', c: 60, e: 15, sc: 50 }, { n: 'تغيير سوستة', c: 40, e: 20, sc: 40 }, { n: 'قص قميص', c: 90, e: 12, sc: 60 } ] },
+    { id: 'juice', kind: 'shop', name: 'عصير وقصب', sub: 'ساقع وطازة', frac: 0.78, side: 1, col: 0xd06a2a, sign: 'عصير الأسطة سمير',
+      goods: [ { n: 'قصب كبير', c: 20, e: 30 }, { n: 'عصير برتقان', c: 25, e: 26 }, { n: 'ليمون بالنعناع', c: 22, e: 24 }, { n: 'مانجا', c: 30, e: 20 } ] }
   ];
   var SHOPS5 = true;
   if (!SHOPS5) PLACES = PLACES.filter(function (p) { return p.kind !== 'shop'; });
@@ -3970,7 +3978,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
 
   // ---------------- pedestrians (real photo billboards) ----------------
-  var PEDS = [], PED_N = 62;
+  var PEDS = [], PED_N = 84;
   var HUMAN = null, HUMAN_CLIPS = {}, HUMANS = [], HUMAN_READY = false, PEDS_BUILT = false;
   var M5 = {};
   function loadModels5(cb) {
@@ -4518,7 +4526,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       if (HUMANS[i]) {
         var ho = HUMANS[i].obj;
         var _ddx = q.pos.x - cx, _ddz = q.pos.z - cz;
-        ho.visible = (_ddx * _ddx + _ddz * _ddz) < 8100;
+        ho.visible = (_ddx * _ddx + _ddz * _ddz) < 4900;
         ho.position.set(q.pos.x, gy, q.pos.z);
         var face = p.spd === 0 ? yawC : Math.atan2(q.tan.x * Math.sign(p.spd), q.tan.z * Math.sign(p.spd));
         ho.rotation.y = face;
