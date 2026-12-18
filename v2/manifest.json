@@ -72,7 +72,9 @@
   "engine": "assets/audio/engine.wav",
   "steps": "assets/audio/steps.ogg",
   "horn": "assets/audio/horn.ogg",
-  "music": "assets/audio/music.ogg"
+  "music": "assets/audio/music.ogg",
+  "street": "assets/audio/street.ogg",
+  "traffic": "assets/audio/traffic.ogg"
  },
  "sizes": {
   "assets/tex/texb64_facA.jpg": 21105,
@@ -136,6 +138,8 @@
   "assets/audio/steps.ogg": 58286,
   "assets/audio/horn.ogg": 7480,
   "assets/audio/music.ogg": 887369,
+  "assets/audio/street.ogg": 4870609,
+  "assets/audio/traffic.ogg": 558092,
   "assets/models/hd/Barrel_01/Barrel_01.gltf": 2711,
   "assets/models/hd/Barrel_01/Barrel_01.bin": 81756,
   "assets/models/hd/Barrel_01/textures/Barrel_01_explosive_arm_1k.jpg": 243594,
@@ -237,7 +241,7 @@
   "assets/models/hd/bar_chair_round_01/textures/bar_chair_round_01_nor_gl_1k.jpg": 442193,
   "assets/models/hd/bar_chair_round_01/textures/bar_chair_round_01_diff_1k.jpg": 599006
  },
- "total_bytes": 58602605,
+ "total_bytes": 64031306,
  "hdmodels": {
   "Barrel_01": {
    "Barrel_01.gltf": "assets/models/hd/Barrel_01/Barrel_01.gltf",
