@@ -8147,12 +8147,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       for (t = 0; t < 5; t++) { add(CYL, sc - 20 + t * 10, 26, 2.2, 0.35, 4.4, 0.35, 0x6b5136); add(SPH, sc - 20 + t * 10, 26, 4.9, 3.4, 2.8, 3.4, 0x2f7a38); }
     } else if (type === 'bazaar') {
       for (t = 0; t < 7; t++) {
-        add(BOX, sc - 24 + t * 8, 12, 2.6, 0.7, 5.2, 0.7, 0x8a6b45);
-        add(CONE, sc - 24 + t * 8, 12, 6.2, 4.2, 1.6, 4.2, t % 2 ? 0x9a4a2a : 0x2f6f8c);
+        add(BOX, sc - 24 + t * 8, 11.4, 3.2, 0.28, 6.4, 0.28, 0x6f5a3e);
+        add(CONE, sc - 24 + t * 8, 11.4, 3.6, 3.6, 1.4, 3.6, t % 2 ? 0x9a4a2a : 0x2f6f8c);
       }
-      add(BOX, sc, 12, 5.6, 56, 0.5, 5, 0x7a5c34);
-      for (t = 0; t < 10; t++) add(SPH, sc - 24 + t * 5, 12, 4.6, 0.5, 0.6, 0.5, 0xe8c46a);
-      for (t = 0; t < 4; t++) add(BOX, sc - 18 + t * 12, 12, 0.6, 2.4, 1.2, 1.6, 0x9a7a4a);
+      for (t = 0; t < 14; t++) add(BOX, sc - 26 + t * 4, 11.9, 6.6, 4.02, 0.20, 5.4, t % 2 ? 0x9a4a2a : 0xe6dcc4);
+      add(BOX, sc, 9.35, 6.28, 56, 0.34, 0.22, 0x6f5a3e);
+      add(BOX, sc, 14.55, 6.28, 56, 0.34, 0.22, 0x6f5a3e);
+      for (t = 0; t < 10; t++) add(SPH, sc - 24 + t * 5, 11.4, 4.5, 0.5, 0.6, 0.5, 0xe8c46a);
+      for (t = 0; t < 4; t++) add(BOX, sc - 18 + t * 12, 11.4, 0.6, 2.4, 1.2, 1.6, 0x9a7a4a);
     } else if (type === 'church') {
       add(BOX, sc, 18, 4.0, 12, 8, 16, 0xe8dcc4);
       add(SPH, sc, 18, 8.4, 7, 4.4, 7, 0xd8c8a8);
