@@ -7553,11 +7553,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         if (clash) continue;
         var nx2 = -S.n.x * side, nz2 = -S.n.z * side;
         var mk = Math.random();
-        var PAINT = [0xffffff, 0xf6efe2, 0xefe4d0, 0xe3d6c0, 0xd9cfc4, 0xe8d2c2, 0xd6dee6, 0xe9dcc8, 0xcbbfa8, 0xf2e8d8];
+        var PAINT = [0xffffff, 0xf6efe2, 0xefe4d0, 0xe3d6c0, 0xd9cfc4, 0xe8d2c2, 0xd6dee6, 0xe9dcc8, 0xcbbfa8, 0xf2e8d8,
+          0xc98a6a, 0xb8795a, 0xc8d6de, 0xa8b8c2, 0xd8c3a0, 0xb08a6a, 0xe0b89a, 0x9fa8ae, 0xd9a98c, 0xbfc8b8];
         var bcol = pal.night ? 0x5c6272
           : (CD.cols ? pick(CD.cols)
-            : (Math.random() < 0.30 ? shade(0xffffff, Math.min(1.1, rnd(0.92, 1.06) * CD.tint))
-              : shade(pick(PAINT), Math.min(1.16, rnd(0.90, 1.04) * CD.tint))));
+            : (Math.random() < 0.16 ? shade(0xffffff, Math.min(1.1, rnd(0.92, 1.06) * CD.tint))
+              : shade(pick(PAINT), Math.min(1.12, rnd(0.76, 1.06) * CD.tint))));
         blds.push({ x: px, y: h / 2, z: pz, sx: w, sy: h, sz: d, ry: ry, c: bcol, nx: S.n.x * side, nz: S.n.z * side, side: side, w: w, h: h });
         if (Math.random() < 0.5) paras.push({ x: px, y: h + 0.55, z: pz, sx: w * 1.02, sy: 0.9, sz: d * 1.02, ry: ry, c: shade(bcol, 0.9) });
         plinths.push({ x: px, y: 0.55, z: pz, sx: w * 1.008, sy: 1.1, sz: d * 1.008, ry: ry, c: 0xe9e2d3 });
@@ -7950,28 +7951,32 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     WINS.visible = false;
 
     // palms
-    var palmParts = [
-      { g: CYL, p: [0, 1.7, 0], s: [0.30, 3.4, 0.30], c: 0x6b5136 },
-      { g: CYL, p: [0.10, 4.6, 0], s: [0.26, 2.6, 0.26], c: 0x7a5f40 },
-      { g: CYL, p: [0.26, 6.6, 0], s: [0.20, 1.9, 0.20], c: 0x866a48 }
-    ];
-    var frondCols = [0x1f5c2a, 0x256b30, 0x2f7a38, 0x1a4f24, 0x2b6f33];
-    for (var fp = 0; fp < 9; fp++) {
-      var ang = fp * (Math.PI * 2 / 9) + 0.2;
-      var tilt = 0.55 + (fp % 3) * 0.18;
-      var len = 2.6 + (fp % 4) * 0.35;
-      frondCols.length;
-      palmParts.push({
-        g: CONE, p: [0.26 + Math.cos(ang) * len * 0.42, 7.35 + Math.sin(tilt) * 0.25, Math.sin(ang) * len * 0.42],
-        s: [len * 0.42, 0.30, 0.55], r: [0, -ang, tilt],
-        c: frondCols[fp % frondCols.length]
-      });
-      palmParts.push({
-        g: CONE, p: [0.26 + Math.cos(ang) * len * 0.86, 7.15, Math.sin(ang) * len * 0.86],
-        s: [len * 0.36, 0.22, 0.44], r: [0, -ang, tilt * 1.35],
-        c: frondCols[(fp + 2) % frondCols.length]
-      });
+    var palmParts = [];
+    for (var tr = 0; tr < 9; tr++) {
+      var ty = 0.25 + tr * 0.86;
+      var lean = 0.028 * tr * tr;
+      palmParts.push({ g: CYL, p: [lean, ty, 0], s: [0.34 - tr * 0.017, 0.92, 0.34 - tr * 0.017],
+        c: tr % 2 ? 0x6b5136 : 0x7d6244 });
+      palmParts.push({ g: CYL, p: [lean, ty + 0.44, 0], s: [0.38 - tr * 0.018, 0.10, 0.38 - tr * 0.018],
+        c: tr % 2 ? 0x5d462e : 0x6f5539 });
     }
+    var frondCols = [0x1f5c2a, 0x256b30, 0x2f7a38, 0x1a4f24, 0x2b6f33, 0x357f3e];
+    for (var fp = 0; fp < 12; fp++) {
+      var ang = fp * (Math.PI * 2 / 12) + 0.2;
+      var up = 0.55 - (fp % 4) * 0.16;
+      for (var sg = 0; sg < 4; sg++) {
+        var rr = 0.30 + sg * 0.72 + (fp % 3) * 0.08;
+        var fy = 7.55 + up * (0.55 - sg * 0.30) - sg * sg * 0.16;
+        palmParts.push({
+          g: BOX,
+          p: [0.24 + Math.cos(ang) * rr, fy, Math.sin(ang) * rr],
+          s: [0.95 - sg * 0.13, 0.11 - sg * 0.015, 0.44 - sg * 0.075],
+          r: [0, -ang, up - sg * 0.34],
+          c: frondCols[(fp + sg) % frondCols.length]
+        });
+      }
+    }
+    palmParts.push({ g: SPH, p: [0.24, 7.42, 0], s: [0.60, 0.50, 0.60], c: 0x4a6b32 });
     var palmGeo = mergeParts(palmParts);
     var palms = [];
     var pstep = Math.max(4, Math.round(9 / (CD.palm || 1)));
@@ -8185,8 +8190,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       add(BOX, sc, 18, 0.08, 15, 0.16, 22, 0xd8cdb4);
       add(CYL, sc, 16, 7, 2.2, 14, 2.2, 0xd8cba8);
       add(CONE, sc, 16, 15, 2.6, 2.4, 2.6, 0xc8b98c);
-      add(CYL, sc - 12, 16, 0.9, 6, 1.8, 6, 0xe0d8c4);
-      add(CYL, sc - 12, 16, 1.9, 4.2, 0.3, 4.2, 0x7fc4dc);
+      add(CYL, sc - 12, 16, 0.85, 6.4, 1.7, 6.4, 0xd8cfbc);
+      add(CYL, sc - 12, 16, 1.72, 5.4, 0.22, 5.4, 0xbfb5a2);
+      add(CYL, sc - 12, 16, 1.80, 4.6, 0.10, 4.6, 0x2a6f80);
+      add(CYL, sc - 12, 16, 2.6, 0.42, 1.8, 0.42, 0xc9c0ad);
+      add(CYL, sc - 12, 16, 3.5, 1.7, 0.24, 1.7, 0xc9c0ad);
       for (t = 0; t < 5; t++) { add(CYL, sc - 20 + t * 10, 26, 2.2, 0.35, 4.4, 0.35, 0x6b5136); add(SPH, sc - 20 + t * 10, 26, 4.9, 3.4, 2.8, 3.4, 0x2f7a38); }
     } else if (type === 'bazaar') {
       for (t = 0; t < 7; t++) {
@@ -8227,7 +8235,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       }
       add(CYL, sc, 22, 3.0, 1.4, 6.0, 1.4, 0xb8a88c);
     } else if (type === 'library') {
-      add(BOX, sc, 23, 6.0, 22, 12, 20, 0x9fb0b8, Math.atan2(posAt(sc, 0).tan.x, posAt(sc, 0).tan.z) + 0.35);
+      var lry = Math.atan2(posAt(sc, 0).tan.x, posAt(sc, 0).tan.z) + 0.35;
+      add(BOX, sc, 23, 6.0, 22, 12, 20, 0xc9bfae, lry);
+      for (t = 0; t < 4; t++) add(BOX, sc, 23, 1.9 + t * 2.9, 22.3, 0.34, 20.3, 0xb3a894, lry);
+      for (t = 0; t < 7; t++) add(BOX, sc - 9 + t * 3, 20.6, 6.4, 9.6, 0.30, 0x8f8676, lry);
+      add(BOX, sc, 23, 12.3, 23.2, 0.6, 21.2, 0xa89e8b, lry);
       add(CYL, sc + 6, 20, 9.0, 16, 4, 16, 0xbfd0d8);
       add(BOX, sc, 20, 0.2, 30, 0.4, 24, 0xc8ccd0);
     } else if (type === 'dam') {
