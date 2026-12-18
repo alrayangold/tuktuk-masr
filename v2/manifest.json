@@ -177,9 +177,49 @@
   "assets/models/hd/cardboard_box_01/cardboard_box_01.bin": 381936,
   "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_diff_1k.jpg": 567741,
   "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg": 817424,
-  "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg": 398433
+  "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg": 398433,
+  "assets/models/hd/WoodenTable_01/WoodenTable_01.bin": 42064,
+  "assets/models/hd/WoodenTable_01/WoodenTable_01.gltf": 2688,
+  "assets/models/hd/WoodenTable_01/textures/WoodenTable_01_arm_1k.jpg": 198099,
+  "assets/models/hd/WoodenTable_01/textures/WoodenTable_01_diff_1k.jpg": 160147,
+  "assets/models/hd/WoodenTable_01/textures/WoodenTable_01_nor_gl_1k.jpg": 151350,
+  "assets/models/hd/WoodenChair_01/WoodenChair_01.bin": 546416,
+  "assets/models/hd/WoodenChair_01/WoodenChair_01.gltf": 2705,
+  "assets/models/hd/WoodenChair_01/textures/WoodenChair_01_diff_1k.jpg": 147990,
+  "assets/models/hd/WoodenChair_01/textures/WoodenChair_01_arm_1k.jpg": 169084,
+  "assets/models/hd/WoodenChair_01/textures/WoodenChair_01_nor_gl_1k.jpg": 213336,
+  "assets/models/hd/folding_wooden_stool/folding_wooden_stool.bin": 193016,
+  "assets/models/hd/folding_wooden_stool/folding_wooden_stool.gltf": 2842,
+  "assets/models/hd/folding_wooden_stool/textures/folding_wooden_stool_nor_gl_1k.jpg": 726559,
+  "assets/models/hd/folding_wooden_stool/textures/folding_wooden_stool_diff_1k.jpg": 661939,
+  "assets/models/hd/folding_wooden_stool/textures/folding_wooden_stool_arm_1k.jpg": 683576,
+  "assets/models/hd/jug_01/jug_01.gltf": 2612,
+  "assets/models/hd/jug_01/jug_01.bin": 137084,
+  "assets/models/hd/jug_01/textures/jug_01_arm_1k.jpg": 578188,
+  "assets/models/hd/jug_01/textures/jug_01_nor_gl_1k.jpg": 86094,
+  "assets/models/hd/jug_01/textures/jug_01_diff_1k.jpg": 423757,
+  "assets/models/hd/metal_jug/metal_jug.bin": 144496,
+  "assets/models/hd/metal_jug/metal_jug.gltf": 2752,
+  "assets/models/hd/metal_jug/textures/metal_jug_nor_gl_1k.jpg": 605048,
+  "assets/models/hd/metal_jug/textures/metal_jug_diff_1k.jpg": 476536,
+  "assets/models/hd/metal_jug/textures/metal_jug_arm_1k.jpg": 565389,
+  "assets/models/hd/brass_diya_lantern/brass_diya_lantern.gltf": 10202,
+  "assets/models/hd/brass_diya_lantern/brass_diya_lantern.bin": 455708,
+  "assets/models/hd/brass_diya_lantern/textures/brass_diya_lantern_diff_1k.jpg": 536573,
+  "assets/models/hd/brass_diya_lantern/textures/brass_diya_lantern_nor_gl_1k.jpg": 263044,
+  "assets/models/hd/brass_diya_lantern/textures/brass_diya_lantern_arm_1k.jpg": 704276,
+  "assets/models/hd/Lantern_01/Lantern_01.bin": 864852,
+  "assets/models/hd/Lantern_01/Lantern_01.gltf": 4866,
+  "assets/models/hd/Lantern_01/textures/Lantern_01_brass_diff_1k.jpg": 140998,
+  "assets/models/hd/Lantern_01/textures/Lantern_01_brass_nor_gl_1k.jpg": 180646,
+  "assets/models/hd/Lantern_01/textures/Lantern_01_brass_arm_1k.jpg": 229054,
+  "assets/models/hd/bar_chair_round_01/bar_chair_round_01.bin": 1017152,
+  "assets/models/hd/bar_chair_round_01/bar_chair_round_01.gltf": 2833,
+  "assets/models/hd/bar_chair_round_01/textures/bar_chair_round_01_arm_1k.jpg": 751149,
+  "assets/models/hd/bar_chair_round_01/textures/bar_chair_round_01_nor_gl_1k.jpg": 442193,
+  "assets/models/hd/bar_chair_round_01/textures/bar_chair_round_01_diff_1k.jpg": 599006
  },
- "total_bytes": 64839182,
+ "total_bytes": 77965501,
  "hdmodels": {
   "Barrel_01": {
    "Barrel_01.gltf": "assets/models/hd/Barrel_01/Barrel_01.gltf",
@@ -260,6 +300,62 @@
    "textures/cardboard_box_01_diff_1k.jpg": "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_diff_1k.jpg",
    "textures/cardboard_box_01_nor_gl_1k.jpg": "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg",
    "textures/cardboard_box_01_arm_1k.jpg": "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg"
+  },
+  "WoodenTable_01": {
+   "WoodenTable_01.bin": "assets/models/hd/WoodenTable_01/WoodenTable_01.bin",
+   "WoodenTable_01.gltf": "assets/models/hd/WoodenTable_01/WoodenTable_01.gltf",
+   "textures/WoodenTable_01_arm_1k.jpg": "assets/models/hd/WoodenTable_01/textures/WoodenTable_01_arm_1k.jpg",
+   "textures/WoodenTable_01_diff_1k.jpg": "assets/models/hd/WoodenTable_01/textures/WoodenTable_01_diff_1k.jpg",
+   "textures/WoodenTable_01_nor_gl_1k.jpg": "assets/models/hd/WoodenTable_01/textures/WoodenTable_01_nor_gl_1k.jpg"
+  },
+  "WoodenChair_01": {
+   "WoodenChair_01.bin": "assets/models/hd/WoodenChair_01/WoodenChair_01.bin",
+   "WoodenChair_01.gltf": "assets/models/hd/WoodenChair_01/WoodenChair_01.gltf",
+   "textures/WoodenChair_01_diff_1k.jpg": "assets/models/hd/WoodenChair_01/textures/WoodenChair_01_diff_1k.jpg",
+   "textures/WoodenChair_01_arm_1k.jpg": "assets/models/hd/WoodenChair_01/textures/WoodenChair_01_arm_1k.jpg",
+   "textures/WoodenChair_01_nor_gl_1k.jpg": "assets/models/hd/WoodenChair_01/textures/WoodenChair_01_nor_gl_1k.jpg"
+  },
+  "folding_wooden_stool": {
+   "folding_wooden_stool.bin": "assets/models/hd/folding_wooden_stool/folding_wooden_stool.bin",
+   "folding_wooden_stool.gltf": "assets/models/hd/folding_wooden_stool/folding_wooden_stool.gltf",
+   "textures/folding_wooden_stool_nor_gl_1k.jpg": "assets/models/hd/folding_wooden_stool/textures/folding_wooden_stool_nor_gl_1k.jpg",
+   "textures/folding_wooden_stool_diff_1k.jpg": "assets/models/hd/folding_wooden_stool/textures/folding_wooden_stool_diff_1k.jpg",
+   "textures/folding_wooden_stool_arm_1k.jpg": "assets/models/hd/folding_wooden_stool/textures/folding_wooden_stool_arm_1k.jpg"
+  },
+  "jug_01": {
+   "jug_01.gltf": "assets/models/hd/jug_01/jug_01.gltf",
+   "jug_01.bin": "assets/models/hd/jug_01/jug_01.bin",
+   "textures/jug_01_arm_1k.jpg": "assets/models/hd/jug_01/textures/jug_01_arm_1k.jpg",
+   "textures/jug_01_nor_gl_1k.jpg": "assets/models/hd/jug_01/textures/jug_01_nor_gl_1k.jpg",
+   "textures/jug_01_diff_1k.jpg": "assets/models/hd/jug_01/textures/jug_01_diff_1k.jpg"
+  },
+  "metal_jug": {
+   "metal_jug.bin": "assets/models/hd/metal_jug/metal_jug.bin",
+   "metal_jug.gltf": "assets/models/hd/metal_jug/metal_jug.gltf",
+   "textures/metal_jug_nor_gl_1k.jpg": "assets/models/hd/metal_jug/textures/metal_jug_nor_gl_1k.jpg",
+   "textures/metal_jug_diff_1k.jpg": "assets/models/hd/metal_jug/textures/metal_jug_diff_1k.jpg",
+   "textures/metal_jug_arm_1k.jpg": "assets/models/hd/metal_jug/textures/metal_jug_arm_1k.jpg"
+  },
+  "brass_diya_lantern": {
+   "brass_diya_lantern.gltf": "assets/models/hd/brass_diya_lantern/brass_diya_lantern.gltf",
+   "brass_diya_lantern.bin": "assets/models/hd/brass_diya_lantern/brass_diya_lantern.bin",
+   "textures/brass_diya_lantern_diff_1k.jpg": "assets/models/hd/brass_diya_lantern/textures/brass_diya_lantern_diff_1k.jpg",
+   "textures/brass_diya_lantern_nor_gl_1k.jpg": "assets/models/hd/brass_diya_lantern/textures/brass_diya_lantern_nor_gl_1k.jpg",
+   "textures/brass_diya_lantern_arm_1k.jpg": "assets/models/hd/brass_diya_lantern/textures/brass_diya_lantern_arm_1k.jpg"
+  },
+  "Lantern_01": {
+   "Lantern_01.bin": "assets/models/hd/Lantern_01/Lantern_01.bin",
+   "Lantern_01.gltf": "assets/models/hd/Lantern_01/Lantern_01.gltf",
+   "textures/Lantern_01_brass_diff_1k.jpg": "assets/models/hd/Lantern_01/textures/Lantern_01_brass_diff_1k.jpg",
+   "textures/Lantern_01_brass_nor_gl_1k.jpg": "assets/models/hd/Lantern_01/textures/Lantern_01_brass_nor_gl_1k.jpg",
+   "textures/Lantern_01_brass_arm_1k.jpg": "assets/models/hd/Lantern_01/textures/Lantern_01_brass_arm_1k.jpg"
+  },
+  "bar_chair_round_01": {
+   "bar_chair_round_01.bin": "assets/models/hd/bar_chair_round_01/bar_chair_round_01.bin",
+   "bar_chair_round_01.gltf": "assets/models/hd/bar_chair_round_01/bar_chair_round_01.gltf",
+   "textures/bar_chair_round_01_arm_1k.jpg": "assets/models/hd/bar_chair_round_01/textures/bar_chair_round_01_arm_1k.jpg",
+   "textures/bar_chair_round_01_nor_gl_1k.jpg": "assets/models/hd/bar_chair_round_01/textures/bar_chair_round_01_nor_gl_1k.jpg",
+   "textures/bar_chair_round_01_diff_1k.jpg": "assets/models/hd/bar_chair_round_01/textures/bar_chair_round_01_diff_1k.jpg"
   }
  }
 }
