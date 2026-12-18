@@ -9638,6 +9638,34 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     parent.add(c);
     return c;
   }
+  function addFuulCarts() {
+    if (!M5.cart) return;
+    var half = CFG.roadW / 2 + CFG.kerbW + CFG.walkW * 0.75;
+    var spots = [0.030, 0.17, 0.29, 0.42, 0.55, 0.66, 0.77, 0.89];
+    var potMat = new THREE.MeshPhongMaterial({ color: 0x4a4f57, shininess: 70, specular: 0xa8aeb6 });
+    var lidMat = new THREE.MeshPhongMaterial({ color: 0x9a7b4a, shininess: 25 });
+    for (var i = 0; i < spots.length; i++) {
+      var s = (trackLen * spots[i] + (i % 3) * 9) % trackLen;
+      var side = (i % 2) ? 1 : -1;
+      if (typeof CD !== 'undefined' && CD && CD.sea && side === -1 && s > 8 && s < 245) side = 1;
+      var q = posAt(s, side * half);
+      var g = new THREE.Group();
+      g.position.copy(q.pos);
+      g.rotation.y = Math.atan2(q.tan.x, q.tan.z) + (side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      putM5('cart', g, 0, 0.02, 0, 1.38, 0);
+      var pot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.28, 0.50, 18), potMat);
+      pot.position.set(-0.18, 1.34, 0.02); g.add(pot);
+      var lid = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.07, 16), lidMat);
+      lid.position.set(-0.18, 1.62, 0.02); g.add(lid);
+      putM5('bowl', g, 0.36, 1.34, 0.02, 0.28, 0.7);
+      putM5('parasol', g, -0.05, 0.02, -0.62, 2.55, 0);
+      var stx = signTexture('فول وطعمية', '#8a3b1e', '#fff3d8');
+      var sb = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.44), new THREE.MeshBasicMaterial({ map: stx }));
+      sb.position.set(0, 0.98, 0.62); g.add(sb);
+      var sb2 = sb.clone(); sb2.position.z = -0.62; sb2.rotation.y = Math.PI; g.add(sb2);
+      scene.add(g);
+    }
+  }
   function addCafeModels() {
     for (var i = 0; i < PLACES.length; i++) {
       var pl = PLACES[i];
@@ -10876,7 +10904,20 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   buildSky();
   placeLayout();
   loadHuman();
-  loadModels5(function () { addCafeModels(); });
+  loadModels5(function () {
+    addCafeModels(); addFuulCarts();
+    if (/[?&]m5test=1/.test(location.search)) {
+      var ks = Object.keys(M5), q0 = posAt((player.s || 0) + 0, 0);
+      for (var mi = 0; mi < ks.length; mi++) {
+        var qq = posAt(12, -3.6 + mi * 2.4);
+        var gg = new THREE.Group();
+        gg.position.copy(qq.pos);
+        gg.rotation.y = Math.atan2(qq.tan.x, qq.tan.z);
+        putM5(ks[mi], gg, 0, 0.02, 0, ks[mi] === 'cart' ? 1.15 : (ks[mi] === 'bowl' ? 0.3 : (ks[mi] === 'parasol' ? 2.3 : 0.76)), 0);
+        scene.add(gg);
+      }
+    }
+  });
   function initCityWorld() { buildCity(CITY); cityExtras(CITY); ADD_TO = null; CITY_BUILT = CITY; CITY_READY = true; }
   if (window.GLB2 && THREE.GLTFLoader) loadModels(function () { initCityWorld(); }); else initCityWorld();
   buildTuk();
@@ -11058,6 +11099,19 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       update(1 / 60);
     }
     brake = false; gas = false; steerTarget = 0;
+  }
+  var am = /[?&]at=([0-9.]+)/.exec(q);
+  if (am) {
+    simMode = true;
+    startGame(selLevel);
+    player.s = (trackLen * parseFloat(am[1])) % trackLen;
+    player.lat = 0.6;
+    var atp = posAt(player.s, player.lat);
+    TUK.position.copy(atp.pos);
+    TUK.rotation.set(0, Math.atan2(atp.tan.x, atp.tan.z), 0);
+    camera.position.set(atp.pos.x - atp.tan.x * 11, 5, atp.pos.z - atp.tan.z * 11);
+    camera.lookAt(atp.pos.x, 1.6, atp.pos.z);
+    hudSync();
   }
   var pm = /[?&]place=([a-z]+)/.exec(q);
   if (pm) {
