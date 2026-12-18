@@ -96,39 +96,47 @@
         return cache;
       }).then(function (cache) {
         _hdCache = cache;
-        var chain = Promise.resolve();
-        jobs.forEach(function (j) {
-          chain = chain.then(function () {
-            stage(j.kind === 'model' ? 'بجهز الموديلات' : (j.kind === 'tex' ? 'بجهز الصور' : (j.kind === 'audio' ? 'بجهز الصوت' : 'بجهز المدينة')));
-            return fetchOne(j.url, cache).then(function (buf) {
-              if (j.kind === 'tex') {
-                out.tex[j.key] = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
-              } else if (j.kind === 'model') {
-                out.models[j.key] = buf;
-              } else if (j.kind === 'shop') {
-                out.shops[j.key] = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
-              } else if (j.kind === 'driver') {
-                out.shops.driver = URL.createObjectURL(new Blob([buf], { type: 'image/png' }));
-              } else if (j.kind === 'json') {
-                out.json[j.key] = JSON.parse(new TextDecoder().decode(buf));
-              } else if (j.kind === 'audio') {
-                out.audio[j.key] = URL.createObjectURL(new Blob([buf]));
-              } else if (j.kind === 'hdmodel') {
-                var sp = j.key.split('|');
-                if (!out.hdmodels[sp[0]]) out.hdmodels[sp[0]] = {};
-                var mm = /[.](jpg|jpeg|png)$/i.exec(sp[1]);
-                out.hdmodels[sp[0]][sp[1]] = URL.createObjectURL(new Blob([buf], { type: mm ? (mm[1].toLowerCase() === 'png' ? 'image/png' : 'image/jpeg') : 'application/octet-stream' }));
-              }
-              done += buf.byteLength || 0;
-              progress(done, total);
-            }).catch(function (e) {
-              done += 1;
-              progress(done, total);
-              try { console.warn('asset failed', j.url, e && e.message); } catch (x) {}
-            });
+        // parallel fetch (6 at a time) so a phone on a slow line is not latency-bound;
+        // sync mode (screenshots / APK) stays sequential
+        var CONC = SYNC ? 1 : 6, nextJob = 0;
+        function runJob(j) {
+          stage(j.kind === 'model' ? 'بجهز الموديلات' : (j.kind === 'tex' ? 'بجهز الصور' : (j.kind === 'audio' ? 'بجهز الصوت' : 'بجهز المدينة')));
+          return fetchOne(j.url, cache).then(function (buf) {
+            if (j.kind === 'tex') {
+              out.tex[j.key] = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
+            } else if (j.kind === 'model') {
+              out.models[j.key] = buf;
+            } else if (j.kind === 'shop') {
+              out.shops[j.key] = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
+            } else if (j.kind === 'driver') {
+              out.shops.driver = URL.createObjectURL(new Blob([buf], { type: 'image/png' }));
+            } else if (j.kind === 'json') {
+              out.json[j.key] = JSON.parse(new TextDecoder().decode(buf));
+            } else if (j.kind === 'audio') {
+              out.audio[j.key] = URL.createObjectURL(new Blob([buf]));
+            } else if (j.kind === 'hdmodel') {
+              var sp = j.key.split('|');
+              if (!out.hdmodels[sp[0]]) out.hdmodels[sp[0]] = {};
+              var mm = /[.](jpg|jpeg|png)$/i.exec(sp[1]);
+              out.hdmodels[sp[0]][sp[1]] = URL.createObjectURL(new Blob([buf], { type: mm ? (mm[1].toLowerCase() === 'png' ? 'image/png' : 'image/jpeg') : 'application/octet-stream' }));
+            }
+            done += buf.byteLength || 0;
+            progress(done, total);
+          }).catch(function (e) {
+            done += 1;
+            progress(done, total);
+            try { console.warn('asset failed', j.url, e && e.message); } catch (x) {}
           });
-        });
-        return chain;
+
+        }
+        function worker() {
+          if (nextJob >= jobs.length) return Promise.resolve();
+          var j = jobs[nextJob++];
+          return runJob(j).then(worker, worker);
+        }
+        var _ws = [];
+        for (var _w = 0; _w < CONC; _w++) _ws.push(worker());
+        return Promise.all(_ws);
       }).then(function () {
         stage('بجهز العالم');
         var TEXB64 = {}, TEX2 = {}, GLB3 = {}, GLB4 = {}, GLB5 = {};
