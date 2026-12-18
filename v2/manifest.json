@@ -360,6 +360,7 @@
   "assets/models/hd/barrel_03/textures/barrel_03_diff_1k.jpg": 149997,
   "assets/models/hd/street_lamp_01/street_lamp_01_1k.gltf": 6419,
   "assets/models/hd/street_lamp_01/street_lamp_01.bin": 748908,
+  "assets/models/hd/street_lamp_01/street_lamp_01.gltf": 6419,
   "assets/models/hd/street_lamp_01/textures/street_lamp_01_nor_gl_1k.jpg": 438623,
   "assets/models/hd/street_lamp_01/textures/street_lamp_01_arm_1k.jpg": 664324,
   "assets/models/hd/street_lamp_01/textures/street_lamp_01_diff_1k.jpg": 307889,
@@ -385,9 +386,43 @@
   "assets/models/hd/power_box_01/power_box_01.bin": 782096,
   "assets/models/hd/power_box_01/textures/power_box_01_arm_1k.jpg": 801803,
   "assets/models/hd/power_box_01/textures/power_box_01_nor_gl_1k.jpg": 646545,
-  "assets/models/hd/power_box_01/textures/power_box_01_diff_1k.jpg": 490782
+  "assets/models/hd/power_box_01/textures/power_box_01_diff_1k.jpg": 490782,
+  "assets/models/hd/street_lamp_02/street_lamp_02.bin": 530092,
+  "assets/models/hd/street_lamp_02/street_lamp_02_1k.gltf": 6429,
+  "assets/models/hd/street_lamp_02/street_lamp_02.gltf": 6429,
+  "assets/models/hd/street_lamp_02/textures/street_lamp_02_arm_1k.jpg": 657710,
+  "assets/models/hd/street_lamp_02/textures/street_lamp_02_diff_1k.jpg": 303714,
+  "assets/models/hd/street_lamp_02/textures/street_lamp_02_nor_gl_1k.jpg": 372301,
+  "assets/models/hd/plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf": 2892,
+  "assets/models/hd/plastic_monobloc_chair_01/plastic_monobloc_chair_01.bin": 124808,
+  "assets/models/hd/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_diff_1k.jpg": 560823,
+  "assets/models/hd/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_nor_gl_1k.jpg": 630024,
+  "assets/models/hd/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_arm_1k.jpg": 634320,
+  "assets/models/hd/wicker_basket_01/wicker_basket_01.bin": 624920,
+  "assets/models/hd/wicker_basket_01/wicker_basket_01.gltf": 2792,
+  "assets/models/hd/wicker_basket_01/textures/wicker_basket_01_nor_gl_1k.jpg": 549218,
+  "assets/models/hd/wicker_basket_01/textures/wicker_basket_01_diff_1k.jpg": 679110,
+  "assets/models/hd/wicker_basket_01/textures/wicker_basket_01_arm_1k.jpg": 874111,
+  "assets/models/hd/trashbag/trashbag.bin": 106316,
+  "assets/models/hd/trashbag/trashbag.gltf": 2738,
+  "assets/models/hd/trashbag/textures/trashbag_nor_gl_1k.jpg": 573449,
+  "assets/models/hd/trashbag/textures/trashbag_diff_1k.jpg": 332301,
+  "assets/models/hd/trashbag/textures/trashbag_arm_1k.jpg": 684660,
+  "assets/models/hd/street_rat/street_rat.gltf": 2770,
+  "assets/models/hd/street_rat/street_rat.bin": 1365280,
+  "assets/models/hd/street_rat/textures/street_rat_arm_1k.jpg": 982063,
+  "assets/models/hd/street_rat/textures/street_rat_diff_1k.jpg": 529505,
+  "assets/models/hd/street_rat/textures/street_rat_nor_gl_1k.jpg": 730495,
+  "assets/models/hd/outdoor_table_chair_set_01/outdoor_table_chair_set_01.gltf": 6826,
+  "assets/models/hd/outdoor_table_chair_set_01/outdoor_table_chair_set_01.bin": 456856,
+  "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_arm_1k.jpg": 201642,
+  "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_diff_1k.jpg": 155372,
+  "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_nor_gl_1k.jpg": 46772,
+  "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_nor_gl_1k.jpg": 43095,
+  "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_diff_1k.jpg": 151897,
+  "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_arm_1k.jpg": 179920
  },
- "total_bytes": 97911070,
+ "total_bytes": 111029139,
  "hdmodels": {
   "Barrel_01": {
    "Barrel_01.gltf": "assets/models/hd/Barrel_01/Barrel_01.gltf",
@@ -586,6 +621,7 @@
   "street_lamp_01": {
    "street_lamp_01_1k.gltf": "assets/models/hd/street_lamp_01/street_lamp_01_1k.gltf",
    "street_lamp_01.bin": "assets/models/hd/street_lamp_01/street_lamp_01.bin",
+   "street_lamp_01.gltf": "assets/models/hd/street_lamp_01/street_lamp_01.gltf",
    "textures/street_lamp_01_nor_gl_1k.jpg": "assets/models/hd/street_lamp_01/textures/street_lamp_01_nor_gl_1k.jpg",
    "textures/street_lamp_01_arm_1k.jpg": "assets/models/hd/street_lamp_01/textures/street_lamp_01_arm_1k.jpg",
    "textures/street_lamp_01_diff_1k.jpg": "assets/models/hd/street_lamp_01/textures/street_lamp_01_diff_1k.jpg"
@@ -620,6 +656,52 @@
    "textures/power_box_01_arm_1k.jpg": "assets/models/hd/power_box_01/textures/power_box_01_arm_1k.jpg",
    "textures/power_box_01_nor_gl_1k.jpg": "assets/models/hd/power_box_01/textures/power_box_01_nor_gl_1k.jpg",
    "textures/power_box_01_diff_1k.jpg": "assets/models/hd/power_box_01/textures/power_box_01_diff_1k.jpg"
+  },
+  "street_lamp_02": {
+   "street_lamp_02.bin": "assets/models/hd/street_lamp_02/street_lamp_02.bin",
+   "street_lamp_02_1k.gltf": "assets/models/hd/street_lamp_02/street_lamp_02_1k.gltf",
+   "street_lamp_02.gltf": "assets/models/hd/street_lamp_02/street_lamp_02.gltf",
+   "textures/street_lamp_02_arm_1k.jpg": "assets/models/hd/street_lamp_02/textures/street_lamp_02_arm_1k.jpg",
+   "textures/street_lamp_02_diff_1k.jpg": "assets/models/hd/street_lamp_02/textures/street_lamp_02_diff_1k.jpg",
+   "textures/street_lamp_02_nor_gl_1k.jpg": "assets/models/hd/street_lamp_02/textures/street_lamp_02_nor_gl_1k.jpg"
+  },
+  "plastic_monobloc_chair_01": {
+   "plastic_monobloc_chair_01.gltf": "assets/models/hd/plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf",
+   "plastic_monobloc_chair_01.bin": "assets/models/hd/plastic_monobloc_chair_01/plastic_monobloc_chair_01.bin",
+   "textures/plastic_monobloc_chair_01_diff_1k.jpg": "assets/models/hd/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_diff_1k.jpg",
+   "textures/plastic_monobloc_chair_01_nor_gl_1k.jpg": "assets/models/hd/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_nor_gl_1k.jpg",
+   "textures/plastic_monobloc_chair_01_arm_1k.jpg": "assets/models/hd/plastic_monobloc_chair_01/textures/plastic_monobloc_chair_01_arm_1k.jpg"
+  },
+  "wicker_basket_01": {
+   "wicker_basket_01.bin": "assets/models/hd/wicker_basket_01/wicker_basket_01.bin",
+   "wicker_basket_01.gltf": "assets/models/hd/wicker_basket_01/wicker_basket_01.gltf",
+   "textures/wicker_basket_01_nor_gl_1k.jpg": "assets/models/hd/wicker_basket_01/textures/wicker_basket_01_nor_gl_1k.jpg",
+   "textures/wicker_basket_01_diff_1k.jpg": "assets/models/hd/wicker_basket_01/textures/wicker_basket_01_diff_1k.jpg",
+   "textures/wicker_basket_01_arm_1k.jpg": "assets/models/hd/wicker_basket_01/textures/wicker_basket_01_arm_1k.jpg"
+  },
+  "trashbag": {
+   "trashbag.bin": "assets/models/hd/trashbag/trashbag.bin",
+   "trashbag.gltf": "assets/models/hd/trashbag/trashbag.gltf",
+   "textures/trashbag_nor_gl_1k.jpg": "assets/models/hd/trashbag/textures/trashbag_nor_gl_1k.jpg",
+   "textures/trashbag_diff_1k.jpg": "assets/models/hd/trashbag/textures/trashbag_diff_1k.jpg",
+   "textures/trashbag_arm_1k.jpg": "assets/models/hd/trashbag/textures/trashbag_arm_1k.jpg"
+  },
+  "street_rat": {
+   "street_rat.gltf": "assets/models/hd/street_rat/street_rat.gltf",
+   "street_rat.bin": "assets/models/hd/street_rat/street_rat.bin",
+   "textures/street_rat_arm_1k.jpg": "assets/models/hd/street_rat/textures/street_rat_arm_1k.jpg",
+   "textures/street_rat_diff_1k.jpg": "assets/models/hd/street_rat/textures/street_rat_diff_1k.jpg",
+   "textures/street_rat_nor_gl_1k.jpg": "assets/models/hd/street_rat/textures/street_rat_nor_gl_1k.jpg"
+  },
+  "outdoor_table_chair_set_01": {
+   "outdoor_table_chair_set_01.gltf": "assets/models/hd/outdoor_table_chair_set_01/outdoor_table_chair_set_01.gltf",
+   "outdoor_table_chair_set_01.bin": "assets/models/hd/outdoor_table_chair_set_01/outdoor_table_chair_set_01.bin",
+   "textures/outdoor_table_chair_set_01_table_arm_1k.jpg": "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_arm_1k.jpg",
+   "textures/outdoor_table_chair_set_01_chair_diff_1k.jpg": "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_diff_1k.jpg",
+   "textures/outdoor_table_chair_set_01_chair_nor_gl_1k.jpg": "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_nor_gl_1k.jpg",
+   "textures/outdoor_table_chair_set_01_table_nor_gl_1k.jpg": "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_nor_gl_1k.jpg",
+   "textures/outdoor_table_chair_set_01_table_diff_1k.jpg": "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_diff_1k.jpg",
+   "textures/outdoor_table_chair_set_01_chair_arm_1k.jpg": "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_arm_1k.jpg"
   }
  }
 }

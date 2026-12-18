@@ -124,5 +124,103 @@
   "bytes": 2812333,
   "source": "https://polyhaven.com/a/bar_chair_round_01",
   "license": "CC0"
+ },
+ "street_lamp_01": {
+  "dir": "assets/models/hd/street_lamp_01",
+  "main": "street_lamp_01.gltf",
+  "bytes": 2166163,
+  "source": "https://polyhaven.com/a/street_lamp_01",
+  "license": "CC0"
+ },
+ "street_lamp_02": {
+  "dir": "assets/models/hd/street_lamp_02",
+  "main": "street_lamp_02.gltf",
+  "bytes": 1870246,
+  "source": "https://polyhaven.com/a/street_lamp_02",
+  "license": "CC0"
+ },
+ "plastic_monobloc_chair_01": {
+  "dir": "assets/models/hd/plastic_monobloc_chair_01",
+  "main": "plastic_monobloc_chair_01.gltf",
+  "bytes": 1952867,
+  "source": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+  "license": "CC0"
+ },
+ "jacaranda_tree": {
+  "dir": "assets/models/hd/jacaranda_tree",
+  "main": "jacaranda_tree.gltf",
+  "bytes": 214609299,
+  "source": "https://polyhaven.com/a/jacaranda_tree",
+  "license": "CC0"
+ },
+ "tree_small_02": {
+  "dir": "assets/models/hd/tree_small_02",
+  "main": "tree_small_02.gltf",
+  "bytes": 100974143,
+  "source": "https://polyhaven.com/a/tree_small_02",
+  "license": "CC0"
+ },
+ "island_tree_01": {
+  "dir": "assets/models/hd/island_tree_01",
+  "main": "island_tree_01.gltf",
+  "bytes": 66337268,
+  "source": "https://polyhaven.com/a/island_tree_01",
+  "license": "CC0"
+ },
+ "rollershutter_door": {
+  "dir": "assets/models/hd/rollershutter_door",
+  "main": "rollershutter_door.gltf",
+  "bytes": 2342983,
+  "source": "https://polyhaven.com/a/rollershutter_door",
+  "license": "CC0"
+ },
+ "wicker_basket_01": {
+  "dir": "assets/models/hd/wicker_basket_01",
+  "main": "wicker_basket_01.gltf",
+  "bytes": 2730151,
+  "source": "https://polyhaven.com/a/wicker_basket_01",
+  "license": "CC0"
+ },
+ "wooden_bucket_01": {
+  "dir": "assets/models/hd/wooden_bucket_01",
+  "main": "wooden_bucket_01.gltf",
+  "bytes": 2331642,
+  "source": "https://polyhaven.com/a/wooden_bucket_01",
+  "license": "CC0"
+ },
+ "trashbag": {
+  "dir": "assets/models/hd/trashbag",
+  "main": "trashbag.gltf",
+  "bytes": 1699464,
+  "source": "https://polyhaven.com/a/trashbag",
+  "license": "CC0"
+ },
+ "portable_generator": {
+  "dir": "assets/models/hd/portable_generator",
+  "main": "portable_generator.gltf",
+  "bytes": 3434440,
+  "source": "https://polyhaven.com/a/portable_generator",
+  "license": "CC0"
+ },
+ "street_rat": {
+  "dir": "assets/models/hd/street_rat",
+  "main": "street_rat.gltf",
+  "bytes": 3610113,
+  "source": "https://polyhaven.com/a/street_rat",
+  "license": "CC0"
+ },
+ "outdoor_table_chair_set_01": {
+  "dir": "assets/models/hd/outdoor_table_chair_set_01",
+  "main": "outdoor_table_chair_set_01.gltf",
+  "bytes": 1242380,
+  "source": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+  "license": "CC0"
+ },
+ "sweet_potato": {
+  "dir": "assets/models/hd/sweet_potato",
+  "main": "sweet_potato.gltf",
+  "bytes": 1769475,
+  "source": "https://polyhaven.com/a/sweet_potato",
+  "license": "CC0"
  }
 }

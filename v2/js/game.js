@@ -4323,7 +4323,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
                    planter_box_02: 0.6, planter_pot_clay: 0.62, ceramic_pot: 0.5, plastic_crate_01: 0.4,
                    plastic_crate_02: 0.4, old_tyre: 0.65, cardboard_box_01: 0.42, barrel_03: 0.9,
                    metal_stool_01: 0.45, street_lamp_01: 3.2, potted_plant_01: 0.9, pot_enamel_01: 0.4,
-                   folding_wooden_stool: 0.45, brass_pot_01: 0.45, power_box_01: 0.9 };
+                   folding_wooden_stool: 0.45, brass_pot_01: 0.45, power_box_01: 0.9,
+                   street_lamp_02: 3.0, plastic_monobloc_chair_01: 0.55, wicker_basket_01: 0.42,
+                   trashbag: 0.55, street_rat: 0.13, outdoor_table_chair_set_01: 0.8 };
     var NAMES = Object.keys(PROP_H);
     var left = NAMES.length, done = 0;
     NAMES.forEach(function (nm) { loadHDModel(nm, function () { if (--left === 0) place(); }); });
@@ -4340,6 +4342,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         var x2 = -side * (2.9 + seeded(i * 17) * 0.9), z2 = 4.0 + seeded(i * 19) * 3.8;
         if (putHD(nm1, pl.mesh, x1, 0.02, z1, PROP_H[nm1] || 0.6, seeded(i * 23) * 6.28)) done++;
         if (putHD(nm2, pl.mesh, x2, 0.02, z2, PROP_H[nm2] || 0.6, seeded(i * 29) * 6.28)) done++;
+        var lamp = (i % 2) ? 'street_lamp_01' : 'street_lamp_02';
+        if (putHD(lamp, pl.mesh, side * 3.35, 0.02, 1.1 + seeded(i * 31) * 0.6, 3.1, side > 0 ? 1.57 : -1.57)) done++;
         k++;
       }
       try { console.log('STREETPROPS places=' + k + ' placed=' + done); } catch (eSP) {}
