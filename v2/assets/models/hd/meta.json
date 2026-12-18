@@ -68,5 +68,61 @@
   "bytes": 2168437,
   "source": "https://polyhaven.com/a/cardboard_box_01",
   "license": "CC0"
+ },
+ "WoodenTable_01": {
+  "dir": "assets/models/hd/WoodenTable_01",
+  "main": "WoodenTable_01.gltf",
+  "bytes": 554348,
+  "source": "https://polyhaven.com/a/WoodenTable_01",
+  "license": "CC0"
+ },
+ "WoodenChair_01": {
+  "dir": "assets/models/hd/WoodenChair_01",
+  "main": "WoodenChair_01.gltf",
+  "bytes": 1079531,
+  "source": "https://polyhaven.com/a/WoodenChair_01",
+  "license": "CC0"
+ },
+ "folding_wooden_stool": {
+  "dir": "assets/models/hd/folding_wooden_stool",
+  "main": "folding_wooden_stool.gltf",
+  "bytes": 2267932,
+  "source": "https://polyhaven.com/a/folding_wooden_stool",
+  "license": "CC0"
+ },
+ "jug_01": {
+  "dir": "assets/models/hd/jug_01",
+  "main": "jug_01.gltf",
+  "bytes": 1227735,
+  "source": "https://polyhaven.com/a/jug_01",
+  "license": "CC0"
+ },
+ "metal_jug": {
+  "dir": "assets/models/hd/metal_jug",
+  "main": "metal_jug.gltf",
+  "bytes": 1794221,
+  "source": "https://polyhaven.com/a/metal_jug",
+  "license": "CC0"
+ },
+ "brass_diya_lantern": {
+  "dir": "assets/models/hd/brass_diya_lantern",
+  "main": "brass_diya_lantern.gltf",
+  "bytes": 1969803,
+  "source": "https://polyhaven.com/a/brass_diya_lantern",
+  "license": "CC0"
+ },
+ "Lantern_01": {
+  "dir": "assets/models/hd/Lantern_01",
+  "main": "Lantern_01.gltf",
+  "bytes": 1420416,
+  "source": "https://polyhaven.com/a/Lantern_01",
+  "license": "CC0"
+ },
+ "bar_chair_round_01": {
+  "dir": "assets/models/hd/bar_chair_round_01",
+  "main": "bar_chair_round_01.gltf",
+  "bytes": 2812333,
+  "source": "https://polyhaven.com/a/bar_chair_round_01",
+  "license": "CC0"
  }
 }
