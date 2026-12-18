@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>موديلات HD</title>
+<style>
+  html,body{margin:0;height:100%;background:#101418;overflow:hidden}
+  #hud{position:fixed;top:8px;left:8px;color:#ffd75e;font:12px Tahoma;z-index:9}
+  #lbl{position:fixed;bottom:6px;left:0;right:0;text-align:center;color:#fff;font:11px Tahoma;opacity:.75}
+</style>
+</head>
+<body>
+<div id="hud">…</div>
+<div id="lbl"></div>
+<script src="../js/three.min.js"></script>
+<script src="../js/GLTFLoader.js"></script>
+<script>
+(function () {
+  var MODELS = ['Barrel_01', 'planter_pot_clay', 'metal_trash_can', 'cardboard_box_01', 'painted_wooden_bench', 'metal_stool_01'];
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(390, 844);
+  renderer.setPixelRatio(1);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  document.body.appendChild(renderer.domElement);
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1a2028);
+  var cam = new THREE.PerspectiveCamera(45, 390 / 844, 0.05, 200);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.15));
+  var d = new THREE.DirectionalLight(0xffffff, 1.1); d.position.set(3, 6, 5); scene.add(d);
+  var d2 = new THREE.DirectionalLight(0xaaccff, 0.5); d2.position.set(-4, 3, -3); scene.add(d2);
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x2b333d, roughness: 0.95 }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+  var done = 0, slots = [];
+  MODELS.forEach(function (nm, i) {
+    new THREE.GLTFLoader().load('../assets/models/hd/' + nm + '/' + nm + '.gltf', function (g) {
+      var o = g.scene;
+      o.updateMatrixWorld(true);
+      var bb = new THREE.Box3().setFromObject(o);
+      var sz = bb.getSize(new THREE.Vector3());
+      var sc = 1.0 / Math.max(0.001, sz.y);
+      o.scale.setScalar(sc);
+      bb = new THREE.Box3().setFromObject(o);
+      o.position.set((i - 2.5) * 1.35, -bb.min.y, 0);
+      o.rotation.y = 0.6;
+      scene.add(o);
+      slots.push(nm + ' h=' + sz.y.toFixed(2));
+      done++;
+      document.getElementById('hud').textContent = done + '/' + MODELS.length;
+      document.getElementById('lbl').textContent = slots.join(' | ');
+      if (done === MODELS.length) { console.log('PROPSVIEW ready ' + slots.join(' , ')); }
+    }, undefined, function (e) { console.log('PROPSVIEW fail ' + nm + ' ' + (e && e.message)); });
+  });
+
+  cam.position.set(0, 2.6, 9.2);
+  cam.lookAt(0, 0.55, 0);
+  (function loop() { requestAnimationFrame(loop); renderer.render(scene, cam); })();
+  document.title = 'PROPS';
+})();
+</script>
+</body>
+</html>
