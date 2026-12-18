@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0a1a">
+<link rel="icon" href="data:,">
 <title>ريان مصر</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -6897,6 +6898,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
     }
   }
+  (function () {
+    var m = /[?&]seed=(\d+)/.exec(location.search);
+    if (!m) return;
+    var sd = (parseInt(m[1], 10) || 1) >>> 0;
+    Math.random = function () { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  })();
   var TEX_ASPHALT_PHOTO = (window.TEX2 && TEX2.asphalt) ? tex2('asphalt', 1, 1) : null;
   var TEX_PAVE_PHOTO = (window.TEX2 && TEX2.pave) ? tex2('pave', 1, 1.8) : null;
   if (TEX_ASPHALT_PHOTO) TEX_ASPHALT_PHOTO.repeat.set(0.62, 0.62);
@@ -7354,6 +7361,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 
   // ---------------- city props ----------------
   var BLD, WINS, PALMS, LAMPS, LAMP_GLOW, POOLS, SIGNS = [];
+  var BLDM = [];
   var TUK, TUK_LIGHTS = [], CARS = [];
 
   var ADD_TO = null;
@@ -7525,7 +7533,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   function zzlog(t) { try { var d = document.getElementById('zz'); if (!d) { d = document.createElement('div'); d.id = 'zz'; d.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#000;color:#0f0;font:11px monospace;padding:2px;max-width:390px;white-space:pre-wrap'; document.body.appendChild(d); } d.textContent = t; } catch (e) {} }
   function buildCity(cid) {
     cid = cid | 0;
+    BLDM.length = 0;
     var CD = CITY_DEF[cid] || CITY_DEF[0];
+    if (typeof CO !== 'undefined' && CO.i > 0 && typeof CO_DEF !== 'undefined' && CO_DEF[CO.i]) {
+      var ov = CO_DEF[CO.i], cdd = {};
+      for (var kk in CD) cdd[kk] = CD[kk];
+      for (var kk2 in ov) cdd[kk2] = ov[kk2];
+      CD = cdd;
+    }
     while (CITY_GROUP.children.length) { var _c0 = CITY_GROUP.children.pop(); if (_c0.geometry) _c0.geometry.dispose(); }
     ADD_TO = CITY_GROUP;
     var half = CFG.roadW / 2;
@@ -7758,6 +7773,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (var bk = 0; bk < 4; bk++) {
       var bmesh = mergeBuildings(buckets[bk], TEX_FACADE[bk]);
       (ADD_TO || scene).add(bmesh);
+      BLDM.push(bmesh);
       if (bk === 0) BLD = bmesh;
     }
 
@@ -8043,7 +8059,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var palmGeo = mergeParts(palmParts);
     var palms = [];
     var pstep = Math.max(4, Math.round(9 / (CD.palm || 1)));
-    for (var j = 6; j < NS; j += pstep) {
+    for (var j = 6; CD.palm !== 0 && j < NS; j += pstep) {
       var S2 = SAMP[j];
       var side2 = (j % 18 === 6) ? -1 : 1;
       var sP = (j / NS) * trackLen;
@@ -8144,6 +8160,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var sm = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.7), mat);
       sm.position.set(S4.p.x + S4.n.x * off4, 3.4, S4.p.z + S4.n.z * off4);
       sm.rotation.y = Math.atan2(S4.t.x, S4.t.z) + (side4 > 0 ? -Math.PI / 2 : Math.PI / 2);
+      sm.userData.kerbSign = 1;
       (ADD_TO || scene).add(sm);
       SIGNS.push(sm);
       var post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 6), new THREE.MeshLambertMaterial({ color: 0x5a5f6a }));
@@ -8912,6 +8929,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     hemi.groundColor.setHex(pal.ground);
     hemi.intensity = pal.night ? 0.5 : 0.34;
     if (GROUND) GROUND.material.color.setHex(pal.night ? 0x2b2c30 : 0x8e8a82);
+    try {
+      if (typeof CO !== 'undefined' && CO.i > 0 && !pal.night) {
+        var cg = CO_LIST[CO.i];
+        if (GROUND && cg.ground) GROUND.material.color.setHex(cg.ground);
+        if (ROAD && cg.road) ROAD.material.color.setHex(cg.road);
+      }
+    } catch (eCO3) {}
     if (WINS) WINS.visible = pal.night;
     if (LAMP_GLOW) LAMP_GLOW.visible = pal.lamps > 0.2;
     if (ADGLOW) ADGLOW.material.opacity = pal.night ? 0.55 : 0.0;
@@ -9078,6 +9102,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (player.lat < -lim) { player.lat = -lim; }
 
     player.s += player.spd * dt;
+    try { coTick(); } catch (eCO) {}
     distM += Math.max(0, player.spd) * dt * 0.9;
 
     // fuel + energy
@@ -9233,7 +9258,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
           beep(660, 0.09, 'square', 0.1);
           voiceBlip('hello');
           document.getElementById('objective').classList.remove('hide');
-          document.getElementById('objective').textContent = 'وصّل لـ ' + (f.to || 'العنوان') + ' — ' + f.value + ' ج';
+          document.getElementById('objective').textContent = 'وصّل لـ ' + (f.to || 'العنوان') + ' — ' + coM(f.value);
         }
       } else if (f.state === 'carry') {
         // hide the passenger, show destination ring
@@ -9468,7 +9493,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     elScore.textContent = Math.floor(score);
     moneyShown += (money - moneyShown) * 0.16;
     if (Math.abs(money - moneyShown) < 0.6) moneyShown = money;
-    elMoney.textContent = Math.floor(moneyShown);
+    elMoney.textContent = Math.floor(moneyShown * CUR_RATE);
     elLvl.textContent = level;
     elDist.textContent = Math.floor(distM);
     elStars.textContent = stars;
@@ -9750,7 +9775,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         var b = document.createElement('button');
         b.className = 'pbtn';
         var dis = !a.ok;
-        b.innerHTML = '<span>' + a.t + '</span><b>' + (dis ? '—' : a.c + ' ج') + '</b>';
+        b.innerHTML = '<span>' + a.t + '</span><b>' + (dis ? '—' : coM(a.c)) + '</b>';
         if (dis) b.classList.add('off');
         else if (money < a.c) b.classList.add('poor');
         b.addEventListener('click', function () {
@@ -10431,6 +10456,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   var ADGLOW = null;
   var DISTRICTS = ['شبرا الخيمة', 'المطرية', 'عين شمس', 'المرج', 'الزاوية الحمرا', 'روض الفرج', 'بولاق الدكرور', 'السيدة زينب'];
   function cityDistricts() {
+    if (typeof CO !== 'undefined' && CO && CO.i > 0 && CO_LIST[CO.i] && CO_LIST[CO.i].streets) return CO_LIST[CO.i].streets;
     try {
       if (typeof CITIES_DATA !== 'undefined' && CITIES_DATA[CITY]) {
         var nm = CITIES_DATA[CITY].name;
@@ -10456,6 +10482,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var bx = S.p.x + S.n.x * off, bz = S.p.z + S.n.z * off;
       b.position.set(bx, 5.6, bz);
       b.rotation.y = Math.atan2(S.t.x, S.t.z) + (side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      b.userData.adSign = 1; b.userData.adIdx = i;
       scene.add(b);
       SIGNS.push(b);
       posts.push({ x: bx, y: 2.8, z: bz, sx: 0.22, sy: 5.6, sz: 0.22, ry: 0 });
@@ -10657,6 +10684,223 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
 
   // ---------------- orders, phone, economy ----------------
+
+  // ---------------- countries (travel between countries) ----------------
+  var CO_SIGN_AR = ['بقالة', 'كشري', 'صيدلية', 'موبايلات', 'حلاق', 'فول وطعمية', 'ورشة', 'كافيه', 'عطارة', 'مخبز', 'جزار', 'ملبس'];
+  var CO_SIGN_SA = ['بقالة', 'تمور', 'صيدلية', 'موبايلات', 'حلاق', 'مخبز', 'عطارة', 'قهوة', 'مطعم', 'ورشة', 'ملبس', 'جزار'];
+  var CO_SIGN_AE = ['بقالة', 'صيدلية', 'موبايلات', 'كافيه', 'حلاق', 'عطارة', 'مخبز', 'ملبس', 'مطعم', 'ورشة', 'تمور', 'جزار'];
+  var CO_SIGN_JO = ['بقالة', 'صيدلية', 'موبايلات', 'كافيه', 'حلاق', 'عطارة', 'مخبز', 'ملبس', 'مطعم', 'ورشة', 'حلويات', 'جزار'];
+  var CO_SIGN_TR = ['FIRIN', 'BAKKAL', 'ECZANE', 'KAFE', 'BERBER', 'KEBAP', 'MARKET', 'CAY', 'FIRIN', 'LOKUM', 'SIMIT', 'BAKKAL'];
+  var CO_SIGN_DE = ['BÄCKEREI', 'APOTHEKE', 'DÖNER', 'MARKT', 'FRISEUR', 'CAFÉ', 'KIOSK', 'BÄCKEREI', 'APOTHEKE', 'MARKT', 'DÖNER', 'CAFÉ'];
+  var CO_LIST = [
+    { n: 'مصر', f: 'EG', cur: 'ج.م', rate: 1, fog: 0xc6dae4, tint: 0xffffff, sky: 0xffffff,
+      ground: 0x8e8a82, road: 0xffffff, palm: 1, words: CO_SIGN_AR, amb: 0xffe3bb, sunc: 0xffe0b4, hemi: 0xbfd8ff,
+      scols: ['#c0392b', '#1f6f8b', '#2d7a46', '#8e44ad', '#b9770e', '#1a5276'],
+      cars: [0xd8d8dc, 0x2c3e50, 0xb03a2e, 0x3f6b8a, 0xe6e6e2, 0x7d5a3c],
+      streets: ['الزيتون', 'مدينة نصر', 'شبرا', 'المعادي', 'حلوان', 'الدقي', 'المهندسين', 'عين شمس', 'السيدة زينب', 'بولاق', 'العباسية', 'المرج'],
+      names: ['طارق', 'كريم', 'سعيدة', 'فاطمة', 'نادية', 'مصطفى', 'عم فتحي', 'سلوى'] },
+    { n: 'السعودية', f: 'SA', cur: 'ر.س', rate: 0.35, fog: 0xe8d5a8, tint: 0xffffff, sky: 0xffeec4,
+      ground: 0xc9b088, road: 0xf2ecdf, palm: 1.5, words: CO_SIGN_SA, amb: 0xffcf92, sunc: 0xffd79a, hemi: 0xffe2b0,
+      scols: ['#1f6b3a', '#8a5a1e', '#1a5276', '#7a2f2f', '#2d7a46', '#b9770e'],
+      cars: [0xf2f2f2, 0xe6e2d8, 0x2b2b2b, 0x9aa0a6, 0xc9c2b4, 0x3f4b5a],
+      streets: ['العليا', 'الملز', 'النسيم', 'الروضة', 'السلامة', 'الحمراء', 'الشرفية', 'الفيصلية', 'النزهة', 'العزيزية', 'الخالدية', 'الربوة'],
+      names: ['عبدالله', 'سلطان', 'نورة', 'منى', 'فهد', 'ريم'] },
+    { n: 'الإمارات', f: 'AE', cur: 'د.إ', rate: 0.40, fog: 0xd2e6f7, tint: 0xffffff, sky: 0xf6fbff,
+      ground: 0xd6d0c2, road: 0x9fa7ae, palm: 1.1, words: CO_SIGN_AE, amb: 0xdcefff, sunc: 0xf2f8ff, hemi: 0xcfe8ff,
+      scols: ['#1f4f7a', '#c9a227', '#2d7a46', '#8e44ad', '#1a5276', '#b9770e'],
+      cars: [0xffffff, 0xf4f4f4, 0x14171a, 0xc9ced4, 0x1f4f7a, 0xe8e8e8],
+      streets: ['ديرة', 'بر دبي', 'الكرامة', 'المشرف', 'النهدة', 'القصيص', 'الرفاعة', 'السطوة', 'الخان', 'أبو هيل', 'المنخول', 'البرشاء'],
+      names: ['سعيد', 'خالد', 'شيخة', 'لطيفة', 'ماجد', 'عفراء'] },
+    { n: 'الأردن', f: 'JO', cur: 'د.أ', rate: 0.15, fog: 0xd8cfb6, tint: 0xffffff, sky: 0xfff4d8,
+      ground: 0xc8bda2, road: 0xffffff, palm: 0.4, words: CO_SIGN_JO, amb: 0xffe8c4, sunc: 0xffe6b8, hemi: 0xd8e4ff,
+      scols: ['#7a2f2f', '#1a5276', '#2d7a46', '#8a6d1f', '#4a3b6b', '#b9770e'],
+      cars: [0xe6e6e2, 0x2c3e50, 0x9aa0a6, 0xb03a2e, 0xd8d8dc, 0x555a60],
+      streets: ['العبدلي', 'جبل عمان', 'الشميساني', 'الصويفية', 'وادي السير', 'الجبيهة', 'الزرقاء', 'إربد', 'المفرق', 'الرصيفة', 'تلاع العلي', 'مرج الحمام'],
+      names: ['زيد', 'أحمد', 'رنا', 'هبة', 'معاذ', 'سلمى'] },
+    { n: 'تركيا', f: 'TR', cur: 'ل.ت', rate: 4.5, fog: 0xd9d3c4, tint: 0xffffff, sky: 0xf6efe2,
+      ground: 0x8f8574, road: 0x8e8f93, palm: 0.08, words: CO_SIGN_TR, amb: 0xffcda8, sunc: 0xffcf9e, hemi: 0xffd8c0,
+      scols: ['#b03a2e', '#c0392b', '#e67e22', '#8e2f5a', '#1a5276', '#7a1f2b'],
+      cars: [0xd8d8dc, 0x2c3e50, 0xb03a2e, 0x555a60, 0xe6e6e2, 0x1f4d3a],
+      streets: ['بشكتاش', 'قاضي كوي', 'أوسكودار', 'شيشلي', 'باكير كوي', 'فاتح', 'بي أوغلو', 'أورطاكوي', 'نجاتي بيه', 'مرتر', 'أولوس', 'كاديكوي'],
+      names: ['محمد', 'أمينة', 'يوسف', 'زينب', 'علي', 'فاطمة'] },
+    { n: 'ألمانيا', f: 'DE', cur: 'EUR', rate: 0.18, fog: 0xc2ccd6, tint: 0xffffff, sky: 0xeff3f8,
+      ground: 0x7c817c, road: 0x6d7176, palm: 0, words: CO_SIGN_DE, amb: 0xbfccdb, sunc: 0xdfe9f5, hemi: 0xa8bccf,
+      scols: ['#1b3a5c', '#7a1f2b', '#2b2b2b', '#1f4d3a', '#8a6d1f', '#33404d'],
+      cars: [0xffffff, 0xe8e8e8, 0x2b2b2b, 0x555a60, 0xb0b4b8, 0x1b1b1b],
+      streets: ['ميته', 'كروزبرغ', 'شارلوتنبورغ', 'نويكولن', 'بانكوف', 'فيدينغ', 'ألشتات', 'هايدهاوزن', 'شفابينغ', 'زندلينغ', 'موابيت', 'تيرغارتن'],
+      names: ['أمين', 'لينا', 'عمر', 'ياسمين', 'كريم', 'سارة'] }
+  ];
+  var CO_LATIN = {
+    4: ['TURKCELL', 'ISTANBUL KEBAP', 'ÇAY BAHÇESİ', 'BAKKAL', 'ECZANE', 'FIRIN'],
+    5: ['AL RAYAN GOLD', 'BÄCKEREI', 'DÖNER HAUS', 'APOTHEKE', 'ECKART MARKT', 'FRISEUR']
+  };
+  var CO_DEF = {
+    1: { fLo: 4, fHi: 9, palm: 1.4, cols: [0xe8cf9e, 0xdfc188, 0xd8b878, 0xe6d3a8, 0xc9a870, 0xf0dfb8] },
+    2: { fLo: 11, fHi: 24, palm: 1.0, wLo: 14, wHi: 26, cols: [0xffffff, 0xf2f7fb, 0xdbe9f4, 0xc9dced, 0xeef4f8, 0xe4eef7] },
+    3: { fLo: 3, fHi: 7, palm: 0.5, cols: [0xefe7d2, 0xe6dcc4, 0xf2ecdb, 0xd9cfb6, 0xf6f0e0] },
+    4: { fLo: 4, fHi: 8, palm: 0.1, cols: [0xc06a45, 0xb85f3a, 0xd08a5c, 0xa9563a, 0xd9a071, 0xc9764a] },
+    5: { fLo: 4, fHi: 6, palm: 0, cols: [0x9aa2ab, 0x8b939c, 0xa8b0b8, 0x6f767d, 0xb8bfc6, 0x8a7f74] }
+  };
+  var CO = { i: 0, gateS: 0, signMesh: null, signMesh2: null, prevS: -1, built: false, ready: false };
+  var CUR_SYM = 'ج.م', CUR_RATE = 1;
+  function coC() { return CO_LIST[CO.i] || CO_LIST[0]; }
+  function coM(v) { return Math.round(v * CUR_RATE) + ' ' + CUR_SYM; }
+  function coNames() { var c = coC(); return (CO.i > 0 && c.names) ? c.names : PNAMES; }
+  function coSign() {
+    var c = coC();
+    var cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+    var x = cv.getContext('2d');
+    x.fillStyle = '#0e1a2a'; x.fillRect(0, 0, 512, 128);
+    x.strokeStyle = '#ffd75e'; x.lineWidth = 8; x.strokeRect(6, 6, 500, 116);
+    x.fillStyle = '#ffd75e'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = 'bold 46px Tahoma, Arial';
+    x.fillText('أهلاً في ' + c.n + '  [' + c.f + ']', 256, 68);
+    var t = new THREE.CanvasTexture(cv);
+    if (THREE.sRGBEncoding !== undefined) t.encoding = THREE.sRGBEncoding;
+    t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1;
+    var arr = [CO.signMesh, CO.signMesh2];
+    for (var i = 0; i < arr.length; i++) {
+      if (!arr[i]) continue;
+      var old = arr[i].material.map;
+      arr[i].material.map = t;
+      arr[i].material.needsUpdate = true;
+      if (old && old.dispose) old.dispose();
+    }
+  }
+  function coApply() {
+    var c = coC();
+    CUR_SYM = c.cur; CUR_RATE = c.rate;
+    try {
+      scene.fog.color.setHex(c.fog);
+      if (SKYDOME && SKYDOME.mesh && SKYDOME.mesh.material && SKYDOME.mesh.material.color) SKYDOME.mesh.material.color.setHex(c.sky || 0xffffff);
+      if (sun && sun.color) sun.color.setHex(CO.i === 0 ? 0xffe0b4 : 0xffe8c6);
+      for (var i = 0; i < BLDM.length; i++) { var m = BLDM[i]; if (m && m.material && m.material.color) m.material.color.setHex(c.tint || 0xffffff); }
+    } catch (e) {}
+    try {
+      if (c.amb && amb) amb.color.setHex(c.amb);
+      if (c.sunc && sun) sun.color.setHex(c.sunc);
+      if (c.hemi && hemi) hemi.color.setHex(c.hemi);
+    } catch (eL) {}
+    try { if (GROUND && c.ground) GROUND.material.color.setHex(c.ground); } catch (eG) {}
+    try { if (ROAD && c.road) ROAD.material.color.setHex(c.road); } catch (eR) {}
+    try {
+      if (SIGNS && c.words) {
+        for (var si = 0; si < SIGNS.length; si++) {
+          var sm2 = SIGNS[si];
+          if (!sm2 || !sm2.userData || !sm2.userData.kerbSign || !sm2.material) continue;
+          if (sm2.userData.coSig === CO.i) continue;
+          var t2x = signTexture(c.words[si % c.words.length], c.scols[si % c.scols.length], '#fff6e0');
+          if (sm2.material.map && sm2.material.map.dispose) sm2.material.map.dispose();
+          sm2.material.map = t2x; sm2.material.needsUpdate = true; sm2.userData.coSig = CO.i;
+        }
+      }
+    } catch (eS) {}
+    try {
+      var pk = window.__PARK;
+      if (pk && pk.im && pk.im.instanceColor && c.cars && pk.list) {
+        var arr = pk.im.instanceColor.array, nn = Math.min(pk.list.length, arr.length / 3);
+        for (var ci = 0; ci < nn; ci++) {
+          var cc2 = new THREE.Color(c.cars[ci % c.cars.length]);
+          arr[ci * 3] = cc2.r; arr[ci * 3 + 1] = cc2.g; arr[ci * 3 + 2] = cc2.b;
+        }
+        pk.im.instanceColor.needsUpdate = true;
+      }
+    } catch (eC) {}
+    try { if (PALMS) PALMS.visible = !(c.palm === 0); } catch (eP) {}
+    try {
+      var lat = !!CO_LATIN[CO.i];
+      for (var ai = 0; ai < SIGNS.length; ai++) {
+        var ad = SIGNS[ai];
+        if (!ad || !ad.userData || !ad.userData.adSign || !ad.material) continue;
+        var key = lat ? ('L' + CO.i) : 'A';
+        if (ad.userData.adCo === key) continue;
+        var src = ADS[ad.userData.adIdx % ADS.length];
+        var txt = lat ? CO_LATIN[CO.i][ad.userData.adIdx % CO_LATIN[CO.i].length] : src.t;
+        var bgc = lat ? (CO.i === 5 ? '#1b3a5c' : '#8a1f2b') : src.bg;
+        var fgc = lat ? '#f4f8ff' : src.fg;
+        var nt = signTexture(txt, bgc, fgc);
+        if (ad.material.map && ad.material.map.dispose) ad.material.map.dispose();
+        ad.material.map = nt; ad.material.needsUpdate = true; ad.userData.adCo = key;
+      }
+    } catch (eA) {}
+    try {
+      if (CO.ready && CITY_READY && !CO.rebuilding && typeof buildCity === 'function') {
+        CO.rebuilding = true;
+        var _t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+        var kS = player.s, kLat = player.lat, kSpd = player.spd, kHead = player.heading, kY = TUK ? TUK.position.y : 0;
+        buildCity(CITY);
+        if (typeof cityExtras === 'function') cityExtras(CITY);
+        ADD_TO = null; CITY_BUILT = CITY;
+        player.s = kS; player.lat = kLat; player.spd = kSpd; player.heading = kHead;
+        if (TUK) TUK.position.y = kY;
+        var live = [];
+        for (var s3 = 0; s3 < SIGNS.length; s3++) if (SIGNS[s3] && SIGNS[s3].parent) live.push(SIGNS[s3]);
+        SIGNS = live;
+        CO.rebuilding = false;
+      }
+    } catch (eRB) { CO.rebuilding = false; }
+    try { coSign(); } catch (e1) {}
+    try { refillOrders(); } catch (e2) {}
+    try {
+      if (typeof openPlaceId !== 'undefined' && openPlaceId) {
+        for (var pi2 = 0; pi2 < PLACES.length; pi2++) if (PLACES[pi2].id === openPlaceId) { openPlace(PLACES[pi2]); break; }
+      }
+    } catch (e3) {}
+  }
+  function coTravel(dir) {
+    CO.i = (CO.i + dir + CO_LIST.length) % CO_LIST.length;
+    coApply();
+    var c = coC();
+    toast('دخلت ' + c.n + '  [' + c.f + ']', '#ffe57a');
+    beep(680, 0.09, 'square', 0.06);
+  }
+  function coTick() {
+    if (!CO.ready || !CO.gateS) return;
+    var s = player.s, p = CO.prevS;
+    if (p < 0) { CO.prevS = s; return; }
+    var g = CO.gateS, crossed = 0;
+    if (p < g && s >= g && (s - p) < trackLen * 0.4) crossed = 1;
+    else if (p > g && s <= g && (p - s) < trackLen * 0.4) crossed = -1;
+    CO.prevS = s;
+    if (crossed) coTravel(crossed);
+  }
+  function coBuildGate() {
+    if (CO.built) return;
+    var L = trackLen;
+    if (!L) return;
+    CO.built = true;
+    var s = L * 0.5;
+    CO.gateS = s;
+    var pr = posAt(s, 0);
+    var hw = CFG.roadW / 2 + CFG.kerbW + 1.0;
+    var pm = new THREE.MeshLambertMaterial({ color: 0xe6e0d2 });
+    var pm2 = new THREE.MeshLambertMaterial({ color: 0x2b2f36 });
+    var ay = Math.atan2(pr.nrm.x, pr.nrm.z);
+    for (var sd = -1; sd <= 1; sd += 2) {
+      var pil = new THREE.Mesh(new THREE.BoxGeometry(1.0, 7.6, 1.0), pm);
+      pil.position.set(pr.pos.x + pr.nrm.x * hw * sd, 3.8, pr.pos.z + pr.nrm.z * hw * sd);
+      pil.castShadow = true;
+      scene.add(pil);
+      var cap = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.42, 1.5), pm2);
+      cap.position.set(pil.position.x, 7.75, pil.position.z);
+      scene.add(cap);
+    }
+    var beam = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.3, hw * 2 + 1.4), pm2);
+    beam.position.set(pr.pos.x, 6.7, pr.pos.z);
+    beam.rotation.y = ay;
+    scene.add(beam);
+    var pgeo = new THREE.PlaneGeometry(hw * 2 - 0.5, 1.9);
+    CO.signMesh = new THREE.Mesh(pgeo, new THREE.MeshBasicMaterial({ map: null }));
+    CO.signMesh.position.set(pr.pos.x - pr.tan.x * 0.40, 6.7, pr.pos.z - pr.tan.z * 0.40);
+    CO.signMesh.rotation.y = Math.atan2(-pr.tan.x, -pr.tan.z);
+    scene.add(CO.signMesh);
+    CO.signMesh2 = new THREE.Mesh(pgeo, new THREE.MeshBasicMaterial({ map: null }));
+    CO.signMesh2.position.set(pr.pos.x + pr.tan.x * 0.40, 6.7, pr.pos.z + pr.tan.z * 0.40);
+    CO.signMesh2.rotation.y = Math.atan2(pr.tan.x, pr.tan.z);
+    scene.add(CO.signMesh2);
+    CO.ready = true;
+    coApply();
+  }
   var PNAMES = ['عم صابر', 'حسنين', 'أم خيرية', 'شعبان', 'مصطفى', 'سيدة', 'أبو ضحكة', 'كريم', 'نادية', 'عم فتحي',
     'هدى', 'رجب', 'سلمى', 'أيمن', 'فاطمة', 'عبدو', 'الشيخ حامد', 'منى', 'طارق', 'زينب'];
   var ORDERS = [], ACTIVE = null, gameMin = 17 * 60, moneyShown = 0, ratingSum = 0, ratingN = 0, orderSeq = 0;
@@ -10675,7 +10919,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var fare = Math.round(d * 0.05 + rndi(5, 14));
     return {
       id: ++orderSeq,
-      name: PNAMES[Math.floor(Math.random() * PNAMES.length)],
+      name: (function () { var a = coNames(); return a[Math.floor(Math.random() * a.length)]; })(),
       from: DL[fi], to: DL[ti],
       dist: d, fare: fare,
       s: (player.s + rndi(60, 200)) % trackLen
@@ -10702,7 +10946,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var box = document.createElement('div');
       box.className = 'ord act';
       var rest = Math.round(Math.abs(((ACTIVE.state === 'wait' ? ACTIVE.s : ACTIVE.destS) - player.s + trackLen * 1.5) % trackLen - trackLen * 0.5));
-      box.innerHTML = '<div class="ordTop"><b>' + ACTIVE.name + '</b><span>' + ACTIVE.value + ' ج</span></div>' +
+      box.innerHTML = '<div class="ordTop"><b>' + ACTIVE.name + '</b><span>' + coM(ACTIVE.value) +
         '<div class="ordSub">' + ACTIVE.from + ' ← ' + ACTIVE.to + '</div>' +
         '<div class="ordMeta">' + (ACTIVE.state === 'wait' ? 'روح للزبون' : 'وصّله للعنوان') + ' · باقي ' + rest + ' م</div>';
       phoneListEl.appendChild(box);
@@ -10712,7 +10956,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
           var o = ORDERS[i];
           var card = document.createElement('div');
           card.className = 'ord';
-          card.innerHTML = '<div class="ordTop"><b>' + o.name + '</b><span>' + o.fare + ' ج</span></div>' +
+          card.innerHTML = '<div class="ordTop"><b>' + o.name + '</b><span>' + coM(o.fare) +
             '<div class="ordSub">' + o.from + ' ← ' + o.to + '</div>' +
             '<div class="ordMeta">' + o.dist + ' م · بنزين حوالي ' + Math.max(1, Math.round(o.dist / 260)) + ' لتر</div>';
           var btn = document.createElement('button');
@@ -10793,7 +11037,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     ACTIVE = f;
     ORDERS.splice(i, 1);
     closePhone();
-    toast('مشوار لـ ' + o.to + ' — ' + o.fare + ' ج', '#8ef0c0');
+    toast('مشوار لـ ' + o.to + ' — ' + coM(o.fare), '#8ef0c0');
     f.tone = 122 + ((i * 41) % 78);
     setTimeout(function () { speakLine('pick', f.tone, f.name); }, 420);
     beep(720, 0.07, 'square', 0.09);
@@ -10810,7 +11054,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     stars = clamp(Math.round(ratingSum / ratingN), 1, 5);
     var starTxt = '';
     for (var i = 0; i < tripStars; i++) starTxt += '★';
-    toast('+' + f.value + ' ج ' + starTxt, '#ffe57a');
+    toast('+' + coM(f.value) + starTxt, '#ffe57a');
     beep(880, 0.11, 'square', 0.11);
     ching();
     setTimeout(function () { voiceBlip('thanks'); }, 160);
@@ -11153,7 +11397,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   function pauseGame() {
     if (state !== 'play') return;
     state = 'pause'; gas = false; brake = false;
-    document.getElementById('pStats').textContent = 'النقاط ' + Math.floor(score) + ' · الفلوس ' + Math.floor(money) + ' ج';
+    document.getElementById('pStats').textContent = 'النقاط ' + Math.floor(score) + ' · الفلوس ' + coM(money);
     show('pause');
   }
   function resumeGame() { if (state !== 'pause') return; state = 'play'; show(''); }
@@ -11432,7 +11676,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       }
     }
   });
-  function initCityWorld() { buildCity(CITY); cityExtras(CITY); ADD_TO = null; CITY_BUILT = CITY; CITY_READY = true; }
+  function initCityWorld() { buildCity(CITY); cityExtras(CITY); ADD_TO = null; CITY_BUILT = CITY; CITY_READY = true; try { coBuildGate(); } catch (eCO2) {} }
   if (window.GLB2 && THREE.GLTFLoader) loadModels(function () { initCityWorld(); }); else initCityWorld();
   buildTuk();
   buildTraffic();
@@ -11467,6 +11711,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     acceptOrder(0);
     if (ACTIVE) { player.s = (ACTIVE.s - 6 + trackLen) % trackLen; player.lat = ACTIVE.lat; player.spd = 0; gas = false; player.heading = 0; }
   }, 900);
+  if (/[?&]cotrip=(\d)/.test(q)) { (function () {
+    var nTrip = parseInt(RegExp.$1, 10), k = 0;
+    var iv = setInterval(function () {
+      if (k >= nTrip) { clearInterval(iv); try { console.log('COTRIP done mem=' + (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1) + 'MB'); } catch (e0) {} return; }
+      k++;
+      try { coTravel(1); } catch (e1) {}
+    }, 900);
+  })(); }
   if (/[?&]up=(\d)/.test(q)) { var upN = parseInt(RegExp.$1, 10);
     setTimeout(function () { engineLvl = Math.min(3, upN); capLvl = Math.min(3, upN); applyUpgrades(); }, 1600); }
   if (/[?&]ringshow=1/.test(q)) setTimeout(function () {
@@ -11508,6 +11760,15 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }, 400);
   }
   if (/[?&]foot=1/.test(q)) setTimeout(function () { if (!ON_FOOT) toggleFoot(); }, 800);
+  var _coc = /[?&]country=(\d+)/.exec(q);
+  if (_coc) setTimeout(function () { CO.i = parseInt(_coc[1], 10) % CO_LIST.length; coApply(); }, 1500);
+  if (/[?&]gate=1/.test(q)) setTimeout(function () {
+    if (!CO.gateS) return;
+    var _hold = setInterval(function () {
+      player.s = (CO.gateS - 24 + trackLen) % trackLen; player.lat = 0; player.spd = 0; CO.prevS = player.s;
+    }, 40);
+    setTimeout(function () { clearInterval(_hold); }, 90000);
+  }, 1500);
   if (/[?&]at=bump/.test(q)) setTimeout(function () { player.s = (BUMPS[0] - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
   if (/[?&]at=light/.test(q)) setTimeout(function () { player.s = (LIGHTS[0].s - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
   if (/[?&]cam=front/.test(q)) setTimeout(function () { CAMMODE = 'front'; player.spd = 0; gas = false; }, 1600);
@@ -11684,6 +11945,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797561957 545104 -->
+<!-- build 1797563722 430399 -->
 </body>
 </html>
