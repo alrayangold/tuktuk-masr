@@ -10297,6 +10297,17 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   ];
   var ADGLOW = null;
   var DISTRICTS = ['شبرا الخيمة', 'المطرية', 'عين شمس', 'المرج', 'الزاوية الحمرا', 'روض الفرج', 'بولاق الدكرور', 'السيدة زينب'];
+  function cityDistricts() {
+    try {
+      if (typeof CITIES_DATA !== 'undefined' && CITIES_DATA[CITY]) {
+        var nm = CITIES_DATA[CITY].name;
+        var arr = (typeof PLACES_DATA !== 'undefined' && PLACES_DATA) ? PLACES_DATA[nm] : null;
+        if (arr && arr.length >= 4) return arr;
+        if (nm) return [nm, CITIES_DATA[CITY].district || nm, nm + ' الجديدة', nm + ' القبلية'];
+      }
+    } catch (e) {}
+    return DISTRICTS;
+  }
   var GLOWQ = [];
   function buildAds() {
     var half = CFG.roadW / 2 + CFG.kerbW + CFG.walkW;
@@ -10335,12 +10346,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       posts.push({ x: bx + S.t.x * 3.2, y: 2.8, z: bz + S.t.z * 3.2, sx: 0.22, sy: 5.6, sz: 0.22, ry: 0 });
       posts.push({ x: bx - S.t.x * 3.2, y: 2.8, z: bz - S.t.z * 3.2, sx: 0.22, sy: 5.6, sz: 0.22, ry: 0 });
     }
-    for (var d = 0; d < DISTRICTS.length; d++) {
-      var idx2 = Math.floor((d + 0.25) * NS / DISTRICTS.length);
+    var DLIST = cityDistricts();
+    for (var d = 0; d < DLIST.length; d++) {
+      var idx2 = Math.floor((d + 0.25) * NS / DLIST.length);
       var S2 = SAMP[idx2];
       var side2 = (d % 2 === 0) ? 1 : -1;
       var off2 = side2 * (half - 1.0);
-      var tex2 = signTexture(DISTRICTS[d], '#12562f', '#f4fff8');
+      var tex2 = signTexture(DLIST[d], '#12562f', '#f4fff8');
       var sm = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.6), new THREE.MeshBasicMaterial({ map: tex2 }));
       sm.position.set(S2.p.x + S2.n.x * off2, 3.5, S2.p.z + S2.n.z * off2);
       sm.rotation.y = Math.atan2(S2.t.x, S2.t.z) + (side2 > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -10523,14 +10535,15 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
   }
   function makeOffer() {
-    var fi = Math.floor(Math.random() * DISTRICTS.length);
-    var ti = (fi + 1 + Math.floor(Math.random() * (DISTRICTS.length - 1))) % DISTRICTS.length;
+    var DL = cityDistricts();
+    var fi = Math.floor(Math.random() * DL.length);
+    var ti = (fi + 1 + Math.floor(Math.random() * (DL.length - 1))) % DL.length;
     var d = rndi(240, 820);
     var fare = Math.round(d * 0.05 + rndi(5, 14));
     return {
       id: ++orderSeq,
       name: PNAMES[Math.floor(Math.random() * PNAMES.length)],
-      from: DISTRICTS[fi], to: DISTRICTS[ti],
+      from: DL[fi], to: DL[ti],
       dist: d, fare: fare,
       s: (player.s + rndi(60, 200)) % trackLen
     };
@@ -10917,7 +10930,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   } catch (e) {}
   function applyCity(id) {
     CITY = id; store.set('city', String(id));
-    if (CITY_READY && CITY_BUILT !== id) { buildCity(id); cityExtras(id); ADD_TO = null; CITY_BUILT = id; }
+    if (CITY_READY && CITY_BUILT !== id) { buildCity(id); cityExtras(id); ADD_TO = null; CITY_BUILT = id;
+      try { if (typeof refillOrders === 'function') { ORDERS = []; for (var _oi = 0; _oi < 3; _oi++) ORDERS.push(makeOffer()); } } catch (e) {} }
     var pal = CITY_PAL[id] || CITY_PAL[0];
     var sea = !!(GOV[id] && GOV[id].sea), warm = (id === 1);
     if (SEA) { SEA.visible = sea; SEA.material.color.setHex(id === 2 ? 0x1a86b4 : id === 3 ? 0x2b7f6b : id === 4 ? 0x277f95 : id === 6 ? 0x2f6f8c : 0x14b3c6); }
@@ -11533,6 +11547,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797560575 618625 -->
+<!-- build 1797560768 809371 -->
 </body>
 </html>
