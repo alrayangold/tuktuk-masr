@@ -9595,10 +9595,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       beam.position.set(pl.side > 0 ? -2 : 2, 6, 0);
       g.add(beam);
       // paved forecourt apron between the pavement and the building
-      var fcSide = pl.side > 0 ? -1 : 1;
+      var fcSide = pl.side > 0 ? 1 : -1;
       var fc = new THREE.Mesh(new THREE.PlaneGeometry(11, 23), FORECOURT_MAT);
       fc.rotation.x = -Math.PI / 2;
-      fc.position.set(fcSide * 5.6, 0.19, 0);
+      fc.position.set(fcSide * 5.6, 0.25, 0);
       fc.receiveShadow = true;
       g.add(fc);
       // floor ring on the road side
@@ -11468,3 +11468,5 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 </script>
 </body>
 </html>
+
+<!-- build 1797558349 -->
