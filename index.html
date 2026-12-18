@@ -9773,8 +9773,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       if (b.RightUpLeg) b.RightUpLeg.rotation.x = -1.45;
       if (b.RightLeg) b.RightLeg.rotation.x = 1.35;
       if (b.Spine) b.Spine.rotation.x = 0.10;
-      if (openPlaceId) setTimeout(function () { closePlace(); }, 60);
-      toast('قاعد على الكرسي — دوس على القهوة تاني لو عايز تطلب', '#8ef0c0');
+      if (pl && pl.id === 'cafe') setTimeout(function () { try { openPlace(pl); } catch (e) {} }, 140);
+      else if (openPlaceId) setTimeout(function () { closePlace(); }, 60);
+      toast('قاعد على الكرسي — اطلب من القايمة اللي قدامك', '#8ef0c0');
     } else {
       var ks = ['LeftUpLeg', 'LeftLeg', 'RightUpLeg', 'RightLeg', 'Spine'];
       for (var i = 0; i < ks.length; i++) if (b[ks[i]]) b[ks[i]].rotation.x = 0;
@@ -11532,7 +11533,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797560394 -->
-<!-- build 1797560410 406036 -->
+<!-- build 1797560575 618625 -->
 </body>
 </html>
