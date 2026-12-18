@@ -3777,6 +3777,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
             if (gd.e) energy = Math.min(100, energy + gd.e);
             if (gd.sc) score += gd.sc;
             toast('اشتريت ' + gd.n, '#8ef0c0');
+            vendorSay(pl.id);
           } });
         })(pl.goods[gi]);
       }
@@ -3876,6 +3877,122 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var wantLat = (player.dir < 0 ? 1 : -1) * Math.max(2.4, Math.min(3.6, Math.abs(player.lat) || 2.4));
     LANE_T = wantLat;
     toast(player.dir < 0 ? 'لفيت ١٨٠ — ماشي في الاتجاه التاني' : 'لفيت ١٨٠ — راجع للاتجاه الأول', '#8fd3a0');
+  }
+  // ---------------- radio ----------------
+  var RADIO = { on: false, el: null, pl: [], i: 0, host: 0, ad: 0 };
+  var RADIO_LINES = {
+    host: ['معاك راديو الريان… الساعة ستة والمشوار بدأ', 'رايح فين يا معلم؟ الريان معاك', 'إحنا معاك من أول الشارع لآخره', 'خد بالك من المطبات… وربنا يستر طريقك', 'الساعة بقت تسعة… والشارع لسه صاحي'],
+    ad: ['توك توك الريان… أمك اللي جايباهالك', 'من غير ما تتعب… وصلنا', 'كل حاجة عند الحاج ريان', 'وكالة الريان جولد بلس… الثقة والسرعة', 'مشوارك علينا… والدفع على راحتك'],
+    jingle: ['ريان… ريان… توك توك ريان', 'الريان جولد بلس', 'يلا بينا… يلا بينا']
+  };
+  function radioFiles(prefix) {
+    var A = window.AUDIO_V2 || {}, out = [];
+    Object.keys(A).forEach(function (k) { if (k.indexOf('v_' + prefix) === 0) out.push(k); });
+    out.sort();
+    return out;
+  }
+  function radioSave() { try { localStorage.setItem('rayan_radio', RADIO.on ? '1' : '0'); } catch (eR1) {} }
+  function radioPlayNext() {
+    var A = window.AUDIO_V2 || {};
+    if (!RADIO.on) return;
+    var hosts = radioFiles('radio_host_'), ads = radioFiles('radio_ad_'), jg = radioFiles('radio_jingle_');
+    var kind, key, line;
+    var step = RADIO.i % 5;
+    if (step === 0 && hosts.length) { kind = 'host'; key = hosts[RADIO.host++ % hosts.length]; line = RADIO_LINES.host[(RADIO.host - 1) % RADIO_LINES.host.length]; }
+    else if (step === 2 && ads.length) { kind = 'ad'; key = ads[RADIO.ad++ % ads.length]; line = RADIO_LINES.ad[(RADIO.ad - 1) % RADIO_LINES.ad.length]; }
+    else if (step === 4 && jg.length) { kind = 'jingle'; key = jg[RADIO.i % jg.length]; line = RADIO_LINES.jingle[RADIO.i % RADIO_LINES.jingle.length]; }
+    else { kind = 'music'; key = null; }
+    RADIO.i++;
+    var el = RADIO.el || new Audio();
+    RADIO.el = el;
+    el.onended = function () { if (RADIO.on) setTimeout(radioPlayNext, 400); };
+    if (kind === 'music') {
+      if (!A.music) { setTimeout(radioPlayNext, 600); return; }
+      el.src = A.music; el.loop = false; el.volume = 0.34;
+    } else {
+      el.src = A[key] || ''; el.loop = false; el.volume = 0.85;
+      if (!A[key]) { setTimeout(radioPlayNext, 500); return; }
+      try { toast('📻 ' + line, '#ffd166'); } catch (eR2) {}
+    }
+    try { el.play().catch(function () { setTimeout(function () { try { el.play().catch(function () {}); } catch (eR3) {} }, 700); }); } catch (eR4) {}
+  }
+  function radioToggle() {
+    RADIO.on = !RADIO.on;
+    if (RADIO.on) { RADIO.i = 0; radioPlayNext(); }
+    else if (RADIO.el) { try { RADIO.el.pause(); } catch (eR5) {} }
+    if (RADIO_BTN) { RADIO_BTN.textContent = RADIO.on ? '📻' : '🔇'; RADIO_BTN.style.background = RADIO.on ? '#f5bb1e' : '#3a3a3a'; RADIO_BTN.style.color = RADIO.on ? '#161616' : '#ddd'; }
+    radioSave();
+  }
+  function radioNextStation() {
+    if (!RADIO.on) { radioToggle(); return; }
+    RADIO.i = (RADIO.i + 1) % 5; RADIO.host++; RADIO.ad++;
+    if (RADIO.el) { try { RADIO.el.pause(); } catch (eR6) {} }
+    radioPlayNext();
+    try { toast('📻 محطة تانية', '#ffd166'); } catch (eR7) {}
+  }
+  var VENDOR_KIND = { kiosk: 'kiosk', cafe: 'cafe', groc: 'greengrocer', fruits: 'greengrocer', produce: 'greengrocer',
+                      hardware: 'blacksmith', tailor: 'tailor', juice: 'juice' };
+  var VENDOR_TEXT = {
+    greengrocer: ['أهلاً يا معلم… عايز إيه النهاردة؟', 'الطماطم حلوة النهاردة… بكام يا معلّم؟', 'اتفضل… ربنا يبارك'],
+    juice: ['قصب ساقع… على طول', 'كوباية ولا اتنين يا معلم؟', 'اتفضل… هني وشفا'],
+    tailor: ['إيه الأخبار يا معلم… عايز تفصيل؟', 'القماش ده وارد… وشغل نضيف', 'تمام… هيكون جاهز بكرة'],
+    blacksmith: ['حدادة وسلاح… اتفضل', 'ده شغل عمر… مش شغل يوم'],
+    fruit: ['مانجة حلوة… تفاحة سكرة', 'الكيلو بكام يا معلّم؟'],
+    kiosk: ['أهلاً… عايز إيه؟', 'عندي كل حاجة… من الولاعة للشيبسي'],
+    cafe: ['قعدة هادية… وشاي بالنعناع', 'اتفضل اقعد… الطلب إيه؟'],
+    butcher: ['لحمة نضيفة… على الله', 'اتفضل يا معلم… ربنا يبارك']
+  };
+  var VENDOR_EL = null;
+  function vendorSay(placeId) {
+    var kind = VENDOR_KIND[placeId];
+    if (!kind) return;
+    var A = window.AUDIO_V2 || {};
+    var files = [];
+    Object.keys(A).forEach(function (k) { if (k.indexOf('v_vendor_' + kind + '_') === 0) files.push(k); });
+    files.sort();
+    var lines = VENDOR_TEXT[kind] || [];
+    var idx = Math.floor(Math.random() * Math.max(1, lines.length));
+    if (files.length) {
+      var key = files[Math.floor(Math.random() * files.length)];
+      try {
+        if (!VENDOR_EL) VENDOR_EL = new Audio();
+        VENDOR_EL.src = A[key]; VENDOR_EL.volume = 0.9;
+        VENDOR_EL.play().catch(function () {});
+      } catch (eV1) {}
+    }
+    if (lines.length) { try { toast('🗣️ ' + lines[idx % lines.length], '#bfe8ff'); } catch (eV2) {} }
+  }
+  var FIGHT_LINES = ['إيه ده يا عم! عينك فين؟', 'هتكسّرلي رجليا؟', 'انزل هنا… تعال', 'يا ابن اللذينة… خلي بالك', 'انت ماشي على عماك ولا إيه؟'];
+  var FIGHT_EL = null;
+  function pedFight() {
+    var A = window.AUDIO_V2 || {};
+    var files = [];
+    Object.keys(A).forEach(function (k) { if (k.indexOf('v_fight_') === 0) files.push(k); });
+    files.sort();
+    if (files.length) {
+      try {
+        if (!FIGHT_EL) FIGHT_EL = new Audio();
+        FIGHT_EL.src = A[files[Math.floor(Math.random() * files.length)]];
+        FIGHT_EL.volume = 0.95;
+        FIGHT_EL.play().catch(function () {});
+      } catch (eF1) {}
+    }
+    try { toast('🗯️ ' + FIGHT_LINES[Math.floor(Math.random() * FIGHT_LINES.length)], '#ff9a6a'); } catch (eF2) {}
+  }
+  var RADIO_BTN = null, RADIO_NEXT = null;
+  function initRadioUI() {
+    if (RADIO_BTN) return;
+    RADIO_BTN = document.createElement('button');
+    RADIO_BTN.id = 'radioBtn'; RADIO_BTN.textContent = '🔇';
+    RADIO_BTN.style.cssText = 'position:fixed;left:10px;bottom:calc(30% + env(safe-area-inset-bottom, 0px) + 10px);z-index:60;width:52px;height:44px;border-radius:13px;border:0;background:#3a3a3a;color:#ddd;font:700 18px system-ui,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.4)';
+    RADIO_BTN.onclick = function (e) { e.preventDefault(); radioToggle(); };
+    document.body.appendChild(RADIO_BTN);
+    RADIO_NEXT = document.createElement('button');
+    RADIO_NEXT.id = 'radioNext'; RADIO_NEXT.textContent = '⏭';
+    RADIO_NEXT.style.cssText = 'position:fixed;left:68px;bottom:calc(30% + env(safe-area-inset-bottom, 0px) + 10px);z-index:60;width:40px;height:44px;border-radius:13px;border:0;background:#2f6f8f;color:#fff;font:700 16px system-ui,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.4)';
+    RADIO_NEXT.onclick = function (e) { e.preventDefault(); radioNextStation(); };
+    document.body.appendChild(RADIO_NEXT);
+    try { if (localStorage.getItem('rayan_radio') === '1') { RADIO.on = true; RADIO_BTN.textContent = '📻'; RADIO_BTN.style.background = '#f5bb1e'; RADIO_BTN.style.color = '#161616'; radioPlayNext(); } } catch (eR8) {}
   }
   function initFootUI() {
     if (FOOT_BTN) return;
@@ -4147,6 +4264,70 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     bx(0.36, 0.10, 0.03, 0, 0.56, -0.185);
     return gr;
   }
+  function stripGroundPlate() {
+    var meshes = 0, removed = 0;
+    scene.traverse(function (o) {
+      if (!o.isMesh || o.isInstancedMesh || !o.geometry) return;
+      var g = o.geometry, pa = g.attributes.position;
+      if (!pa) return;
+      g.computeBoundingBox();
+      var bb = g.boundingBox; if (!bb) return;
+      var w = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
+      var flat0 = 0;
+      for (var vv = 0; vv < pa.count; vv++) { if (Math.abs(pa.getY(vv)) < 0.02) flat0++; }
+      if (flat0 < 2000) return;
+      var idx = g.index ? g.index.array : null;
+      var triCount = idx ? idx.length / 3 : Math.floor(pa.count / 3);
+      var keepTri = [];
+      for (var t = 0; t < triCount; t++) {
+        var a = idx ? idx[t * 3] : t * 3, b = idx ? idx[t * 3 + 1] : t * 3 + 1, c = idx ? idx[t * 3 + 2] : t * 3 + 2;
+        if (pa.getY(a) < 0.02 && pa.getY(b) < 0.02 && pa.getY(c) < 0.02) continue;
+        keepTri.push(a, b, c);
+      }
+      if (keepTri.length === triCount * 3) return;
+      var ng = new THREE.BufferGeometry();
+      ['position', 'normal', 'uv', 'color'].forEach(function (nm) {
+        var at = g.attributes[nm]; if (!at) return;
+        var n = at.itemSize, arr = new Float32Array(keepTri.length * n);
+        for (var k = 0; k < keepTri.length; k++) {
+          var s0 = keepTri[k] * n;
+          for (var j = 0; j < n; j++) arr[k * n + j] = at.array[s0 + j];
+        }
+        ng.setAttribute(nm, new THREE.BufferAttribute(arr, n));
+      });
+      o.geometry = ng;
+      meshes++;
+      removed += triCount - keepTri.length / 3;
+    });
+    console.log('PLATESTRIP meshes=' + meshes + ' trisRemoved=' + removed);
+  }
+  function addStreetPropsHD() {
+    var PROP_H = { painted_wooden_bench: 0.45, modular_street_seating: 0.45, planter_box_01: 0.55,
+                   planter_box_02: 0.6, planter_pot_clay: 0.62, ceramic_pot: 0.5, plastic_crate_01: 0.4,
+                   plastic_crate_02: 0.4, old_tyre: 0.65, cardboard_box_01: 0.42, barrel_03: 0.9,
+                   metal_stool_01: 0.45, street_lamp_01: 3.2, potted_plant_01: 0.9, pot_enamel_01: 0.4,
+                   folding_wooden_stool: 0.45, brass_pot_01: 0.45, power_box_01: 0.9 };
+    var NAMES = Object.keys(PROP_H);
+    var left = NAMES.length, done = 0;
+    NAMES.forEach(function (nm) { loadHDModel(nm, function () { if (--left === 0) place(); }); });
+    function place() {
+      var seeded = function (n) { var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+      var k = 0;
+      for (var i = 0; i < PLACES.length; i++) {
+        var pl = PLACES[i];
+        if (!pl.mesh) continue;
+        var nm1 = NAMES[Math.floor(seeded(i * 3 + 1) * NAMES.length)];
+        var nm2 = NAMES[Math.floor(seeded(i * 7 + 5) * NAMES.length)];
+        var side = (i % 2) ? 1 : -1;
+        var x1 = side * (2.9 + seeded(i * 11) * 0.9), z1 = 4.4 + seeded(i * 13) * 3.4;
+        var x2 = -side * (2.9 + seeded(i * 17) * 0.9), z2 = 4.0 + seeded(i * 19) * 3.8;
+        if (putHD(nm1, pl.mesh, x1, 0.02, z1, PROP_H[nm1] || 0.6, seeded(i * 23) * 6.28)) done++;
+        if (putHD(nm2, pl.mesh, x2, 0.02, z2, PROP_H[nm2] || 0.6, seeded(i * 29) * 6.28)) done++;
+        k++;
+      }
+      try { console.log('STREETPROPS places=' + k + ' placed=' + done); } catch (eSP) {}
+    }
+  }
   function addCafeProps() {
     var names = ['planter_pot_clay', 'metal_trash_can', 'Barrel_01', 'cardboard_box_01', 'painted_wooden_bench', 'metal_stool_01'];
     var left = names.length, any = false;
@@ -4268,7 +4449,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       CAFE_SIT = { p: wp, face: Math.atan2(wq.x - wp.x, wq.z - wp.z), cam: wc, pl: pl };
     }
   }
-  try { addCafeProps(); } catch (eCP) {}
+  try { addCafeProps();
+  setTimeout(function(){ try { stripGroundPlate(); } catch(eGS){ console.log('PLATESTRIP err '+eGS.message); } }, 1800);
+  setTimeout(function(){ try { if (!/[?&]noprops=1/.test(location.search)) addStreetPropsHD(); } catch(eSP0){ console.log("STREETPROPS err "+eSP0.message); } }, 2600); } catch (eCP) {}
   setTimeout(function () {
     var NEW = [['WoodenTable_01', 0.0, 0.02, 5.35, 0.74, 0.0],
                ['WoodenChair_01', -1.05, 0.02, 5.35, 0.95, 1.57],
@@ -4571,6 +4754,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
           damage += 1;
           score = Math.max(0, score - 70);
           toast('خدت واحد! خلي بالك', '#ff8a6a');
+          pedFight();
           beep(150, 0.22, 'sawtooth', 0.13);
           if (vibOn && navigator.vibrate) { try { navigator.vibrate(90); } catch (e) {} }
         } else {
@@ -6210,6 +6394,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   buildSky();
   buildDust();
   initFootUI();
+  initRadioUI();
   setTimeout(function () { if (FOOT_BTN && state === 'play' && !openPlaceId) FOOT_BTN.style.display = 'block'; }, 1600);
   placeLayout();
   loadHuman();
