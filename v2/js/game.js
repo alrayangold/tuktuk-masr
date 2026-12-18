@@ -685,6 +685,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   var TEX_FACADE = (window.TEX2 && TEX2.brick)
     ? [tex2('brick', 2.1), tex2('plaster', 1.15), tex2('tile', 1.5), tex2('mud', 1.15)]
     : [wallTex(0), wallTex(1), wallTex(2), wallTex(1)];
+  (function () {
+    if (!window.TEX2) return;
+    var extra = [];
+    ['hd1', 'hd2', 'hd3', 'hd4', 'hd5', 'hd6', 'hd7', 'hd8'].forEach(function (k) {
+      if (TEX2[k]) extra.push(tex2(k, 1.1));
+    });
+    if (extra.length) TEX_FACADE = TEX_FACADE.concat(extra);
+  })();
   var TEX_FACADE_OLD = (window.TEXB64 && TEXB64.facA)
     ? [photoTex('facA'), photoTex('facB'), photoTex('facC'), photoTex('facD')]
     : [facadeTex(0), facadeTex(1), facadeTex(2), facadeTex(3)];
@@ -1252,8 +1260,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), pots, true, false);
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), plinths, true, false);
     // buildings split into 4 facade-texture buckets (4 draw calls total)
-    var buckets = [[], [], [], []];
-    for (var bi = 0; bi < blds.length; bi++) buckets[bi % 4].push(blds[bi]);
+    var NB = TEX_FACADE.length || 4, buckets = [];
+    for (var bz = 0; bz < NB; bz++) buckets.push([]);
+    for (var bi = 0; bi < blds.length; bi++) buckets[bi % NB].push(blds[bi]);
     function mergeBuildings(list, tex) {
       var pos = [], nor = [], uvs = [], cols = [];
       var base = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
@@ -1291,7 +1300,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       bm.receiveShadow = true;
       return bm;
     }
-    for (var bk = 0; bk < 4; bk++) {
+    for (var bk = 0; bk < NB; bk++) {
       var bmesh = mergeBuildings(buckets[bk], TEX_FACADE[bk]);
       (ADD_TO || scene).add(bmesh);
       BLDM.push(bmesh);
