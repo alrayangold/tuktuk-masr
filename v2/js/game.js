@@ -53,6 +53,81 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   var score = 0, money = 0, stars = 0, faresDone = 0, level = 1, damage = 0;
   var best = parseInt(store.get('best', '0'), 10) || 0;
   var speed = 0, distM = 0;
+
+  // ---------------- v2 audio (real files, streamed) ----------------
+  var V2A = { ctx: null, engSrc: null, engGain: null, ambSrc: null, ambGain: null, crowdGain: null, buf: {}, ready: false, starting: false, stepT: 0, lastSpd: 0 };
+  function v2AudioStart() {
+    if (V2A.ready || V2A.starting) return;
+    var src = window.AUDIO_V2 || {};
+    if (!src.engine && !src.crowd && !src.steps) return;
+    V2A.starting = true;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = new AC();
+    V2A.ctx = ctx;
+    var keys = Object.keys(src), left = keys.length;
+    keys.forEach(function (k) {
+      fetch(src[k]).then(function (r) { return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
+        .then(function (buf) { V2A.buf[k] = buf; })
+        .catch(function () {})
+        .then(function () { if (--left === 0) v2AudioWire(); });
+    });
+  }
+  function v2AudioWire() {
+    var ctx = V2A.ctx, B = V2A.buf;
+    if (!ctx) return;
+    if (B.engine) {
+      var es = ctx.createBufferSource();
+      es.buffer = B.engine; es.loop = true;
+      var eg = ctx.createGain(); eg.gain.value = 0.0;
+      es.connect(eg); eg.connect(ctx.destination); es.start(0);
+      V2A.engSrc = es; V2A.engGain = eg;
+    }
+    if (B.crowd) {
+      var cs = ctx.createBufferSource();
+      cs.buffer = B.crowd; cs.loop = true;
+      var cg = ctx.createGain(); cg.gain.value = 0.10;
+      cs.connect(cg); cg.connect(ctx.destination); cs.start(0);
+      V2A.ambSrc = cs; V2A.crowdGain = cg;
+    }
+    V2A.ready = true;
+    try { console.log('V2AUDIO ready engine=' + !!B.engine + ' crowd=' + !!B.crowd + ' steps=' + !!B.steps + ' horn=' + !!B.horn + ' music=' + !!B.music); } catch (e) {}
+  }
+  function v2AudioTick(dt) {
+    if (!V2A.ready || !V2A.ctx) return;
+    var playing = (state === 'play');
+    var sp = playing ? Math.abs(player.spd) : 0;
+    var norm = Math.min(1, sp / 22);
+    if (V2A.engGain) {
+      var target = playing ? (0.05 + norm * 0.22) : 0.0;
+      V2A.engGain.gain.value += (target - V2A.engGain.gain.value) * Math.min(1, dt * 6);
+    }
+    if (V2A.engSrc) {
+      var rate = 0.75 + norm * 1.25;
+      V2A.engSrc.playbackRate.value += (rate - V2A.engSrc.playbackRate.value) * Math.min(1, dt * 4);
+    }
+    if (V2A.crowdGain) {
+      var ct = playing ? 0.12 : 0.06;
+      V2A.crowdGain.gain.value += (ct - V2A.crowdGain.gain.value) * Math.min(1, dt * 2);
+    }
+    // footsteps on foot
+    if (V2A.buf.steps && ON_FOOT && Math.abs(player.spd) > 0.6 && state === 'play') {
+      V2A.stepT -= dt;
+      if (V2A.stepT <= 0) {
+        V2A.stepT = 0.42;
+        try {
+          var st = V2A.ctx.createBufferSource();
+          st.buffer = V2A.buf.steps;
+          st.playbackRate.value = 0.95 + Math.random() * 0.15;
+          var sg = V2A.ctx.createGain(); sg.gain.value = 0.35;
+          st.connect(sg); sg.connect(V2A.ctx.destination);
+          st.start(0, Math.random() * Math.max(0, V2A.buf.steps.duration - 0.4), 0.35);
+        } catch (eS) {}
+      }
+    }
+  }
+
   var fuel = 100, energy = 100;
   var engineLvl = 0, capLvl = 0, paintLvl = 0;
   var simMode = false, fuelWarned = false;
@@ -2487,6 +2562,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
   function update(dt) {
     updateWhere();
+    try { v2AudioTick(dt); } catch (eA) {}
     _pf.n++;
     if (_pf.n % 20 === 0) { try { document.documentElement.setAttribute('data-perf', (renderer.info.render.calls) + 'calls ' + (renderer.info.render.triangles) + 'tris'); } catch (e) {} }
     if (state === 'pause') return;
@@ -4879,6 +4955,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 
   // ---------------- shell wiring ----------------
   function startGame(lv) {
+    try { v2AudioStart(); } catch (eA0) {}
     audioInit();
     if (AC && AC.state === 'suspended') AC.resume();
     if (lv) selLevel = clamp(lv, 1, LVLS.length);
