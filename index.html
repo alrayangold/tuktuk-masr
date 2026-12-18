@@ -196,6 +196,11 @@
   .big.sm{font-size:16px;padding:12px 38px;margin-top:12px}
   .menuRow{display:flex;gap:10px;margin-top:14px}
   .cityRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:330px;margin-top:10px}
+  .cityGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;max-width:330px;max-height:196px;
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:10px;padding:2px 2px 4px;
+    scrollbar-width:thin}
+  .cityGrid .mini{padding:8px 4px;font-size:11px;width:100%;border-radius:13px}
+  .cityGrid .mini.on{border-color:rgba(140,255,200,.75);box-shadow:0 0 0 1px rgba(140,255,200,.5),0 5px 16px rgba(0,0,0,.35)}
   .cityRow .mini{padding:8px 13px;font-size:11.5px}
   .mini{padding:10px 18px;border-radius:16px;font-family:inherit;font-size:12.5px;font-weight:800;color:#e8f0ff;
     background:linear-gradient(180deg,rgba(46,40,80,.85),rgba(22,18,44,.85));
@@ -334,14 +339,7 @@
       <button class="mini" id="bSettings">الإعدادات</button>
     </div>
     <div class="cityRow">
-      <button class="mini" data-city="0">القاهرة</button>
-      <button class="mini" data-city="1">الجيزة</button>
-      <button class="mini" data-city="2">الإسكندرية</button>
-      <button class="mini" data-city="3">المنصورة</button>
-      <button class="mini" data-city="4">أسوان</button>
-      <button class="mini" data-city="5">الأقصر</button>
-      <button class="mini" data-city="6">بورسعيد</button>
-      <button class="mini" data-city="7">شرم الشيخ</button>
+      <div class="cityGrid" id="cityGrid"></div>
     </div>
     <div class="badge">● شغالة من غير نت</div>
     <div class="best" id="bestLine"></div>
@@ -395,6 +393,1432 @@
 </div>
 <script>window.onerror=function(m,s,l,c){document.title="ERR: "+m+" @ "+l+":"+c;return false;};</script>
 <script>
+var CITIES_DATA = [
+ {
+  "name": "القاهرة",
+  "district": "وسط البلد",
+  "ground": "#8e8a82",
+  "fog": "#bcd6e8",
+  "sky": "#79c8f4",
+  "set": 0,
+  "floors": [
+   6,
+   13
+  ],
+  "density": 0.02,
+  "width": [
+   8,
+   13
+  ],
+  "tint": 1.0,
+  "props": 1.15,
+  "palm": 0.5,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "square",
+   "bazaar",
+   "mosque",
+   "towers",
+   "church",
+   "nile"
+  ]
+ },
+ {
+  "name": "الجيزة",
+  "district": "الهرم",
+  "ground": "#c9a86e",
+  "fog": "#e6cf9f",
+  "sky": "#f0d9a8",
+  "set": 0,
+  "floors": [
+   3,
+   7
+  ],
+  "density": 0.1,
+  "width": [
+   8,
+   14
+  ],
+  "tint": 1.04,
+  "props": 0.55,
+  "palm": 0.6,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "pyramid",
+   "towers",
+   "fields",
+   "nile"
+  ]
+ },
+ {
+  "name": "الإسكندرية",
+  "district": "الكورنيش",
+  "ground": "#9a9686",
+  "fog": "#cfdde6",
+  "sky": "#8fd0ee",
+  "set": 0,
+  "floors": [
+   4,
+   10
+  ],
+  "density": 0.06,
+  "width": [
+   8,
+   14
+  ],
+  "tint": 1.02,
+  "props": 0.8,
+  "palm": 1.0,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "square",
+   "corniche",
+   "fort",
+   "library",
+   "resort"
+  ]
+ },
+ {
+  "name": "القليوبية",
+  "district": "بنها",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   6
+  ],
+  "density": 0.14,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.05,
+  "props": 0.65,
+  "palm": 1.2,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "fields",
+   "towers",
+   "dam"
+  ]
+ },
+ {
+  "name": "الشرقية",
+  "district": "الزقازيق",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   6
+  ],
+  "density": 0.14,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.05,
+  "props": 0.65,
+  "palm": 1.2,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "fields",
+   "towers",
+   "mosque"
+  ]
+ },
+ {
+  "name": "الدقهلية",
+  "district": "المنصورة",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 5,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.1,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.06,
+  "props": 0.7,
+  "palm": 1.6,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#e0d8c0",
+   "#d0c8b0",
+   "#e8e0c8"
+  ],
+  "landmarks": [
+   "bridge",
+   "fields",
+   "nile",
+   "mosque"
+  ]
+ },
+ {
+  "name": "المنوفية",
+  "district": "شبين الكوم",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.15,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.05,
+  "props": 0.6,
+  "palm": 1.3,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "fields",
+   "mosque",
+   "towers"
+  ]
+ },
+ {
+  "name": "الغربية",
+  "district": "طنطا",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   6
+  ],
+  "density": 0.13,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.05,
+  "props": 0.7,
+  "palm": 1.2,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "mosque",
+   "towers",
+   "fields"
+  ]
+ },
+ {
+  "name": "كفر الشيخ",
+  "district": "كفر الشيخ",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 3,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.17,
+  "width": [
+   6,
+   10
+  ],
+  "tint": 1.06,
+  "props": 0.55,
+  "palm": 1.4,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "fields",
+   "resort",
+   "mosque"
+  ]
+ },
+ {
+  "name": "البحيرة",
+  "district": "دمنهور",
+  "ground": "#8a9070",
+  "fog": "#cbdfc8",
+  "sky": "#8ecdf0",
+  "set": 3,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.15,
+  "width": [
+   6,
+   11
+  ],
+  "tint": 1.05,
+  "props": 0.6,
+  "palm": 1.5,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "fields",
+   "towers",
+   "fort",
+   "resort"
+  ]
+ },
+ {
+  "name": "دمياط",
+  "district": "دمياط",
+  "ground": "#8a9686",
+  "fog": "#d2e2e8",
+  "sky": "#8fd0ee",
+  "set": 3,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.13,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.04,
+  "props": 0.6,
+  "palm": 1.5,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "port",
+   "resort",
+   "fields"
+  ]
+ },
+ {
+  "name": "بورسعيد",
+  "district": "القناة",
+  "ground": "#9a9686",
+  "fog": "#d6e4ea",
+  "sky": "#8fd0ee",
+  "set": 2,
+  "floors": [
+   3,
+   6
+  ],
+  "density": 0.08,
+  "width": [
+   8,
+   12
+  ],
+  "tint": 1.03,
+  "props": 0.7,
+  "palm": 0.8,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#e4ddcc",
+   "#d4ccb8",
+   "#efe8d6",
+   "#cdc4ae"
+  ],
+  "landmarks": [
+   "port",
+   "resort",
+   "square"
+  ]
+ },
+ {
+  "name": "الإسماعيلية",
+  "district": "القناة",
+  "ground": "#8a9686",
+  "fog": "#d2e2e8",
+  "sky": "#8fd0ee",
+  "set": 3,
+  "floors": [
+   2,
+   6
+  ],
+  "density": 0.11,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.05,
+  "props": 0.65,
+  "palm": 1.4,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "port",
+   "resort",
+   "dam",
+   "fields"
+  ]
+ },
+ {
+  "name": "السويس",
+  "district": "السويس",
+  "ground": "#9a9686",
+  "fog": "#d6e4ea",
+  "sky": "#8fd0ee",
+  "set": 3,
+  "floors": [
+   3,
+   7
+  ],
+  "density": 0.11,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.03,
+  "props": 0.7,
+  "palm": 1.0,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "port",
+   "resort",
+   "towers"
+  ]
+ },
+ {
+  "name": "شمال سيناء",
+  "district": "العريش",
+  "ground": "#d8c090",
+  "fog": "#f0dfb8",
+  "sky": "#f2d9a8",
+  "set": 6,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.24,
+  "width": [
+   8,
+   13
+  ],
+  "tint": 1.08,
+  "props": 0.4,
+  "palm": 1.6,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#e8dcc0",
+   "#dccfae",
+   "#f0e6cc"
+  ],
+  "landmarks": [
+   "resort",
+   "dunes",
+   "fort"
+  ]
+ },
+ {
+  "name": "جنوب سيناء",
+  "district": "شرم الشيخ",
+  "ground": "#c8b48c",
+  "fog": "#e8dcbc",
+  "sky": "#8fd0ee",
+  "set": 6,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.3,
+  "width": [
+   9,
+   14
+  ],
+  "tint": 1.12,
+  "props": 0.4,
+  "palm": 1.8,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#f2eee2",
+   "#e8e2d2",
+   "#dcd8ca"
+  ],
+  "landmarks": [
+   "resort",
+   "port",
+   "mountains"
+  ]
+ },
+ {
+  "name": "بني سويف",
+  "district": "النيل",
+  "ground": "#8a9070",
+  "fog": "#cbdfc8",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.15,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.05,
+  "props": 0.6,
+  "palm": 1.2,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "nile",
+   "fields",
+   "mosque"
+  ]
+ },
+ {
+  "name": "الفيوم",
+  "district": "الفيوم",
+  "ground": "#8fa070",
+  "fog": "#cfdfc0",
+  "sky": "#8ecdf0",
+  "set": 4,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.17,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.06,
+  "props": 0.55,
+  "palm": 1.6,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "oasis",
+   "fields",
+   "nile"
+  ]
+ },
+ {
+  "name": "المنيا",
+  "district": "المنيا",
+  "ground": "#8a9070",
+  "fog": "#cbdfc8",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.15,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.05,
+  "props": 0.6,
+  "palm": 1.3,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "nile",
+   "fields",
+   "temple"
+  ]
+ },
+ {
+  "name": "أسيوط",
+  "district": "أسيوط",
+  "ground": "#8a9070",
+  "fog": "#cbdfc8",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   3,
+   6
+  ],
+  "density": 0.13,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.05,
+  "props": 0.65,
+  "palm": 1.2,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "nile",
+   "fields",
+   "mosque"
+  ]
+ },
+ {
+  "name": "سوهاج",
+  "district": "سوهاج",
+  "ground": "#9a9070",
+  "fog": "#d0dfc6",
+  "sky": "#8ecdf0",
+  "set": 2.5,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.15,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.06,
+  "props": 0.6,
+  "palm": 1.3,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "nile",
+   "temple",
+   "fields"
+  ]
+ },
+ {
+  "name": "قنا",
+  "district": "قنا",
+  "ground": "#b0a078",
+  "fog": "#e2d6b4",
+  "sky": "#f0d7a6",
+  "set": 3,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.17,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.08,
+  "props": 0.5,
+  "palm": 1.4,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "nile",
+   "temple",
+   "fields"
+  ]
+ },
+ {
+  "name": "الأقصر",
+  "district": "المعبد",
+  "ground": "#cbb086",
+  "fog": "#ecd8b4",
+  "sky": "#f0d7a6",
+  "set": 2,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.14,
+  "width": [
+   7,
+   10
+  ],
+  "tint": 1.08,
+  "props": 0.5,
+  "palm": 1.5,
+  "sea": false,
+  "land": null,
+  "cols": [
+   "#d9b783",
+   "#c9a468",
+   "#e2c99a",
+   "#d0a878"
+  ],
+  "landmarks": [
+   "temple",
+   "nile",
+   "oasis"
+  ]
+ },
+ {
+  "name": "أسوان",
+  "district": "النيل",
+  "ground": "#d0a878",
+  "fog": "#f0d3a6",
+  "sky": "#f2cf9a",
+  "set": 1.5,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.14,
+  "width": [
+   6,
+   9
+  ],
+  "tint": 1.1,
+  "props": 0.6,
+  "palm": 1.4,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#4a90d0",
+   "#e8b84a",
+   "#d8743a",
+   "#f0e2c4",
+   "#50b090"
+  ],
+  "landmarks": [
+   "nile",
+   "oasis",
+   "dam",
+   "temple",
+   "rocks"
+  ]
+ },
+ {
+  "name": "البحر الأحمر",
+  "district": "الغردقة",
+  "ground": "#c0a880",
+  "fog": "#e6d8b8",
+  "sky": "#8fd0ee",
+  "set": 5,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.26,
+  "width": [
+   8,
+   13
+  ],
+  "tint": 1.1,
+  "props": 0.45,
+  "palm": 1.6,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "resort",
+   "port",
+   "mountains"
+  ]
+ },
+ {
+  "name": "الوادي الجديد",
+  "district": "الخارجة",
+  "ground": "#e0c894",
+  "fog": "#f4e4c0",
+  "sky": "#f2d9a8",
+  "set": 7,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.28,
+  "width": [
+   8,
+   13
+  ],
+  "tint": 1.1,
+  "props": 0.35,
+  "palm": 1.8,
+  "sea": false,
+  "land": null,
+  "cols": [
+   "#e8dcc0",
+   "#d8c9a4",
+   "#f0e4c8"
+  ],
+  "landmarks": [
+   "oasis",
+   "dunes"
+  ]
+ },
+ {
+  "name": "مطروح",
+  "district": "مرسى مطروح",
+  "ground": "#d0bc94",
+  "fog": "#eaddc0",
+  "sky": "#8fd0ee",
+  "set": 5,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.22,
+  "width": [
+   8,
+   13
+  ],
+  "tint": 1.08,
+  "props": 0.5,
+  "palm": 1.5,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#f0ece0",
+   "#e4dcc8",
+   "#d8d0ba"
+  ],
+  "landmarks": [
+   "resort",
+   "oasis",
+   "fort",
+   "dunes"
+  ]
+ }
+];
+var PLACES_DATA = {
+ "القاهرة": [
+  "التحرير",
+  "وسط البلد",
+  "خان الخليلي",
+  "الجمالية",
+  "الأزهر",
+  "مصر القديمة",
+  "السيدة زينب",
+  "الخليفة",
+  "المقطم",
+  "مدينة نصر",
+  "مصر الجديدة",
+  "الزمالك",
+  "جاردن سيتي",
+  "المعادي",
+  "حلوان",
+  "طرة",
+  "شبرا",
+  "الزاوية الحمراء",
+  "الشرابية",
+  "الساحل",
+  "روض الفرج",
+  "بولاق",
+  "عابدين",
+  "الموسكي",
+  "منشية ناصر",
+  "النزهة",
+  "عين شمس",
+  "المطرية",
+  "المرج",
+  "التبين",
+  "15 مايو",
+  "القاهرة الجديدة",
+  "العبور",
+  "الشروق",
+  "بدر",
+  "الأميرية",
+  "حدائق القبة",
+  "الوايلي",
+  "غمرة",
+  "السيدة عائشة"
+ ],
+ "الجيزة": [
+  "الهرم",
+  "فيصل",
+  "الدقي",
+  "العجوزة",
+  "المهندسين",
+  "إمبابة",
+  "الوراق",
+  "بولاق الدكرور",
+  "العمرانية",
+  "الطالبية",
+  "الحوامدية",
+  "البدرشين",
+  "العياط",
+  "الصف",
+  "أطفيح",
+  "كرداسة",
+  "أوسيم",
+  "منشأة القناطر",
+  "أبو النمرس",
+  "الشيخ زايد",
+  "6 أكتوبر",
+  "حدائق الأهرام",
+  "سقارة",
+  "دهشور",
+  "نزلة السمان",
+  "المنصورية",
+  "أبو رواش",
+  "كفر حكيم",
+  "البراجيل",
+  "صفط اللبن"
+ ],
+ "الإسكندرية": [
+  "محطة الرمل",
+  "العطارين",
+  "المنشية",
+  "الأنفوشي",
+  "بحري",
+  "الجمرك",
+  "اللبان",
+  "غربال",
+  "كرموز",
+  "مينا البصل",
+  "الدخيلة",
+  "العجمي",
+  "الهانوفيل",
+  "البيطاش",
+  "سيدي بشر",
+  "العصافرة",
+  "المندرة",
+  "المنتزه",
+  "سموحة",
+  "سيدي جابر",
+  "سبورتنج",
+  "الإبراهيمية",
+  "كليوباترا",
+  "الشاطبي",
+  "محرم بك",
+  "باكوس",
+  "العامرية",
+  "المكس",
+  "أبو قير",
+  "المعمورة"
+ ],
+ "القليوبية": [
+  "بنها",
+  "شبرا الخيمة",
+  "القناطر الخيرية",
+  "قليوب",
+  "قها",
+  "طوخ",
+  "كفر شكر",
+  "الخانكة",
+  "شبين القناطر",
+  "الخصوص",
+  "بهتيم",
+  "مسطرد",
+  "الزهور",
+  "العبور",
+  "كفر الجزار",
+  "بطا",
+  "ميت كنانة",
+  "سندنهور",
+  "كفر سعد",
+  "دملو",
+  "قشطوخ",
+  "الأحراز"
+ ],
+ "الشرقية": [
+  "الزقازيق",
+  "بلبيس",
+  "العاشر من رمضان",
+  "أبو حماد",
+  "أبو كبير",
+  "الإبراهيمية",
+  "الحسينية",
+  "ديرب نجم",
+  "فاقوس",
+  "كفر صقر",
+  "مشتول السوق",
+  "منيا القمح",
+  "ههيا",
+  "أولاد صقر",
+  "صان الحجر",
+  "القنايات",
+  "القرين",
+  "الزوامل",
+  "كفر سعد",
+  "الخطارة",
+  "العلاقمة",
+  "طوخ الأشراف",
+  "شيبة"
+ ],
+ "الدقهلية": [
+  "المنصورة",
+  "طلخا",
+  "ميت غمر",
+  "دكرنس",
+  "أجا",
+  "منية النصر",
+  "الجمالية",
+  "بني عبيد",
+  "الكردي",
+  "شربين",
+  "بلقاس",
+  "تمي الأمديد",
+  "المنزلة",
+  "ميت سلسيل",
+  "جمصة",
+  "نبروه",
+  "المطرية",
+  "بني سلامة",
+  "السنطة",
+  "أولاد صقر",
+  "ميت سويد",
+  "شاوة",
+  "الميهي"
+ ],
+ "المنوفية": [
+  "شبين الكوم",
+  "منوف",
+  "أشمون",
+  "قويسنا",
+  "الباجور",
+  "بركة السبع",
+  "تلا",
+  "الشهداء",
+  "السادات",
+  "سرس الليان",
+  "بني سالم",
+  "زاوية البقلي",
+  "مليج",
+  "طملاي",
+  "دروة",
+  "جريس",
+  "كفر داوود",
+  "سبك الأحد",
+  "منشأة سلطان",
+  "قورص"
+ ],
+ "الغربية": [
+  "طنطا",
+  "المحلة الكبرى",
+  "كفر الزيات",
+  "زفتى",
+  "سمنود",
+  "بسيون",
+  "قطور",
+  "السنطة",
+  "كفر الزيات",
+  "شبرا بابل",
+  "ميت حبيب الشرقية",
+  "صفط تراب",
+  "محلة روح",
+  "كفر الشيخ سليم",
+  "الرجدية",
+  "نهطاي",
+  "المنشأة الجديدة",
+  "دلبشان",
+  "شبشير الحصة",
+  "كفر عصام"
+ ],
+ "كفر الشيخ": [
+  "كفر الشيخ",
+  "دسوق",
+  "فوه",
+  "مطوبس",
+  "بلطيم",
+  "سيدي سالم",
+  "قلين",
+  "بيلا",
+  "الحامول",
+  "الرياض",
+  "مصيف بلطيم",
+  "سيدي غازي",
+  "الحدادي",
+  "شباس عمير",
+  "كفر الشيخ سالم",
+  "المرابعين",
+  "دمرو",
+  "منشأة عباس",
+  "أبو طبل",
+  "الخادمية"
+ ],
+ "البحيرة": [
+  "دمنهور",
+  "كفر الدوار",
+  "رشيد",
+  "إدكو",
+  "أبو حمص",
+  "أبو المطامير",
+  "الدلنجات",
+  "الرحمانية",
+  "إيتاي البارود",
+  "حوش عيسى",
+  "شبراخيت",
+  "كوم حمادة",
+  "وادي النطرون",
+  "المحمودية",
+  "بدر",
+  "النوبارية",
+  "إدفينا",
+  "زاوية صقر",
+  "الأبعادية",
+  "دمرو",
+  "طلمبات",
+  "أبو يوسف"
+ ],
+ "دمياط": [
+  "دمياط",
+  "رأس البر",
+  "فارسكور",
+  "كفر سعد",
+  "كفر البطيخ",
+  "ميت أبو غالب",
+  "الزرقا",
+  "السرو",
+  "الروضة",
+  "عزبة البرج",
+  "دمياط الجديدة",
+  "شطا",
+  "السنانية",
+  "البراشية",
+  "كفر المنازلة",
+  "أبو جريشة",
+  "الوسطاني",
+  "النجارين"
+ ],
+ "بورسعيد": [
+  "بورسعيد",
+  "بورفؤاد",
+  "المناخ",
+  "الزهور",
+  "الشرق",
+  "العرب",
+  "الجنوب",
+  "الضواحي",
+  "الجميل",
+  "الكاب",
+  "جنوب بورسعيد",
+  "الشرق الجديد",
+  "الغربي",
+  "حي الأمل",
+  "حي السلام",
+  "الحجاز",
+  "المنطقة الحرة"
+ ],
+ "الإسماعيلية": [
+  "الإسماعيلية",
+  "فايد",
+  "القنطرة شرق",
+  "القنطرة غرب",
+  "أبو صوير",
+  "التل الكبير",
+  "القصاصين",
+  "نفيشة",
+  "سرابيوم",
+  "المحسمة",
+  "الشيخ زايد",
+  "الجناين",
+  "عتاقة",
+  "الدهتيرة",
+  "أبو خليفة",
+  "القصاصين الجديدة",
+  "طوسون",
+  "المرشد"
+ ],
+ "السويس": [
+  "السويس",
+  "الأربعين",
+  "عتاقة",
+  "الجناين",
+  "فيصل",
+  "العين السخنة",
+  "الأدبية",
+  "السبع",
+  "أبو درويش",
+  "الجناين الجديدة",
+  "السلام",
+  "الملاحة",
+  "الشلوفة",
+  "سويس الجديدة",
+  "الجعفرية",
+  "كوبري السويس",
+  "الشفا",
+  "عتاقة الصناعية",
+  "السلام 2",
+  "الأربعين الشرقية"
+ ],
+ "شمال سيناء": [
+  "العريش",
+  "بئر العبد",
+  "الشيخ زويد",
+  "رفح",
+  "الحسنة",
+  "نخل",
+  "رمانة",
+  "أبو صقل",
+  "الميدان",
+  "قاطية",
+  "الظهير",
+  "اللبني",
+  "الجورة",
+  "الخروبة",
+  "بغداد",
+  "الشوحط"
+ ],
+ "جنوب سيناء": [
+  "شرم الشيخ",
+  "دهب",
+  "نويبع",
+  "طابا",
+  "سانت كاترين",
+  "رأس سدر",
+  "أبو زنيمة",
+  "أبو رديس",
+  "الطور",
+  "الجونة",
+  "سهل حشيش",
+  "نبق",
+  "السلام",
+  "وادي فيران",
+  "المحاش",
+  "النبك",
+  "الميل جاز",
+  "الطور القديمة",
+  "رأس نصراني",
+  "وادي مندر"
+ ],
+ "بني سويف": [
+  "بني سويف",
+  "الواسطى",
+  "ناصر",
+  "إهناسيا",
+  "ببا",
+  "الفشن",
+  "سمسطا",
+  "أهناسيا المدينة",
+  "الزاوية البحرية",
+  "شبين الكوم",
+  "الفنت",
+  "قاي",
+  "بني محمد",
+  "دلاص",
+  "أبو صير",
+  "الحمام",
+  "المنيا الجديدة",
+  "أطواب"
+ ],
+ "الفيوم": [
+  "الفيوم",
+  "طامية",
+  "سنورس",
+  "أبشواي",
+  "إطسا",
+  "يوسف الصديق",
+  "الشواشنة",
+  "منشأة عبد الله",
+  "السيليين",
+  "قصر الباسل",
+  "دمو",
+  "شدموة",
+  "أبجيج",
+  "اللاهون",
+  "بني صالح",
+  "سنورس الجديدة",
+  "طبهار",
+  "معصرة"
+ ],
+ "المنيا": [
+  "المنيا",
+  "ملوي",
+  "بني مزار",
+  "سمالوط",
+  "مطاي",
+  "أبو قرقاص",
+  "دير مواس",
+  "العدوة",
+  "مغاغة",
+  "بني عبيد",
+  "أبو جرج",
+  "المنيا الجديدة",
+  "شوشة",
+  "طهنشا",
+  "منهرة",
+  "دير أبو حنس",
+  "الروضة",
+  "الفهاشا"
+ ],
+ "أسيوط": [
+  "أسيوط",
+  "ديروط",
+  "القوصية",
+  "أبنوب",
+  "منفلوط",
+  "أبو تيج",
+  "صدفا",
+  "الغنايم",
+  "ساحل سليم",
+  "البداري",
+  "الفتح",
+  "منقباد",
+  "الزاوية",
+  "دير ريفا",
+  "بني عدي",
+  "الوليدية",
+  "أسيوط الجديدة",
+  "المطيعة"
+ ],
+ "سوهاج": [
+  "سوهاج",
+  "طهطا",
+  "طما",
+  "جرجا",
+  "البلينا",
+  "المراغة",
+  "المنشأة",
+  "أخميم",
+  "دار السلام",
+  "العسيرات",
+  "جهينة",
+  "ساقلته",
+  "شندويل",
+  "البياضية",
+  "المطاعنة",
+  "الكرنك",
+  "سوهاج الجديدة",
+  "أولاد سالم"
+ ],
+ "قنا": [
+  "قنا",
+  "نجع حمادي",
+  "قفط",
+  "دندرة",
+  "أبو تشت",
+  "فرشوط",
+  "الوقف",
+  "نقادة",
+  "قوص",
+  "دشنا",
+  "قنا الجديدة",
+  "الحلة",
+  "المطاعنة",
+  "بهجورة",
+  "العمرة",
+  "الوقف الجديدة",
+  "أولاد عمرو",
+  "الرحمانية"
+ ],
+ "الأقصر": [
+  "الأقصر",
+  "الكرنك",
+  "البر الغربي",
+  "القرنة",
+  "طيبة",
+  "البياضية",
+  "إسنا",
+  "أرمنت",
+  "الطود",
+  "الزينية",
+  "العديسات",
+  "منشأة العماري",
+  "بندر القرنة",
+  "الدير المحرب",
+  "الناقر",
+  "البياضية الجديدة",
+  "الزهرة",
+  "الرجال"
+ ],
+ "أسوان": [
+  "أسوان",
+  "كوم أمبو",
+  "دراو",
+  "إدفو",
+  "نصر النوبة",
+  "أبو سمبل",
+  "كلابشة",
+  "الرديسية",
+  "السباعية",
+  "السد العالي",
+  "جزيرة النباتات",
+  "الشلال",
+  "أبو الريش",
+  "بصيرة",
+  "البصيلية",
+  "الطوناب",
+  "المضيق",
+  "العقاد",
+  "دابود",
+  "أدرندان"
+ ],
+ "البحر الأحمر": [
+  "الغردقة",
+  "سفاجا",
+  "القصير",
+  "مرسى علم",
+  "رأس غارب",
+  "شلاتين",
+  "حلايب",
+  "أبو رماد",
+  "الجونة",
+  "سهل حشيش",
+  "مكادي",
+  "سوما باي",
+  "برنيس",
+  "وادي الجمال",
+  "حماطة",
+  "أبو منقار",
+  "الظهر",
+  "الحمراوين",
+  "أم الحويطات",
+  "شعاب سعيد"
+ ],
+ "الوادي الجديد": [
+  "الخارجة",
+  "الداخلة",
+  "الفرافرة",
+  "باريس",
+  "بلاط",
+  "موط",
+  "القصر",
+  "تنيدة",
+  "المعرص",
+  "أسمنت",
+  "الراشدة",
+  "الغرب",
+  "الصحراء",
+  "بئر 6",
+  "عويطة",
+  "الجناح",
+  "درب الأربعين",
+  "الشركة"
+ ],
+ "مطروح": [
+  "مرسى مطروح",
+  "سيوة",
+  "السلوم",
+  "الضبعة",
+  "الحمام",
+  "العلمين",
+  "النجيلة",
+  "سيدي براني",
+  "فوكة",
+  "عجيبة",
+  "العميد",
+  "الزيات",
+  "الجراولة",
+  "الرويسات",
+  "مطروح الجديدة",
+  "باغوش",
+  "أم الرخم",
+  "قصر سيوة",
+  "الخروبة",
+  "سيدي حنيش",
+  "رأس الحكمة"
+ ]
+};
+</script><script>
 /**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -5372,16 +6796,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   var CITY_GROUP = new THREE.Group();
   scene.add(CITY_GROUP);
   var CITY_BUILT = -1, CITY_READY = false;
-  var CITY_DEF = [
-    { set: 0.0, fLo: 6, fHi: 13, dens: 0.02, wLo: 8, wHi: 13, tint: 1.00, props: 1.15, palm: 0.5 },  // القاهرة
-    { set: 0.0, fLo: 3, fHi: 7, dens: 0.10, wLo: 8, wHi: 14, tint: 1.04, props: 0.55, palm: 0.6 },  // الجيزة
-    { set: 0.0, fLo: 4, fHi: 10, dens: 0.06, wLo: 8, wHi: 14, tint: 1.02, props: 0.8, palm: 1.0, sea: 1 },  // الإسكندرية
-    { set: 5.0, fLo: 2, fHi: 5, dens: 0.10, wLo: 7, wHi: 11, tint: 1.06, props: 0.7, palm: 1.6, sea: 1, cols: [0xe0d8c0, 0xd0c8b0, 0xe8e0c8] },  // المنصورة
-    { set: 1.5, fLo: 2, fHi: 4, dens: 0.14, wLo: 6, wHi: 9, tint: 1.10, props: 0.6, palm: 1.4, sea: 1, cols: [0x4a90d0, 0xe8b84a, 0xd8743a, 0xf0e2c4, 0x50b090], land: [150, 240] },  // أسوان
-    { set: 2.0, fLo: 2, fHi: 4, dens: 0.14, wLo: 7, wHi: 10, tint: 1.08, props: 0.5, palm: 1.5, cols: [0xd9b783, 0xc9a468, 0xe2c99a, 0xd0a878], land: [136, 235] },  // الأقصر
-    { set: 2.0, fLo: 3, fHi: 6, dens: 0.08, wLo: 8, wHi: 12, tint: 1.03, props: 0.7, palm: 0.8, sea: 1, cols: [0xe4ddcc, 0xd4ccb8, 0xefe8d6, 0xcdc4ae], land: [140, 235] },  // بورسعيد
-    { set: 6.0, fLo: 2, fHi: 4, dens: 0.30, wLo: 9, wHi: 14, tint: 1.12, props: 0.4, palm: 1.8, sea: 1, cols: [0xf2eee2, 0xe8e2d2, 0xdcd8ca], land: [132, 235] }   // شرم
-  ];
+  // ---- 27 محافظة: باراميترات لكل واحدة، نفس المحرك ----
+  var GOV = (window.CITIES_DATA || []);
+  var GOV_PLACES = (window.PLACES_DATA || {});
+  function hx(c) { return typeof c === 'string' ? parseInt(c.replace('#', ''), 16) : c; }
+  var CITY_DEF = GOV.map(function (v) {
+    return { set: v.set, fLo: v.floors[0], fHi: v.floors[1], dens: v.density, wLo: v.width[0], wHi: v.width[1],
+      tint: v.tint, props: v.props, palm: v.palm, sea: v.sea ? 1 : 0, land: v.land,
+      cols: v.cols ? v.cols.map(hx) : null };
+  });
+
   var MODELS = {}, MODEL_PLACE = {}, MODELS_READY = false;
   function b64buf(b64) { var bin = atob(b64), n = bin.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
   function mergeGroup(geos) {
@@ -5895,7 +7319,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         { g: BOX, p: [0.6, 0.22, -0.1], s: [0.44, 0.44, 0.44], c: 0x6b5230 }
       ]);
       var kinds = [FUUL, CARRO, CAFE, VENDOR];
-      var busy = (CITY === 0 || CITY === 1) ? 1.9 : 1.0;
+      var busy = (CITY === 0 || CITY === 1 || CITY === 2) ? 1.9 : (GOV[CITY] && GOV[CITY].props > 0.8 ? 1.35 : 1.0);
       for (var kk = 0; kk < 4; kk++) {
         var list = [], n = Math.round((kk === 2 ? 6 : 5) * busy);
         for (var q2 = 0; q2 < n; q2++) {
@@ -6068,79 +7492,157 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
 
   // ---------------- tuk-tuk model ----------------
+  // ---- علامات الأماكن: كل مكان في المحافظة بياخد علامته على مسافة منه في الطريق ----
+  function lmBuild(parts, type, sc, side, idx) {
+    function at(q, lat) { return posAt(((q % trackLen) + trackLen) % trackLen, side * lat); }
+    function add(g, q, lat, y, w, h, d, c, ry) { var pp = at(q, lat); parts.push({ g: g, p: [pp.pos.x, y, pp.pos.z], s: [w, h, d], r: [0, ry === undefined ? Math.atan2(pp.tan.x, pp.tan.z) : ry, 0], c: c }); }
+    var t;
+    if (type === 'temple') {
+      for (t = 0; t < 6; t++) add(CYL, sc - 20 + t * 8, 13, 5.4, 2.2, 10.8, 2.2, 0xb99460);
+      add(BOX, sc - 20 + 20, 13, 11.6, 46, 1.6, 4.2, 0xcbab74);
+      add(BOX, sc + 22, 14, 7.0, 9, 14, 9, 0xc8a86e);
+      add(CONE, sc + 22, 14, 14.6, 10, 2.2, 10, 0xe0c88c);
+      for (t = 0; t < 4; t++) add(CYL, sc - 26 + t * 18, 26, 3.0, 1.4, 6.0, 1.4, 0xc9a468);
+    } else if (type === 'pyramid') {
+      add(CONE, sc - 14, 46, 17, 34, 34, 34, 0xd9c191);
+      add(CONE, sc + 30, 62, 11, 22, 22, 22, 0xd2b98a);
+      add(BOX, sc - 40, 26, 3.2, 14, 6.4, 7, 0xc9b183);
+    } else if (type === 'corniche') {
+      for (t = 0; t < 10; t++) add(BOX, sc - 36 + t * 8, 9.4, 0.55, 0.3, 1.1, 8, 0xf0ece0);
+      add(CYL, sc + 4, 22, 13, 7, 26, 7, 0xf2eee2);
+      add(CYL, sc + 4, 22, 27, 9.4, 3, 9.4, 0xd8d2c4);
+      add(CONE, sc + 4, 22, 32, 7, 4, 7, 0xc8c2b4);
+    } else if (type === 'bridge') {
+      add(BOX, sc, 0, 5.6, 3.2, 0.7, 26, 0xc8c0ae, Math.atan2(posAt(sc, 0).tan.x, posAt(sc, 0).tan.z) + Math.PI / 2);
+      add(BOX, sc, 0, 6.35, 0.4, 1.1, 26, 0x2f8fd0, Math.atan2(posAt(sc, 0).tan.x, posAt(sc, 0).tan.z) + Math.PI / 2);
+      for (t = -1; t <= 1; t += 2) add(BOX, sc, t * 11, 2.8, 1.6, 5.6, 1.6, 0xb8b0a0);
+    } else if (type === 'port') {
+      add(BOX, sc, 17, 3.4, 11, 6.8, 34, 0x2b4a66);
+      add(BOX, sc, 17, 8.4, 8.5, 3.4, 13, 0xe8e4d8);
+      for (t = 0; t < 4; t++) {
+        var pp = at(sc - 20 + t * 14, 12.5);
+        var cr = Math.atan2(pp.tan.x, pp.tan.z);
+        parts.push({ p: [pp.pos.x, 11, pp.pos.z], s: [1.5, 22, 1.5], r: [0, cr, 0], c: 0xe0b838 });
+        parts.push({ p: [pp.pos.x, 21.4, pp.pos.z], s: [1.1, 1.1, 19], r: [0, cr, 0], c: 0xe0b838 });
+        parts.push({ p: [pp.pos.x, 4.6, pp.pos.z], s: [4.2, 9.2, 4.2], r: [0, cr, 0], c: 0x8a8478 });
+      }
+    } else if (type === 'resort') {
+      for (t = 0; t < 4; t++) {
+        add(BOX, sc - 22 + t * 15, 16, 2.6, 9, 5.2, 8, 0xf6f2e6);
+        add(BOX, sc - 22 + t * 15, 16, 5.7, 10.2, 0.6, 9.2, 0xc8a468);
+        add(BOX, sc - 22 + t * 15, 10, 0.3, 9.4, 0.3, 2.2, 0x1fb8cf);
+      }
+    } else if (type === 'rocks') {
+      for (t = 0; t < 3; t++) add(CONE, sc - 20 + t * 22, 30 + t * 8, 8 - t * 2, 20 - t * 3, 16 - t * 3, 20 - t * 3, 0x6f5539);
+      var NUB = [0x2f74c0, 0xe8b033, 0xd05f28, 0x2f9e8a, 0xf0e2c4];
+      for (t = 0; t < 4; t++) {
+        add(BOX, sc - 18 + t * 13, 11, 3.4, 7, 6.8, 7, NUB[t]);
+        add(BOX, sc - 18 + t * 13, 11, 7.0, 7.8, 0.6, 7.8, 0xf2e8cf);
+        add(SPH, sc - 18 + t * 13, 11, 7.2, 2.6, 2.2, 2.6, 0xf6efdc);
+      }
+    } else if (type === 'fields') {
+      for (t = 0; t < 8; t++) add(BOX, sc - 30 + t * 9, 24 + (t % 3) * 8, 0.12, 9, 0.24, 18, t % 2 ? 0x3f7a34 : 0x4e8a3a);
+      for (t = 0; t < 4; t++) {
+        add(CYL, sc - 24 + t * 18, 15, 0.6, 0.35, 1.2, 0.35, 0x8a6b3a);
+        add(BOX, sc - 24 + t * 18, 15, 1.35, 2.6, 0.9, 1.8, 0xb8a070);
+      }
+    } else if (type === 'dunes') {
+      for (t = 0; t < 6; t++) add(CONE, sc - 30 + t * 12, 34 + (t % 2) * 14, 2.4, 30, 11 + t, 30, 0xe2cc9c);
+    } else if (type === 'oasis') {
+      add(BOX, sc, 26, 0.1, 26, 0.2, 22, 0x2a8fb0);
+      for (t = 0; t < 8; t++) {
+        add(CYL, sc - 24 + t * 7, 16 + (t % 2) * 5, 3.0, 0.4, 6.0, 0.4, 0x6b5136);
+        add(CONE, sc - 24 + t * 7, 16 + (t % 2) * 5, 6.6, 4.2, 1.4, 4.2, 0x2f7a38);
+      }
+    } else if (type === 'nile') {
+      add(BOX, sc, 30, 0.08, 60, 0.16, 26, 0x2f86a8);
+      for (t = 0; t < 3; t++) {
+        add(BOX, sc - 16 + t * 16, 30, 0.6, 11, 0.5, 4, 0xf0ece0);
+        add(BOX, sc - 16 + t * 16, 30, 1.9, 4.2, 2.4, 3, 0x9a6b3a);
+        add(BOX, sc - 16 + t * 16 + 4, 30, 3.0, 0.3, 5.0, 0.3, 0xe8e0cc);
+      }
+    } else if (type === 'mountains') {
+      for (t = 0; t < 5; t++) add(CONE, sc - 26 + t * 13, 38 + (t % 2) * 16, 8, 26, 20 + t * 3, 26, t % 2 ? 0x8a5a44 : 0x9a6a4e);
+    } else if (type === 'citadel') {
+      add(BOX, sc, 30, 3.5, 24, 7, 20, 0xc9b183);
+      add(BOX, sc, 30, 8.0, 20, 2.0, 16, 0xbba176);
+      for (t = 0; t < 4; t++) {
+        var ca = t * Math.PI / 2;
+        var pp2 = at(sc, 30);
+        parts.push({ g: CYL, p: [pp2.pos.x + Math.sin(ca) * 10, 5.0, pp2.pos.z + Math.cos(ca) * 8], s: [3.2, 10, 3.2], c: 0xc2a97c });
+        parts.push({ g: CONE, p: [pp2.pos.x + Math.sin(ca) * 10, 11.0, pp2.pos.z + Math.cos(ca) * 8], s: [3.6, 2.4, 3.6], c: 0xa88f66 });
+      }
+      add(CYL, sc, 30, 12.5, 8, 9, 8, 0xd8c8a8);
+      add(SPH, sc, 30, 17.5, 5.4, 4.2, 5.4, 0x8fb8b0);
+      add(CYL, sc, 30, 22.5, 0.6, 5, 0.6, 0xa89060);
+    } else if (type === 'square') {
+      add(BOX, sc, 16, 0.08, 34, 0.16, 22, 0xd8cdb4);
+      add(CYL, sc, 16, 7, 2.2, 14, 2.2, 0xd8cba8);
+      add(CONE, sc, 16, 15, 2.6, 2.4, 2.6, 0xc8b98c);
+      add(CYL, sc - 12, 16, 0.9, 6, 1.8, 6, 0xe0d8c4);
+      add(CYL, sc - 12, 16, 1.9, 4.2, 0.3, 4.2, 0x7fc4dc);
+      for (t = 0; t < 5; t++) { add(CYL, sc - 20 + t * 10, 26, 2.2, 0.35, 4.4, 0.35, 0x6b5136); add(SPH, sc - 20 + t * 10, 26, 4.9, 3.4, 2.8, 3.4, 0x2f7a38); }
+    } else if (type === 'bazaar') {
+      for (t = 0; t < 7; t++) {
+        add(BOX, sc - 24 + t * 8, 12, 2.6, 0.7, 5.2, 0.7, 0x8a6b45);
+        add(CONE, sc - 24 + t * 8, 12, 6.2, 4.2, 1.6, 4.2, t % 2 ? 0x9a4a2a : 0x2f6f8c);
+      }
+      add(BOX, sc, 12, 5.6, 56, 0.5, 5, 0x7a5c34);
+      for (t = 0; t < 10; t++) add(SPH, sc - 24 + t * 5, 12, 4.6, 0.5, 0.6, 0.5, 0xe8c46a);
+      for (t = 0; t < 4; t++) add(BOX, sc - 18 + t * 12, 12, 0.6, 2.4, 1.2, 1.6, 0x9a7a4a);
+    } else if (type === 'church') {
+      add(BOX, sc, 18, 4.0, 12, 8, 16, 0xe8dcc4);
+      add(SPH, sc, 18, 8.4, 7, 4.4, 7, 0xd8c8a8);
+      add(CYL, sc - 8, 18, 9, 1.6, 18, 1.6, 0xe2d6bc);
+      add(CONE, sc - 8, 18, 19, 2.2, 3.4, 2.2, 0xc8b98c);
+      add(BOX, sc - 8, 18, 21.4, 0.3, 2.4, 0.3, 0xc8b98c);
+      add(BOX, sc - 8, 18, 22.4, 1.6, 0.3, 0.3, 0xc8b98c);
+    } else if (type === 'mosque') {
+      add(BOX, sc, 18, 4.0, 14, 8, 14, 0xe8dcc4);
+      add(SPH, sc, 18, 8.4, 8, 4.6, 8, 0x7fb0a8);
+      add(CYL, sc - 9, 18, 5, 3.2, 10, 3.2, 0xe2d6bc);
+      add(SPH, sc - 9, 18, 10.4, 3.4, 3.0, 3.4, 0x7fb0a8);
+      add(CYL, sc - 9, 18, 16, 1.5, 22, 1.5, 0xe8dcc4);
+      add(CONE, sc - 9, 18, 28, 2.0, 4.0, 2.0, 0x9ad0c8);
+      add(CYL, sc + 10, 18, 9, 1.2, 18, 1.2, 0xe2d6bc);
+    } else if (type === 'towers') {
+      for (t = 0; t < 3; t++) {
+        add(BOX, sc - 18 + t * 17, 24, 16 + t * 5, 11, 32 + t * 10, 11, t % 2 ? 0x8fa8bc : 0xa8bccb);
+        add(BOX, sc - 18 + t * 17, 24, 32 + t * 10, 11.6, 0.6, 11.6, 0xd8dce0);
+      }
+    } else if (type === 'fort') {
+      add(BOX, sc, 22, 4.0, 22, 8, 18, 0xd8cbb0);
+      for (t = 0; t < 4; t++) {
+        var ca2 = t * Math.PI / 2;
+        var pq = at(sc, 22);
+        parts.push({ g: CYL, p: [pq.pos.x + Math.sin(ca2) * 9, 6.5, pq.pos.z + Math.cos(ca2) * 7.5], s: [4.2, 13, 4.2], c: 0xd0c2a6 });
+      }
+      add(CYL, sc, 22, 3.0, 1.4, 6.0, 1.4, 0xb8a88c);
+    } else if (type === 'library') {
+      add(BOX, sc, 20, 6.0, 26, 12, 20, 0x9fb0b8, Math.atan2(posAt(sc, 0).tan.x, posAt(sc, 0).tan.z) + 0.35);
+      add(CYL, sc + 6, 20, 9.0, 16, 4, 16, 0xbfd0d8);
+      add(BOX, sc, 20, 0.2, 30, 0.4, 24, 0xc8ccd0);
+    } else if (type === 'dam') {
+      add(BOX, sc, 24, 2.2, 40, 4.4, 10, 0xb8b4a8);
+      for (t = 0; t < 6; t++) add(BOX, sc - 20 + t * 8, 24, 1.2, 5.4, 2.4, 6, 0x9aa0a4);
+      add(BOX, sc, 24, 0.1, 40, 0.2, 8, 0x2f86a8);
+      add(BOX, sc - 22, 24, 6.0, 6, 3, 6, 0xcfcabc);
+    }
+  }
+
   function cityExtras(cid) {
     var parts = [], t2, sp;
     function at(sPos, lat) { return posAt(sPos, lat); }
-    if (cid === 5) {
-      // Luxor: temple colonnade ahead on the left of the road
-      for (t2 = 0; t2 < 9; t2++) {
-        sp = at(144 + t2 * 8, 12.0);
-        parts.push({ g: CYL, p: [sp.pos.x, 5.4, sp.pos.z], s: [2.2, 10.8, 2.2], c: 0xb99460 });
-        parts.push({ g: BOX, p: [sp.pos.x, 11.2, sp.pos.z], s: [3.6, 1.2, 3.6], c: 0xcbab74 });
-      }
-      var a0 = at(144, 12.0), a1 = at(216, 12.0);
-      var mx = (a0.pos.x + a1.pos.x) / 2, mz = (a0.pos.z + a1.pos.z) / 2;
-      var lry = Math.atan2(a1.pos.x - a0.pos.x, a1.pos.z - a0.pos.z);
-      var llen = Math.sqrt((a1.pos.x - a0.pos.x) * (a1.pos.x - a0.pos.x) + (a1.pos.z - a0.pos.z) * (a1.pos.z - a0.pos.z));
-      parts.push({ p: [mx, 12.4, mz], s: [5.6, 1.8, llen + 4], r: [0, lry, 0], c: 0xcbab74 });
-      parts.push({ p: [mx, 13.8, mz], s: [7.0, 0.8, llen + 6], r: [0, lry, 0], c: 0xb99460 });
-      sp = at(150, 9.0);
-      parts.push({ p: [sp.pos.x, 7.5, sp.pos.z], s: [2.0, 15, 2.0], r: [0, 0.4, 0], c: 0xc8a86e });
-      parts.push({ g: CONE, p: [sp.pos.x, 15.6, sp.pos.z], s: [2.0, 1.6, 2.0], r: [0, 0.4, 0], c: 0xe0c88c });
-      for (t2 = 0; t2 < 4; t2++) {
-        sp = at(150 + t2 * 20, 26);
-        parts.push({ g: CYL, p: [sp.pos.x, 3.0, sp.pos.z], s: [1.4, 6.0, 1.4], c: 0xc9a468 });
-      }
-    } else if (cid === 3) {
-      // Mansoura: footbridge over the road + canal rail
-      sp = at(172, 0);
-      var bry = Math.atan2(sp.tan.x, sp.tan.z);
-      parts.push({ p: [sp.pos.x, 5.6, sp.pos.z], s: [3.2, 0.7, 28], r: [0, bry + Math.PI / 2, 0], c: 0xc8c0ae });
-      parts.push({ p: [sp.pos.x, 6.35, sp.pos.z], s: [0.4, 1.1, 28], r: [0, bry + Math.PI / 2, 0], c: 0x2f8fd0 });
-      parts.push({ p: [sp.pos.x, 5.6, sp.pos.z], s: [3.4, 0.22, 28], r: [0, bry + Math.PI / 2, 0], c: 0xb04030 });
-      for (t2 = -1; t2 <= 1; t2 += 2) {
-        var lp = at(172, t2 * 11);
-        parts.push({ p: [lp.pos.x, 2.8, lp.pos.z], s: [1.6, 5.6, 1.6], c: 0xb8b0a0 });
-      }
-    } else if (cid === 6) {
-      // Port Said: port cranes and a moored ship on the left
-      sp = at(206, 16.5);
-      parts.push({ p: [sp.pos.x, 3.4, sp.pos.z], s: [11, 6.8, 40], r: [0, Math.atan2(sp.tan.x, sp.tan.z), 0], c: 0x2b4a66 });
-      parts.push({ p: [sp.pos.x, 8.4, sp.pos.z], s: [8.5, 3.4, 15], r: [0, Math.atan2(sp.tan.x, sp.tan.z), 0], c: 0xe8e4d8 });
-      parts.push({ p: [sp.pos.x, 10.6, sp.pos.z], s: [2.2, 1.2, 6], r: [0, Math.atan2(sp.tan.x, sp.tan.z), 0], c: 0xc0503a });
-      for (t2 = 0; t2 < 5; t2++) {
-        sp = at(142 + t2 * 17, 12.5);
-        var cr = Math.atan2(sp.tan.x, sp.tan.z);
-        parts.push({ p: [sp.pos.x, 11, sp.pos.z], s: [1.5, 22, 1.5], r: [0, cr, 0], c: 0xe0b838 });
-        parts.push({ p: [sp.pos.x, 21.4, sp.pos.z], s: [1.1, 1.1, 19], r: [0, cr, 0], c: 0xe0b838 });
-        parts.push({ p: [sp.pos.x, 15.0, sp.pos.z], s: [0.9, 0.9, 14], r: [0.42, cr, 0], c: 0xf0c840 });
-        parts.push({ p: [sp.pos.x, 4.6, sp.pos.z], s: [4.2, 9.2, 4.2], r: [0, cr, 0], c: 0x8a8478 });
-      }
-    } else if (cid === 7) {
-      // Sharm: low resort villas on the left
-      for (t2 = 0; t2 < 6; t2++) {
-        sp = at(136 + t2 * 18, 15.5);
-        var vr = Math.atan2(sp.tan.x, sp.tan.z);
-        parts.push({ p: [sp.pos.x, 2.6, sp.pos.z], s: [9, 5.2, 8], r: [0, vr, 0], c: 0xf6f2e6 });
-        parts.push({ p: [sp.pos.x, 5.7, sp.pos.z], s: [10.2, 0.6, 9.2], r: [0, vr, 0], c: 0xc8a468 });
-        parts.push({ p: [sp.pos.x, 0.3, sp.pos.z + 5.4], s: [9.4, 0.3, 2.2], r: [0, vr, 0], c: 0x1fb8cf });
-        parts.push({ p: [sp.pos.x, 0.9, sp.pos.z + 4.2], s: [2.2, 0.3, 1.2], r: [0, vr, 0], c: 0xffffff });
-      }
-    } else if (cid === 4) {
-      // Aswan: granite rocks and a Nubian dome on the left
-      for (t2 = 0; t2 < 3; t2++) {
-        sp = at(205 + t2 * 26, 26 + t2 * 10);
-        parts.push({ g: CONE, p: [sp.pos.x, 9 - t2 * 2, sp.pos.z], s: [22 - t2 * 4, 18 - t2 * 4, 22 - t2 * 4], c: 0x6f5539 });
-      }
-      var NUB = [0x2f74c0, 0xe8b033, 0xd05f28, 0x2f9e8a, 0xf0e2c4];
-      for (t2 = 0; t2 < 5; t2++) {
-        sp = at(146 + t2 * 16, 11.0);
-        var nr = Math.atan2(sp.tan.x, sp.tan.z);
-        parts.push({ p: [sp.pos.x, 3.4, sp.pos.z], s: [7.0, 6.8, 7.0], r: [0, nr, 0], c: NUB[t2] });
-        parts.push({ p: [sp.pos.x, 7.0, sp.pos.z], s: [7.8, 0.6, 7.8], r: [0, nr, 0], c: 0xf2e8cf });
-        parts.push({ g: SPH, p: [sp.pos.x, 7.2, sp.pos.z], s: [2.6, 2.2, 2.6], r: [0, 0, 0], c: 0xf6efdc });
-        parts.push({ p: [sp.pos.x - Math.sin(nr) * 3.5, 1.5, sp.pos.z - Math.cos(nr) * 3.5], s: [1.6, 3.0, 0.3], r: [0, nr, 0], c: 0x6b4a2a });
-      }
+    var G0 = GOV[cid] || GOV[0];
+    var names = GOV_PLACES[G0.name] || ['وسط البلد'];
+    var lms = G0.landmarks || ['square'];
+    var PL = names.map(function (nm, ix) { return { name: nm, lm: lms[ix % lms.length] }; });
+    var np = PL.length || 1;
+    WHERE_SEG = trackLen / np;
+    WHERE_LIST = PL;
+    WHERE_GOV = G0.name;
+    for (var pi = 0; pi < np; pi++) {
+      lmBuild(parts, PL[pi].lm, (pi + 0.42) * WHERE_SEG, pi % 2 ? -1 : 1, pi);
     }
     if (!parts.length) return;
     var m = new THREE.Mesh(mergeParts(parts), vcMat());
@@ -6808,7 +8310,25 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (damage >= 10) endGame('التوك توك خرب — محتاج ورشة');
   }
 
+  function updateWhere() {
+    if (!WHERE_LIST.length) return;
+    var i2 = Math.floor(((player.s % trackLen) + trackLen) % trackLen / WHERE_SEG);
+    if (i2 >= WHERE_LIST.length) i2 = WHERE_LIST.length - 1;
+    if (i2 === WHERE_IDX) return;
+    WHERE_IDX = i2;
+    if (!WHERE_DIV) {
+      WHERE_DIV = document.createElement('div');
+      WHERE_DIV.id = 'whereLbl';
+      WHERE_DIV.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:45;' +
+        'font-family:inherit;font-size:11px;font-weight:800;color:#ffe2b0;background:rgba(12,10,24,.66);' +
+        'padding:5px 13px;border-radius:13px;border:1px solid rgba(255,210,140,.28);pointer-events:none;' +
+        'white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+      document.body.appendChild(WHERE_DIV);
+    }
+    WHERE_DIV.textContent = 'أنت في: ' + WHERE_LIST[i2].name + ' — ' + WHERE_GOV;
+  }
   function update(dt) {
+    updateWhere();
     _pf.n++;
     if (_pf.n % 20 === 0) { try { document.documentElement.setAttribute('data-perf', (renderer.info.render.calls) + 'calls ' + (renderer.info.render.triangles) + 'tris'); } catch (e) {} }
     if (state === 'pause') return;
@@ -8271,19 +9791,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
   // ---- cities: القاهرة / الجيزة / الإسكندرية ----
   var CITY = parseInt(store.get('city', '0'), 10) || 0;
-  var CITY_NAMES = ['القاهرة — وسط البلد', 'الجيزة — الهرم', 'الإسكندرية — الكورنيش',
-    'المنصورة — الدلتا', 'أسوان — النيل', 'الأقصر — المعبد', 'بورسعيد — القناة', 'شرم الشيخ — البحر'];
-  var CITY_PAL = [
-    { g: 0x8e8a82, f: 0xbcd6e8, s: 0x79c8f4 },
-    { g: 0xc9a86e, f: 0xe6cf9f, s: 0xf0d9a8 },
-    { g: 0x9a9686, f: 0xcfdde6, s: 0x8fd0ee },
-    { g: 0x7f8a6a, f: 0xc9dcc4, s: 0x8ecdf0 },
-    { g: 0xd0a878, f: 0xf0d3a6, s: 0xf2cf9a },
-    { g: 0xcbb086, f: 0xecd8b4, s: 0xf0d7a6 },
-    { g: 0x9a9686, f: 0xd6e4ea, s: 0x8fd0ee },
-    { g: 0xa8b6b0, f: 0xbfe4ee, s: 0x7fd4f0 }
-  ];
+  var CITY_NAMES = GOV.map(function (v) { return v.name + ' — ' + v.district; });
+  var CITY_PAL = GOV.map(function (v) { return { g: hx(v.ground), f: hx(v.fog), s: hx(v.sky) }; });
   var SEA = null, PYR = null;
+  var WHERE_SEG = 200, WHERE_LIST = [], WHERE_GOV = '', WHERE_DIV = null, WHERE_IDX = -1;
   try {
     var seaMat = new THREE.MeshPhongMaterial({ color: 0x1a86b4, shininess: 95, specular: 0xa8d8ff, side: THREE.DoubleSide });
     seaMat.polygonOffset = true; seaMat.polygonOffsetFactor = -8; seaMat.polygonOffsetUnits = -8;
@@ -8352,16 +9863,28 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var bs = document.querySelectorAll('[data-city]');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', parseInt(bs[i].getAttribute('data-city'), 10) === id);
   }
-  var cityBtns = document.querySelectorAll('[data-city]');
-  for (var cb = 0; cb < cityBtns.length; cb++) {
-    cityBtns[cb].addEventListener('click', function () {
-      var id = parseInt(this.getAttribute('data-city'), 10) || 0;
+  (function buildCityGrid() {
+    var box = document.getElementById('cityGrid');
+    if (!box) return;
+    for (var gi = 0; gi < GOV.length; gi++) {
+      var b = document.createElement('button');
+      b.className = 'mini';
+      b.setAttribute('data-city', gi);
+      b.textContent = GOV[gi].name;
+      box.appendChild(b);
+    }
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== box && !t.getAttribute('data-city')) t = t.parentNode;
+      if (!t || t === box) return;
+      var id = parseInt(t.getAttribute('data-city'), 10) || 0;
       applyCity(id);
-      toast('المدينة: ' + CITY_NAMES[id], '#bfe9ff');
+      store.set('city', id);
+      toast('المحافظة: ' + CITY_NAMES[id], '#bfe9ff');
       beep(520, 0.06, 'square', 0.05);
     });
-  }
-  var _cm = /[?&]city=(\d)/.exec(location.search);
+  })();
+  var _cm = /[?&]city=(\d+)/.exec(location.search);
   if (_cm) CITY = parseInt(_cm[1], 10) || 0;
   applyCity(CITY);
   // ---- perf probe ----
