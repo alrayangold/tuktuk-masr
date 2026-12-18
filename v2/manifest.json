@@ -21,7 +21,9 @@
   "TEX2:hd5": "assets/tex/hd/clay_plaster.jpg",
   "TEX2:hd6": "assets/tex/hd/old_stone_wall.jpg",
   "TEX2:hd7": "assets/tex/hd/brushed_concrete.jpg",
-  "TEX2:hd8": "assets/tex/hd/plaster_stone_wall_01.jpg"
+  "TEX2:hd8": "assets/tex/hd/plaster_stone_wall_01.jpg",
+  "TEX2:hdroad": "assets/tex/hd/asphalt_04.jpg",
+  "TEX2:hdpave": "assets/tex/hd/checkered_pavement_tiles.jpg"
  },
  "models": {
   "GLB3:stand": "assets/models/glb3_stand.glb",
@@ -79,6 +81,8 @@
   "assets/tex/hd/old_stone_wall.jpg": 3603324,
   "assets/tex/hd/brushed_concrete.jpg": 3590812,
   "assets/tex/hd/plaster_stone_wall_01.jpg": 3104861,
+  "assets/tex/hd/asphalt_04.jpg": 3999385,
+  "assets/tex/hd/checkered_pavement_tiles.jpg": 2818669,
   "assets/models/glb3_stand.glb": 84992,
   "assets/models/glb3_car2.glb": 109504,
   "assets/models/glb4_human.glb": 698560,
@@ -104,5 +108,5 @@
   "assets/audio/engine.wav": 76332,
   "assets/audio/steps.ogg": 58286
  },
- "total_bytes": 27097511
+ "total_bytes": 33915565
 }
