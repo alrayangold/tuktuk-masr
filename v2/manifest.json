@@ -23,7 +23,11 @@
   "TEX2:hd7": "assets/tex/hd/brushed_concrete.jpg",
   "TEX2:hd8": "assets/tex/hd/plaster_stone_wall_01.jpg",
   "TEX2:hdroad": "assets/tex/hd/asphalt_04.jpg",
-  "TEX2:hdpave": "assets/tex/hd/checkered_pavement_tiles.jpg"
+  "TEX2:hdpave": "assets/tex/hd/checkered_pavement_tiles.jpg",
+  "TEX2:hd9": "assets/tex/hd/clay_plaster.jpg",
+  "TEX2:hd10": "assets/tex/hd/blue_plaster_wall.jpg",
+  "TEX2:hd11": "assets/tex/hd/chipped_concrete.jpg",
+  "TEX2:hd12": "assets/tex/hd/corrugated_iron.jpg"
  },
  "models": {
   "GLB3:stand": "assets/models/glb3_stand.glb",
@@ -83,6 +87,9 @@
   "assets/tex/hd/plaster_stone_wall_01.jpg": 3104861,
   "assets/tex/hd/asphalt_04.jpg": 3999385,
   "assets/tex/hd/checkered_pavement_tiles.jpg": 2818669,
+  "assets/tex/hd/blue_plaster_wall.jpg": 2483333,
+  "assets/tex/hd/chipped_concrete.jpg": 2857897,
+  "assets/tex/hd/corrugated_iron.jpg": 2605861,
   "assets/models/glb3_stand.glb": 84992,
   "assets/models/glb3_car2.glb": 109504,
   "assets/models/glb4_human.glb": 698560,
@@ -168,7 +175,7 @@
   "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg": 817424,
   "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg": 398433
  },
- "total_bytes": 58925375,
+ "total_bytes": 66872466,
  "hdmodels": {
   "Barrel_01": {
    "Barrel_01.gltf": "assets/models/hd/Barrel_01/Barrel_01.gltf",
