@@ -425,8 +425,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var sd = (parseInt(m[1], 10) || 1) >>> 0;
     Math.random = function () { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
   })();
-  var TEX_ASPHALT_PHOTO = (window.TEX2 && TEX2.asphalt) ? tex2('asphalt', 1, 1) : null;
-  var TEX_PAVE_PHOTO = (window.TEX2 && TEX2.pave) ? tex2('pave', 1, 1.8) : null;
+  var TEX_ASPHALT_PHOTO = (window.TEX2 && (TEX2.hdroad || TEX2.asphalt)) ? tex2(TEX2.hdroad ? 'hdroad' : 'asphalt', 1, 1) : null;
+  var TEX_PAVE_PHOTO = (window.TEX2 && (TEX2.hdpave || TEX2.pave)) ? tex2(TEX2.hdpave ? 'hdpave' : 'pave', 1, 1.8) : null;
   if (TEX_ASPHALT_PHOTO) TEX_ASPHALT_PHOTO.repeat.set(0.62, 0.62);
   var TEX_ASPHALT = cvTex(512, 512, function (x, w, h) {
     x.fillStyle = '#4d515b'; x.fillRect(0, 0, w, h);
