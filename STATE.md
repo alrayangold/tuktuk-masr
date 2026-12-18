@@ -67,3 +67,11 @@
     - ملاحظة مهمة: `apksigner --ks-pass file:P` بيقرأ سطر لكل طلب (المخزن ثم المفتاح) — الملف لازم فيه **سطرين** بنفس الباسورد، وإلا `end of file reached`.
 - **v2/rayan-masr.apk القديم اتشال** (6fab978) وزرار «حمّل التطبيق» في شاشة البداية بيشاور على الـRelease (483d7ef).
 - **للنشر**: قيم الـvault مش مقروءة من الوكيل؛ اعمل توكن جديد من المتصفح (دخول github من الـvault + تأكيد باسورد) واحفظه في الـvault عبر `tools vault import` من CSV.
+
+## 9) فيديو الترويج (١٨ ديسمبر ٥:٣٩ م)
+- الملفات: `/downloads/rayan_masr_final_small.mp4` (٢٣ ثانية، ١٠.٨ ميجا، 720x1280، 30fps) و`rayan_masr_final.mp4` (٢٨.٦ ميجا crf20)، ونسخة ١٠ ثواني `rayan_masr_promo.mp4`.
+- **طريقة التسجيل (مهمة لأي فيديو جاي)**: المتصفح المحلي والسحابي بيرسموا بالبرمجيات → إطار كل ~٢ ثانية، فتسجيل الشاشة العادي مستحيل. الحل: `window.__demo.step(1/30)` + `canvas.captureStream(0)` + `track.requestFrame()` في لوب، وبعدها ffmpeg يعيد تركيب الإطارات على 30fps.
+- سحب الفيديو من المتصفح السحابي: `window.__vidB64` على شرائح 240,000 حرف بـ`--async` (٥ في المرة + `tools async wait` — المتصفح بيسمح ٥ متزامنة؛ أكتر من كده بيفشل بصمت) → /tmp/tool-async → base64 decode في الـtools box → `tools workspace put`.
+- الهوكس في `window.__demo`: `step(dt)`, `gas(on)`, `horn()`, `fight()`, `sayOnly(id)` (صوت البيّاع بدون بانل/كاميرا), `say(id)` (بيفتح البانل — **بيحرّك الكاميرا، متستخدموش في التسجيل**).
+- سكربتات المونتاج في الـworkspace: `/tmp/asm.sh`, `/tmp/asm2.sh`, `/tmp/asm3.sh`, `/tmp/mkaudio*.sh`، والعنوان `/downloads/title.png` (PNG شفاف، خط عربي، اتعمل بـChrome headless).
+- الصوت بيتجمّع في ffmpeg من `v2/assets/audio/` (موتور/شارع/راديو/st01/voices) — تسجيل صوت الصفحة مش متاح.
