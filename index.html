@@ -9009,6 +9009,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       else player.spd = Math.max(-4.6, player.spd - 7.5 * dt);
     }
     player.spd = clamp(player.spd, -4.6, maxS);
+    if (ON_FOOT) player.spd = clamp(player.spd, -1.9, 1.9);
 
     var sp = player.spd / CFG.maxSpeed;
     // steering: gentle input, self-centring, turn rate grows with speed, no turning on the spot
@@ -9017,7 +9018,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var spAbs = Math.abs(player.spd);
     var grip = clamp((spAbs - 1.1) / 8.0, 0, 1);            // nothing happens under ~1.1 m/s
     var turnCap = 2.9 * Math.pow(grip, 0.9);                 // capped lateral speed, planted
-    var dLat = player.steer * turnCap * dt * (brake ? 0.55 : 1);
+    var dLat = ON_FOOT ? player.steer * 2.6 * dt : player.steer * turnCap * dt * (brake ? 0.55 : 1);
     if (player.spd < 0) dLat = -dLat;
     player.lat += dLat;
     var lim = CFG.roadW / 2 - 1.05;
@@ -9034,6 +9035,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (fuel > 1) fuelWarned = false;
 
     var pp3 = posAt(player.s, player.lat);
+    if (!ON_FOOT) {
     TUK.position.copy(pp3.pos);
     var yaw = Math.atan2(pp3.tan.x, pp3.tan.z) + player.steer * 0.10 * grip;
     TUK.rotation.set(0, yaw, -player.steer * 0.022 * grip);
@@ -9045,9 +9047,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         if (wl[wi].userData.front) wl[wi].rotation.y = player.steer * 0.42;
       }
     }
+    }
 
     // camera chase
-    var back = 6.2 + sp * 1.8 + (openPlaceId ? 4.0 : 0), high = 2.85 + sp * 0.42 + (openPlaceId ? 1.2 : 0);
+    var back = ON_FOOT ? 3.3 : (6.2 + sp * 1.8 + (openPlaceId ? 4.0 : 0)), high = ON_FOOT ? 1.95 : (2.85 + sp * 0.42 + (openPlaceId ? 1.2 : 0));
     tmpA.set(pp3.pos.x - pp3.tan.x * back - pp3.nrm.x * player.steer * 1.2, high,
              pp3.pos.z - pp3.tan.z * back - pp3.nrm.z * player.steer * 1.2);
     var k = 1 - Math.pow(0.0009, dt);
@@ -9078,6 +9081,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     sun.target.updateMatrixWorld();
     if (SUNSPR) SUNSPR.position.set(pp3.pos.x + pal.sunPos[0] * 2.4, pal.sunPos[1] * 2.6, pp3.pos.z + pal.sunPos[2] * 2.4);
 
+    updateFoot(dt, pp3);
     updateTraffic(dt, false);
     updateFares(dt, pp3);
     updateOrders(dt);
@@ -9658,6 +9662,64 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (i = 0; i < w.length; i++) { w[i].scale.setScalar(k); w[i].position.y = 0.42 * k; }
   }
 
+  var ON_FOOT = false, PARK = null, FOOT_OBJ = null, FOOT_MIX = null, FOOT_BTN = null, ENTER_BTN = null, NEAR_PLACE = null;
+  function initFootUI() {
+    if (FOOT_BTN) return;
+    FOOT_BTN = document.createElement('button');
+    FOOT_BTN.id = 'footBtn'; FOOT_BTN.textContent = 'انزل';
+    FOOT_BTN.style.cssText = 'position:fixed;left:12px;bottom:246px;z-index:60;width:104px;height:54px;border-radius:15px;border:0;background:#f5bb1e;color:#161616;font:700 17px system-ui,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.4);display:none';
+    FOOT_BTN.onclick = function (e) { e.preventDefault(); toggleFoot(); };
+    document.body.appendChild(FOOT_BTN);
+    ENTER_BTN = document.createElement('button');
+    ENTER_BTN.id = 'enterBtn'; ENTER_BTN.textContent = 'ادخل';
+    ENTER_BTN.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:300px;z-index:60;min-width:190px;height:56px;border-radius:17px;border:0;background:#2d7a46;color:#fff;font:700 19px system-ui,sans-serif;box-shadow:0 7px 20px rgba(0,0,0,.45);display:none';
+    ENTER_BTN.onclick = function (e) { e.preventDefault(); if (NEAR_PLACE) openPlace(NEAR_PLACE); };
+    document.body.appendChild(ENTER_BTN);
+  }
+  function buildFootModel() {
+    if (FOOT_OBJ || !HUMAN_READY || !HUMAN || !HUMAN.scene) return;
+    var c = (THREE.SkeletonUtils && THREE.SkeletonUtils.clone) ? THREE.SkeletonUtils.clone(HUMAN.scene) : HUMAN.scene.clone(true);
+    c.scale.setScalar(1.74 / HUMAN.h);
+    c.traverse(function (o) {
+      if (o.isMesh || o.isSkinnedMesh) {
+        o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+        if (o.material) { var mm = o.material.clone(); if (mm.color) mm.color.setHex(0x2f5fa8); o.material = mm; }
+      }
+    });
+    scene.add(c);
+    FOOT_OBJ = c;
+    if (HUMAN_CLIPS.walk) { FOOT_MIX = new THREE.AnimationMixer(c); FOOT_MIX.clipAction(HUMAN_CLIPS.walk).play(); }
+  }
+  function toggleFoot() {
+    if (state !== 'play') return;
+    if (!ON_FOOT) {
+      PARK = { s: player.s, lat: player.lat };
+      ON_FOOT = true; player.spd = 0;
+      player.lat = (player.lat >= 0 ? 1 : -1) * (CFG.roadW / 2 + CFG.kerbW + CFG.walkW * 0.5);
+      buildFootModel();
+      if (FOOT_OBJ) FOOT_OBJ.visible = true;
+      if (FOOT_BTN) FOOT_BTN.textContent = 'اركب';
+      toast('انت ماشي على رجلك — قرّب من أي محل', '#8fd3a0');
+    } else {
+      ON_FOOT = false;
+      if (PARK) { player.s = PARK.s; player.lat = PARK.lat; }
+      player.spd = 0; player.steer = 0;
+      if (FOOT_OBJ) FOOT_OBJ.visible = false;
+      if (ENTER_BTN) ENTER_BTN.style.display = 'none';
+      if (FOOT_BTN) FOOT_BTN.textContent = 'انزل';
+      NEAR_PLACE = null;
+    }
+  }
+  function updateFoot(dt, pp3) {
+    if (!ON_FOOT || !FOOT_OBJ || !FOOT_OBJ.visible) return;
+    var fy = Math.abs(player.lat) > CFG.roadW / 2 + CFG.kerbW ? 0.24 : 0.02;
+    FOOT_OBJ.position.set(pp3.pos.x, fy, pp3.pos.z);
+    var mv = player.spd;
+    var face = mv < -0.05 ? Math.atan2(-pp3.tan.x, -pp3.tan.z) : Math.atan2(pp3.tan.x, pp3.tan.z);
+    FOOT_OBJ.rotation.y = face + player.steer * 0.55;
+    if (FOOT_MIX) FOOT_MIX.update(Math.abs(mv) > 0.12 ? dt * 1.45 : 0);
+  }
+
   function updatePlaces(dt, pp) {
     var near = null, bestD = 1e9;
     for (var i = 0; i < PLACES.length; i++) {
@@ -9669,6 +9731,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       if (ds < 12 && ds < bestD) { bestD = ds; near = pl; }
     }
     if (simMode) return;
+    if (ON_FOOT) {
+      NEAR_PLACE = near;
+      if (ENTER_BTN) {
+        if (near && !openPlaceId) { ENTER_BTN.textContent = 'ادخل: ' + near.name; ENTER_BTN.style.display = 'block'; }
+        else if (!near) ENTER_BTN.style.display = 'none';
+      }
+      return;
+    }
     if (near && player.spd < 3.2) {
       if (openPlaceId !== near.id) openPlace(near);
     } else if (openPlaceId && (!near || player.spd > 5.5)) {
@@ -10978,6 +11048,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   buildRoad();
   buildSky();
   buildDust();
+  initFootUI();
+  setTimeout(function () { if (FOOT_BTN && state === 'play') FOOT_BTN.style.display = 'block'; }, 1600);
   placeLayout();
   loadHuman();
   loadModels5(function () {
@@ -11046,6 +11118,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       g2.userData.ring.scale.setScalar(1 + 0.10 * k);
     }, 50);
   }, 1400);
+  if (/[?&]foot=1/.test(q)) setTimeout(function () { if (!ON_FOOT) toggleFoot(); }, 800);
   if (/[?&]at=bump/.test(q)) setTimeout(function () { player.s = (BUMPS[0] - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
   if (/[?&]at=light/.test(q)) setTimeout(function () { player.s = (LIGHTS[0].s - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
   if (/[?&]cam=front/.test(q)) setTimeout(function () { CAMMODE = 'front'; player.spd = 0; gas = false; }, 1600);
