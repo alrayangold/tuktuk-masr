@@ -9066,7 +9066,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       camPos.lerp(tmpA, k);
       camera.position.copy(camPos);
       camera.lookAt(SIT_POS.p.x, SIT_POS.p.y + 0.72, SIT_POS.p.z);
-    } else if (framed && !SITTING) {
+    } else if (framed && !SITTING && framed.kind !== 'shop') {
       var fp = framed.mesh.position;
       var road = posAt(framed.s, 0).pos;
       if (ON_FOOT) {
@@ -9075,10 +9075,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         camera.position.copy(camPos);
         camera.lookAt(fp.x, 2.0, fp.z);
       } else {
-        tmpA.set(road.x * 0.62 + fp.x * 0.38, 6.2, road.z * 0.62 + fp.z * 0.38);
+        var _pr = posAt(framed.s, 0);
+        tmpA.set(fp.x - _pr.nrm.x * (framed.side * 4.6) - _pr.tan.x * 3.2, 2.7,
+                 fp.z - _pr.nrm.z * (framed.side * 4.6) - _pr.tan.z * 3.2);
         camPos.lerp(tmpA, k * 0.7);
         camera.position.copy(camPos);
-        camera.lookAt(fp.x, 3.4, fp.z);
+        camera.lookAt(fp.x, 3.0, fp.z);
       }
     } else {
       camPos.lerp(tmpA, k);
@@ -11434,7 +11436,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (!ON_FOOT) toggleFoot();
     var pl = null;
     for (var i = 0; i < PLACES.length; i++) if (PLACES[i].id === _shopv[1]) pl = PLACES[i];
-    if (pl) { player.s = (pl.s - 6 + trackLen) % trackLen; player.lat = (pl.lat > 0 ? 1 : -1) * (CFG.roadW / 2 + CFG.kerbW + CFG.walkW * 0.55); player.spd = 0; }
+    if (pl) { player.s = (pl.s - 2.2 + trackLen) % trackLen; player.lat = (pl.lat > 0 ? 1 : -1) * (CFG.roadW / 2 + CFG.kerbW + CFG.walkW * 0.55); player.spd = 0; }
   }, 900);
   if (/[?&]sit=1/.test(q)) {
     var _st = 0, _sitTry = setInterval(function () {
@@ -11623,6 +11625,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797561183 035934 -->
+<!-- build 1797561482 764521 -->
 </body>
 </html>
