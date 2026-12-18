@@ -3194,7 +3194,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (!WHERE_DIV) return;
     var s1 = document.getElementById('place'), p1 = document.getElementById('phone');
     var on = (s1 && s1.classList.contains('on')) || (p1 && p1.classList.contains('on'));
-    WHERE_DIV.style.opacity = on ? '0' : '1';
+    var driving = (typeof state !== 'undefined') && state === 'play';
+    WHERE_DIV.style.opacity = (on || !driving) ? '0' : '1';
   } catch (e) {} }
   function openPlace(pl) {
     closePhone();
