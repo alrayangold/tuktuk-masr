@@ -7252,26 +7252,26 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var s2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, -wOut);
       var s3 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -(half + CFG.kerbW));
       var s4 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -wOut);
-      s1.y = s3.y = 0.16; s2.y = s4.y = 0.16;
+      s1.y = s3.y = 0.24; s2.y = s4.y = 0.24;
       quadW(s1, s3, s4, s2, cWalk, [0, v0], [0, v1], [1, v1], [1, v0]);
       var r1 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, half + CFG.kerbW);
       var r2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, wOut);
       var r3 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, half + CFG.kerbW);
       var r4 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, wOut);
-      r1.y = r3.y = 0.16; r2.y = r4.y = 0.16;
+      r1.y = r3.y = 0.24; r2.y = r4.y = 0.24;
       quadW(r1, r3, r4, r2, cWalk, [0, v0], [0, v1], [1, v1], [1, v0]);
 
       // kerb faces
-      var k1 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, -half); k1.y = 0.16;
-      var k2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, -(half + CFG.kerbW)); k2.y = 0.16;
-      var k3 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -half); k3.y = 0.16;
-      var k4 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -(half + CFG.kerbW)); k4.y = 0.16;
+      var k1 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, -half); k1.y = 0.0;
+      var k2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, -(half + CFG.kerbW)); k2.y = 0.24;
+      var k3 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -half); k3.y = 0.0;
+      var k4 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, -(half + CFG.kerbW)); k4.y = 0.24;
       cKerb.set(0xd8d2c2);
       quadK(k1, k3, k4, k2, cKerb);
-      var m1 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, half); m1.y = 0.16;
-      var m2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, half + CFG.kerbW); m2.y = 0.16;
-      var m3 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, half); m3.y = 0.16;
-      var m4 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, half + CFG.kerbW); m4.y = 0.16;
+      var m1 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, half); m1.y = 0.0;
+      var m2 = new THREE.Vector3().copy(A.p).addScaledVector(A.n, half + CFG.kerbW); m2.y = 0.24;
+      var m3 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, half); m3.y = 0.0;
+      var m4 = new THREE.Vector3().copy(B.p).addScaledVector(B.n, half + CFG.kerbW); m4.y = 0.24;
       quadK(m1, m3, m4, m2, cKerb);
     }
     function buildMesh(V, N, U, C, mat) {
