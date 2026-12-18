@@ -9050,12 +9050,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
 
     // camera chase
-    var back = ON_FOOT ? 3.3 : (6.2 + sp * 1.8 + (openPlaceId ? 4.0 : 0)), high = ON_FOOT ? 1.95 : (2.85 + sp * 0.42 + (openPlaceId ? 1.2 : 0));
-    tmpA.set(pp3.pos.x - pp3.tan.x * back - pp3.nrm.x * player.steer * 1.2, high,
-             pp3.pos.z - pp3.tan.z * back - pp3.nrm.z * player.steer * 1.2);
+    var back = ON_FOOT ? 3.5 : (6.2 + sp * 1.8 + (openPlaceId ? 4.0 : 0)), high = ON_FOOT ? 2.3 : (2.85 + sp * 0.42 + (openPlaceId ? 1.2 : 0));
+    var sideOff = ON_FOOT ? 1.05 : 0;
+    tmpA.set(pp3.pos.x - pp3.tan.x * back + pp3.nrm.x * sideOff - pp3.nrm.x * player.steer * (ON_FOOT ? 0.5 : 1.2), high,
+             pp3.pos.z - pp3.tan.z * back + pp3.nrm.z * sideOff - pp3.nrm.z * player.steer * (ON_FOOT ? 0.5 : 1.2));
     var k = 1 - Math.pow(0.0009, dt);
     var framed = null;
-    if (openPlaceId) {
+    if (openPlaceId && !ON_FOOT) {
       for (var pk = 0; pk < PLACES.length; pk++) {
         if (PLACES[pk].id === openPlaceId && PLACES[pk].mesh) framed = PLACES[pk];
       }
@@ -9070,7 +9071,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     } else {
       camPos.lerp(tmpA, k);
       camera.position.copy(camPos);
-      camera.lookAt(pp3.pos.x + pp3.tan.x * 11, 1.55, pp3.pos.z + pp3.tan.z * 11);
+      if (ON_FOOT) camera.lookAt(pp3.pos.x + pp3.tan.x * 10 + pp3.nrm.x * 0.15, 1.62, pp3.pos.z + pp3.tan.z * 10 + pp3.nrm.z * 0.15);
+      else camera.lookAt(pp3.pos.x + pp3.tan.x * 11, 1.55, pp3.pos.z + pp3.tan.z * 11);
     }
     camera.fov = 64 + sp * 10;
     camera.updateProjectionMatrix();
@@ -9435,9 +9437,24 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   var PLACES = [
     { id: 'garage', name: 'الورشة',    sub: 'تصليح وترقيات',  frac: 0.13, side: 1,  col: 0xe0563a, dark: 0x8c3322, sign: 'ورشة الأسطى رمضان' },
     { id: 'petrol', name: 'محطة البنزين', sub: 'تموين',       frac: 0.36, side: -1, col: 0x2f8fd0, dark: 0x1d5f8c, sign: 'بنزينة النيل' },
-    { id: 'kiosk',  name: 'الكشك',     sub: 'أكل وشرب',       frac: 0.60, side: 1,  col: 0xe0a72a, dark: 0x9c7318, sign: 'كشك عم سيد' },
-    { id: 'cafe',   name: 'القهوة',    sub: 'شاي وقعدة',      frac: 0.84, side: -1, col: 0x3a9e6a, dark: 0x256b46, sign: 'قهوة الحاج عبدو' }
+    { id: 'kiosk',  name: 'الكشك',     sub: 'أكل وشرب',       frac: 0.60, side: 1,  col: 0xe0a72a, dark: 0x9c7318, sign: 'كشك عم سيد',
+      goods: [ { n: 'ساندويتش فول', c: 25, e: 45 }, { n: 'مياه ساقعة', c: 12, e: 20 }, { n: 'شيبسي', c: 10, e: 8 }, { n: 'عصير مانجا', c: 18, e: 22 } ] },
+    { id: 'cafe',   name: 'القهوة',    sub: 'شاي وقعدة',      frac: 0.84, side: -1, col: 0x3a9e6a, dark: 0x256b46, sign: 'قهوة الحاج عبدو', sit: true,
+      goods: [ { n: 'شاي بالنعناع', c: 15, e: 30 }, { n: 'قهوة تركي', c: 20, e: 34 }, { n: 'حاجة حلوة', c: 25, e: 26 }, { n: 'شيشة', c: 30, e: 12, sc: 30 } ] },
+    { id: 'pharm',  kind: 'shop', name: 'صيدلية', sub: 'دوا وعلاج', frac: 0.05, side: -1, col: 0x2f9e6a, sign: 'صيدلية النور',
+      goods: [ { n: 'علبة مسكن', c: 30, e: 40 }, { n: 'شراب برد', c: 45, e: 55 }, { n: 'فيتامينات', c: 60, e: 70 }, { n: 'لزقة جروح', c: 15, e: 15 } ] },
+    { id: 'groc',   kind: 'shop', name: 'بقالة', sub: 'أكل البيت', frac: 0.25, side: 1, col: 0xd8a01e, sign: 'بقالة الأسطى حسن',
+      goods: [ { n: 'كيلو أرز', c: 35, e: 30 }, { n: 'زيت لتر', c: 55, e: 25 }, { n: 'بيض', c: 40, e: 30 }, { n: 'شاي علبة', c: 50, e: 25 }, { n: 'سكر', c: 25, e: 18 } ] },
+    { id: 'bakery', kind: 'shop', name: 'المخبز', sub: 'عيش طازة', frac: 0.47, side: -1, col: 0xc06a2a, sign: 'مخبز أبو سنة',
+      goods: [ { n: 'عيش بلدي', c: 10, e: 28 }, { n: 'فينو', c: 15, e: 24 }, { n: 'كرواسون', c: 20, e: 22 }, { n: 'كيكة', c: 35, e: 30 } ] },
+    { id: 'barber', kind: 'shop', name: 'الحلاق', sub: 'حلاقة وتهذيب', frac: 0.72, side: 1, col: 0x3f6fb0, sign: 'حلاق الأسطى كريم',
+      goods: [ { n: 'حلاقة شعر', c: 40, e: 20, sc: 60 }, { n: 'حلاقة دقن', c: 25, e: 15, sc: 40 }, { n: 'ماسك وش', c: 35, e: 25, sc: 40 } ] },
+    { id: 'mobile', kind: 'shop', name: 'موبايلات', sub: 'خطوط وشواحن', frac: 0.93, side: -1, col: 0x8a4ab0, sign: 'موبايلات الريان جولد',
+      goods: [ { n: 'شاحن سريع', c: 90, e: 10, sc: 50 }, { n: 'خط جديد', c: 60, e: 10, sc: 40 }, { n: 'سماعة', c: 120, e: 10, sc: 70 }, { n: 'جراب', c: 45, e: 5, sc: 20 } ] }
   ];
+  var SHOPS5 = false;
+  if (!SHOPS5) PLACES = PLACES.filter(function (p) { return p.kind !== 'shop'; });
+  var GOODCOLS = [0xd8443a, 0x2f8fd0, 0x2f9e5f, 0xe0a72a, 0x8a4ab0, 0xf0efe8, 0x3a9e6a];
   var PLACE_AT = [];
   function placeLayout() {
     for (var i = 0; i < PLACES.length; i++) {
@@ -9516,6 +9533,23 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         // crates of water by the door
         parts.push({ g: BOX, p: [-1.6, 0.24, 1.6], s: [0.8, 0.45, 0.55], c: 0x2f6f9e });
         parts.push({ g: BOX, p: [-1.6, 0.68, 1.6], s: [0.8, 0.42, 0.55], c: 0x2f6f9e });
+      } else if (pl.kind === 'shop') {
+        parts.push({ g: BOX, p: [0, 2.2, 0], s: [6.4, 4.4, 5.4], c: 0xd9c7a9 });
+        parts.push({ g: BOX, p: [0, 4.55, 0], s: [7.0, 0.4, 6.0], c: 0x9c8467 });
+        parts.push({ g: BOX, p: [0, 1.42, 2.74], s: [4.7, 2.8, 0.12], c: 0x1e242b });
+        parts.push({ g: BOX, p: [0, 0.60, 2.95], s: [5.1, 1.0, 0.55], c: 0x8a6a3a });
+        parts.push({ g: BOX, p: [0, 1.14, 2.95], s: [5.2, 0.10, 0.62], c: 0xcfd6cf });
+        for (var aw = 0; aw < 8; aw++) {
+          parts.push({ g: BOX, p: [-2.8 + aw * 0.8, 3.02, 3.45], s: [0.8, 0.14, 1.55], c: aw % 2 ? 0xf4f1e6 : pl.col });
+        }
+        for (var rr = 0; rr < 3; rr++) {
+          parts.push({ g: BOX, p: [0, 0.82 + rr * 0.66, 1.85], s: [4.3, 0.09, 0.55], c: 0xb9a07c });
+          for (var cc = 0; cc < 6; cc++) {
+            parts.push({ g: BOX, p: [-1.75 + cc * 0.7, 1.04 + rr * 0.66, 1.85], s: [0.28, 0.36, 0.28], c: GOODCOLS[(cc + rr * 3) % GOODCOLS.length] });
+          }
+        }
+        parts.push({ g: BOX, p: [-2.9, 1.05, 2.95], s: [0.5, 2.1, 0.5], c: 0x6d5334 });
+        parts.push({ g: CYL, p: [2.6, 0.35, 3.1], s: [0.35, 0.7, 0.35], c: 0x2f6f9e });
       } else {
         parts.push({ g: BOX, p: [0, 2.0, 0], s: [7.5, 4.0, 6], c: 0xcfae86 });
         parts.push({ g: BOX, p: [0, 4.2, 0], s: [8.1, 0.4, 6.6], c: 0x9c8467 });
@@ -9586,7 +9620,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   var elPlaceTitle = document.getElementById('placeTitle');
   var elPlaceSub = document.getElementById('placeSub');
   var elPlaceBtns = document.getElementById('placeBtns');
-  var openPlaceId = null;
+  var openPlaceId = null, BAG = {}, BAG_EL = null, SITTING = false, FOOT_BONES = {}, SIT_OK = false;
 
   function cost(n) { return n; }
   function placeActions(pl) {
@@ -9605,16 +9639,22 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         { t: 'تعبئة بـ 50 ج', c: 50, ok: fuel < 99, run: function () { fuel = Math.min(100, fuel + 32); fuelWarned = false; toast('+32 لتر', '#8ef0c0'); } }
       ];
     }
-    if (pl.id === 'kiosk') {
-      return [
-        { t: 'ساندويتش فول', c: 25, ok: energy < 98, run: function () { energy = Math.min(100, energy + 45); toast('واحد فول — تسلم إيدك', '#8ef0c0'); } },
-        { t: 'مياه ساقعة', c: 12, ok: energy < 98, run: function () { energy = Math.min(100, energy + 20); toast('مياه ساقعة', '#8ef0c0'); } }
-      ];
+    if (pl.goods) {
+      var acts = [];
+      for (var gi = 0; gi < pl.goods.length; gi++) {
+        (function (gd) {
+          acts.push({ t: gd.n, c: gd.c, ok: true, run: function () {
+            BAG[gd.n] = (BAG[gd.n] || 0) + 1;
+            if (gd.e) energy = Math.min(100, energy + gd.e);
+            if (gd.sc) score += gd.sc;
+            toast('اشتريت ' + gd.n, '#8ef0c0');
+          } });
+        })(pl.goods[gi]);
+      }
+      if (pl.sit && SIT_OK) acts.push({ t: SITTING ? 'اقف وامشي' : 'اقعد على الكرسي', c: 0, ok: true, run: function () { setSit(!SITTING, pl); } });
+      return acts;
     }
-    return [
-      { t: 'شاي بالنعناع', c: 15, ok: energy < 98, run: function () { energy = Math.min(100, energy + 35); toast('شاي يعدّل المزاج', '#8ef0c0'); } },
-      { t: 'قعدة وقهوة', c: 45, ok: true, run: function () { energy = Math.min(100, energy + 70); score += 40; toast('قعدة تمام', '#8ef0c0'); } }
-    ];
+    return [];
   }
   function openPlace(pl) {
     closePhone();
@@ -9624,9 +9664,23 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     elPlaceSub.textContent = pl.sub;
     renderPlace(pl);
     elPlace.classList.add('on');
+    if (FOOT_BTN) FOOT_BTN.style.display = 'none';
+    if (ENTER_BTN) ENTER_BTN.style.display = 'none';
+  }
+  function bagLine() {
+    var ks = Object.keys(BAG), out = [];
+    for (var i = 0; i < ks.length; i++) if (BAG[ks[i]] > 0) out.push(ks[i] + ' ×' + BAG[ks[i]]);
+    return out.length ? 'شنطتك: ' + out.join(' — ') : 'شنطتك فاضية — اشتري حاجة';
   }
   function renderPlace(pl) {
     elPlaceBtns.innerHTML = '';
+    if (!BAG_EL) {
+      BAG_EL = document.createElement('div');
+      BAG_EL.id = 'placeBag';
+      BAG_EL.style.cssText = 'margin:0 0 10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.10);color:#f6efdc;font:600 14px system-ui,sans-serif;direction:rtl;text-align:right';
+      elPlaceBtns.parentNode.insertBefore(BAG_EL, elPlaceBtns);
+    }
+    BAG_EL.textContent = bagLine();
     var acts = placeActions(pl);
     for (var i = 0; i < acts.length; i++) {
       (function (a) {
@@ -9647,7 +9701,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       })(acts[i]);
     }
   }
-  function closePlace() { openPlaceId = null; elPlace.classList.remove('on'); }
+  function closePlace() {
+    openPlaceId = null; elPlace.classList.remove('on');
+    if (ON_FOOT && FOOT_BTN) FOOT_BTN.style.display = 'block';
+  }
   document.getElementById('placeClose').addEventListener('click', function () { closePlace(); beep(500, 0.05, 'square', 0.06); });
 
   var PAINTS = [0xffffff, 0xa8d8ff, 0xffe08a, 0xff9b8a, 0xc8a8ff];
@@ -9683,15 +9740,42 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     c.traverse(function (o) {
       if (o.isMesh || o.isSkinnedMesh) {
         o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
-        if (o.material) { var mm = o.material.clone(); if (mm.color) mm.color.setHex(0x2f5fa8); o.material = mm; }
+        o.material = bodyFor(1, o.geometry);
       }
     });
+    c.traverse(function (o) { if (o.isBone) FOOT_BONES[o.name] = o; });
     scene.add(c);
     FOOT_OBJ = c;
     if (HUMAN_CLIPS.walk) { FOOT_MIX = new THREE.AnimationMixer(c); FOOT_MIX.clipAction(HUMAN_CLIPS.walk).play(); }
   }
+  function setSit(on, pl) {
+    if (!FOOT_OBJ) { toast('لازم تنزل من التوك توك الأول', '#ff9a6a'); return; }
+    SITTING = !!on;
+    var b = FOOT_BONES;
+    if (FOOT_MIX) {
+      if (on) FOOT_MIX.stopAllAction();
+      else if (HUMAN_CLIPS.walk) FOOT_MIX.clipAction(HUMAN_CLIPS.walk).reset().play();
+    }
+    if (on) {
+      if (pl) {
+        player.s = pl.s;
+        player.lat = (pl.lat > 0 ? 1 : -1) * (CFG.roadW / 2 + CFG.kerbW + CFG.walkW + 1.2);
+        player.spd = 0;
+      }
+      if (b.LeftUpLeg) b.LeftUpLeg.rotation.x = -1.45;
+      if (b.LeftLeg) b.LeftLeg.rotation.x = 1.35;
+      if (b.RightUpLeg) b.RightUpLeg.rotation.x = -1.45;
+      if (b.RightLeg) b.RightLeg.rotation.x = 1.35;
+      if (b.Spine) b.Spine.rotation.x = 0.10;
+      toast('قاعد على الكرسي — اطلب اللي تحبه', '#8ef0c0');
+    } else {
+      var ks = ['LeftUpLeg', 'LeftLeg', 'RightUpLeg', 'RightLeg', 'Spine'];
+      for (var i = 0; i < ks.length; i++) if (b[ks[i]]) b[ks[i]].rotation.x = 0;
+      toast('قايم — يلا بينا', '#8ef0c0');
+    }
+  }
   function toggleFoot() {
-    if (state !== 'play') return;
+    if (state !== 'play' || openPlaceId) return;
     if (!ON_FOOT) {
       PARK = { s: player.s, lat: player.lat };
       ON_FOOT = true; player.spd = 0;
@@ -9701,6 +9785,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       if (FOOT_BTN) FOOT_BTN.textContent = 'اركب';
       toast('انت ماشي على رجلك — قرّب من أي محل', '#8fd3a0');
     } else {
+      if (SITTING) setSit(false);
       ON_FOOT = false;
       if (PARK) { player.s = PARK.s; player.lat = PARK.lat; }
       player.spd = 0; player.steer = 0;
@@ -9710,14 +9795,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       NEAR_PLACE = null;
     }
   }
+  var PTEST = false;
   function updateFoot(dt, pp3) {
     if (!ON_FOOT || !FOOT_OBJ || !FOOT_OBJ.visible) return;
     var fy = Math.abs(player.lat) > CFG.roadW / 2 + CFG.kerbW ? 0.24 : 0.02;
+    if (SITTING) fy -= 0.42;
     FOOT_OBJ.position.set(pp3.pos.x, fy, pp3.pos.z);
     var mv = player.spd;
     var face = mv < -0.05 ? Math.atan2(-pp3.tan.x, -pp3.tan.z) : Math.atan2(pp3.tan.x, pp3.tan.z);
-    FOOT_OBJ.rotation.y = face + player.steer * 0.55;
-    if (FOOT_MIX) FOOT_MIX.update(Math.abs(mv) > 0.12 ? dt * 1.45 : 0);
+    FOOT_OBJ.rotation.y = face + player.steer * 0.55 + (PTEST ? Math.PI : 0);
+    if (FOOT_MIX && !SITTING) FOOT_MIX.update(Math.abs(mv) > 0.12 ? dt * 1.45 : 0);
   }
 
   function updatePlaces(dt, pp) {
@@ -9848,20 +9935,79 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
   var PED_COLS = [0x2f5fa8, 0xc0392b, 0x2e7d4f, 0xd9a02b, 0x6b4a2f, 0x8e44ad, 0x1f2a33, 0xe07a5f,
     0x3f7fbf, 0x9bc53d, 0xb5651d, 0xf0f0f0, 0x4a6fa5, 0xa83232, 0x2b6b57, 0xe8b53a];
+  // ---- human bodies: real skin / clothes / hair / face drawn in a shader from body height ----
+  var PALS = [
+    { skin: 0xd9a97c, hair: 0x1b1512, shirt: 0xf2efe6, pants: 0x39424f, shoe: 0x201a17 },
+    { skin: 0xc08a5c, hair: 0x100d0b, shirt: 0x2f6fb5, pants: 0x24282e, shoe: 0x141210 },
+    { skin: 0xe2b78f, hair: 0x241a12, shirt: 0xc0483f, pants: 0x4a3f33, shoe: 0x181310 },
+    { skin: 0xa9744a, hair: 0x0f0c0a, shirt: 0xe8d9a8, pants: 0x33383f, shoe: 0x201a17 },
+    { skin: 0xd6a074, hair: 0x1d1712, shirt: 0x2f7a52, pants: 0x2b3550, shoe: 0x1a1512 },
+    { skin: 0xcf9a68, hair: 0x2a1d14, shirt: 0x8a4a8a, pants: 0x3a3226, shoe: 0x171310 },
+    { skin: 0xe6c39a, hair: 0x3a2a1c, shirt: 0xd9882a, pants: 0x243a52, shoe: 0x1c1714 },
+    { skin: 0xb98050, hair: 0x141110, shirt: 0x5a6b8a, pants: 0x4a4234, shoe: 0x191512 }
+  ];
+  var BODY_MAT = [], BODY_MEAS = null;
+  function glv(h, k) { k = k || 1; return 'vec3(' + [(h >> 16) & 255, (h >> 8) & 255, h & 255].map(function (v) { return Math.min(1, (v / 255) * k).toFixed(4); }).join(',') + ')'; }
+  function bodyMeasure(geo) {
+    var pos = geo.attributes.position, n = pos.count, minY = 1e9, maxY = -1e9, maxX = 0;
+    for (var i = 0; i < n; i++) {
+      var y = pos.getY(i), x = Math.abs(pos.getX(i));
+      if (y < minY) minY = y; if (y > maxY) maxY = y; if (x > maxX) maxX = x;
+    }
+    return { minY: minY, H: Math.max(1e-6, maxY - minY), maxX: Math.max(1e-6, maxX) };
+  }
+  function bodyMaterial(pal, ms) {
+    var FRONT = 1.0;
+    var code = [
+      'float h = clamp((vbp.y - ' + ms.minY.toFixed(6) + ') / ' + ms.H.toFixed(6) + ', 0.0, 1.0);',
+      'float az = abs(vbp.z);',
+      'float ax = vbp.x * ' + FRONT.toFixed(1) + ';',
+      'vec3 c = ' + glv(pal.shirt, 0.46) + ';',
+      'c = mix(c, ' + glv(pal.pants, 0.52) + ', 1.0 - smoothstep(0.541, 0.549, h));',
+      'c = mix(c, ' + glv(0x2a2f36) + ', bnd(0.452, 0.492, h));',
+      'c = mix(c, ' + glv(pal.shoe) + ', 1.0 - smoothstep(0.050, 0.060, h));',
+      'c = mix(c, ' + glv(pal.skin, 0.88) + ', bnd(0.058, 0.092, h));',
+      'c = mix(c, ' + glv(pal.skin, 0.88) + ', smoothstep(0.786, 0.796, h));',
+      'c = mix(c, ' + glv(pal.skin, 0.88) + ', smoothstep(0.0245, 0.0265, az) * smoothstep(0.560, 0.580, h) * (1.0 - smoothstep(0.790, 0.810, h)));',
+      'float front = smoothstep(' + (ms.maxX * 0.55).toFixed(6) + ', ' + (ms.maxX * 0.92).toFixed(6) + ', ax);',
+      'c = mix(c, ' + glv(pal.hair) + ', smoothstep(0.960, 0.968, h));',
+      'c = mix(c, ' + glv(pal.hair) + ', smoothstep(0.878, 0.893, h) * (1.0 - front));',
+      'c = mix(c, ' + glv(0x1a1210) + ', bnd(0.893, 0.919, h) * smoothstep(0.0010, 0.0016, az) * (1.0 - smoothstep(0.0030, 0.0036, az)) * front);',
+      'c = mix(c, ' + glv(0x7a3a34) + ', bnd(0.858, 0.872, h) * (1.0 - smoothstep(0.0016, 0.0024, az)) * front);',
+      'float gr = fract(sin(dot(vbp.xyz, vec3(941.0, 2173.0, 1337.0))) * 43758.5453);',
+      'c *= 0.955 + 0.09 * gr;'
+    ].join('\n');
+    var m = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    m.onBeforeCompile = function (sh) {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vbp;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvbp = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>',
+        '#include <common>\nvarying vec3 vbp;\nfloat bnd(float a, float b, float h) { float e = 0.0035; return smoothstep(a - e, a + e, h) * (1.0 - smoothstep(b - e, b + e, h)); }')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + code + '\ndiffuseColor.rgb = c;');
+    };
+    m.customProgramCacheKey = function () { return 'body'; };
+    return m;
+  }
+  function bodyFor(i, geo) {
+    var k = i % PALS.length;
+    if (!BODY_MEAS) BODY_MEAS = bodyMeasure(geo);
+    if (!BODY_MAT[k]) BODY_MAT[k] = bodyMaterial(PALS[k], BODY_MEAS);
+    return BODY_MAT[k];
+  }
   function spawnHumans(n) {
     if (!HUMAN_READY) return;
     for (var hi = 0; hi < n; hi++) {
       var obj = (THREE.SkeletonUtils && THREE.SkeletonUtils.clone) ? THREE.SkeletonUtils.clone(HUMAN.scene) : HUMAN.scene.clone(true);
       var k = 1.72 / HUMAN.h;
       obj.scale.setScalar(k);
-      (function (colHex) {
+      (function (vi) {
         obj.traverse(function (o) {
           if (o.isMesh || o.isSkinnedMesh) {
             o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;
-            if (o.material) { var mm = o.material.clone(); if (mm.color) mm.color.setHex(colHex); o.material = mm; }
+            o.material = bodyFor(vi, o.geometry);
           }
         });
-      })(PED_COLS[hi % PED_COLS.length]);
+      })(hi);
       scene.add(obj);
       var mix = null;
       if (HUMAN_CLIPS.walk) {
@@ -11049,7 +11195,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   buildSky();
   buildDust();
   initFootUI();
-  setTimeout(function () { if (FOOT_BTN && state === 'play') FOOT_BTN.style.display = 'block'; }, 1600);
+  setTimeout(function () { if (FOOT_BTN && state === 'play' && !openPlaceId) FOOT_BTN.style.display = 'block'; }, 1600);
   placeLayout();
   loadHuman();
   loadModels5(function () {
@@ -11117,6 +11263,20 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       g2.userData.ring.material.opacity = 0.6 + 0.3 * k;
       g2.userData.ring.scale.setScalar(1 + 0.10 * k);
     }, 50);
+  }, 1400);
+  if (/[?&]ptest=1/.test(q)) PTEST = true;
+  var _shopv = q.match(/[?&]shop=([a-z]+)/);
+  if (_shopv) setTimeout(function () {
+    if (!ON_FOOT) toggleFoot();
+    var pl = null;
+    for (var i = 0; i < PLACES.length; i++) if (PLACES[i].id === _shopv[1]) pl = PLACES[i];
+    if (pl) { player.s = (pl.s - 6 + trackLen) % trackLen; player.lat = (pl.lat > 0 ? 1 : -1) * (CFG.roadW / 2 + CFG.kerbW + CFG.walkW * 0.55); player.spd = 0; }
+  }, 900);
+  if (/[?&]sit=1/.test(q)) setTimeout(function () {
+    if (!ON_FOOT) toggleFoot();
+    var cf = null;
+    for (var i = 0; i < PLACES.length; i++) if (PLACES[i].sit) cf = PLACES[i];
+    if (cf) setSit(true, cf);
   }, 1400);
   if (/[?&]foot=1/.test(q)) setTimeout(function () { if (!ON_FOOT) toggleFoot(); }, 800);
   if (/[?&]at=bump/.test(q)) setTimeout(function () { player.s = (BUMPS[0] - 16 + trackLen) % trackLen; player.spd = 0; gas = false; closePhone(); }, 1500);
