@@ -130,12 +130,13 @@
   #phoneBtn b{background:#ffd75e;color:#1a1206;border-radius:9px;padding:0 6px;font-size:11px}
   #phoneBtn.pulse{animation:pp 1.1s infinite}
   @keyframes pp{0%,100%{box-shadow:0 0 0 0 rgba(110,242,176,.55)}50%{box-shadow:0 0 0 9px rgba(110,242,176,0)}}
-  #phone{position:absolute;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:7;
+  #phone{position:absolute;left:8px;right:8px;bottom:calc(128px + env(safe-area-inset-bottom));z-index:7;
     max-height:42%;display:none;flex-direction:column;gap:6px;padding:9px 10px 10px;border-radius:16px;overflow:hidden;
     background:linear-gradient(180deg,rgba(16,22,32,.97),rgba(8,10,16,.98));
     border:1px solid rgba(140,255,200,.28);box-shadow:0 12px 34px rgba(0,0,0,.65)}
   #phone.on{display:flex}
-  #phoneHead{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;color:#b8ffd8}
+  #phoneHead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:900;color:#b8ffd8}
+  #phoneHead #phoneTime{margin-right:auto}
   #phoneHead span:last-child{color:#ffd75e}
   #phoneList{display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden;min-height:0}
   .ord{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 9px;background:rgba(255,255,255,.045);
@@ -150,12 +151,17 @@
   #phoneClose{align-self:flex-end;padding:5px 12px;border-radius:9px;font-family:inherit;font-size:11px;font-weight:800;
     border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#dfe6ff}
 
-  #place{position:absolute;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));
+  #place{position:absolute;left:8px;right:8px;bottom:calc(128px + env(safe-area-inset-bottom));
     padding:8px 10px 9px;border-radius:15px;display:none;flex-direction:column;gap:5px;
-    max-height:45%;overflow-y:auto;
+    max-height:45%;overflow-y:auto;z-index:8;
     background:linear-gradient(180deg,rgba(20,26,38,.96),rgba(9,11,18,.97));
     border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:auto}
   #place.on{display:flex}
+  #placeHead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .sheetX{width:44px;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;
+    border-radius:12px;font-family:inherit;font-size:20px;font-weight:900;line-height:1;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;
+    box-shadow:0 4px 12px rgba(0,0,0,.4)}
   #placeTitle{font-size:14px;font-weight:900;color:#fff3c8}
   #placeSub{font-size:10px;opacity:.65;margin-top:-4px}
   #placeBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
@@ -168,6 +174,10 @@
   #placeClose{align-self:flex-end;margin-top:0;padding:5px 12px;border-radius:9px;font-family:inherit;
     border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#dfe6ff;font-size:11px;font-weight:800}
 
+  @media (max-height:560px){
+    #place,#phone{bottom:calc(6px + env(safe-area-inset-bottom))}
+    #place{max-height:58%}#phone{max-height:58%}
+  }
   /* ---------------- screens ---------------- */
   .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
     padding:20px;text-align:center;color:#fff;overflow:auto;
@@ -350,16 +360,16 @@
 
   <button id="phoneBtn">طلبات<b id="phoneBadge">3</b></button>
   <div id="phone">
-    <div id="phoneHead"><span>الريان موبايل</span><span id="phoneTime">17:00</span></div>
+    <div id="phoneHead"><button id="phoneX" class="sheetX" aria-label="قفل">✕</button><span>الريان موبايل</span><span id="phoneTime">17:00</span></div>
     <div id="phoneList"></div>
-    <button id="phoneClose">قفل</button>
   </div>
 
   <div id="place">
-    <div id="placeTitle">الورشة</div>
-    <div id="placeSub">تصليح وترقيات</div>
+    <div id="placeHead">
+      <button id="placeX" class="sheetX" aria-label="قفل">✕</button>
+      <div><div id="placeTitle">الورشة</div><div id="placeSub">تصليح وترقيات</div></div>
+    </div>
     <div id="placeBtns"></div>
-    <button id="placeClose">تمام، مش دلوقتي</button>
   </div>
 
   <div class="screen on" id="start">
@@ -9794,7 +9804,19 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     openPlaceId = null; elPlace.classList.remove('on');
     if (ON_FOOT && FOOT_BTN) FOOT_BTN.style.display = 'block';
   }
-  document.getElementById('placeClose').addEventListener('click', function () { closePlace(); beep(500, 0.05, 'square', 0.06); });
+  var _pc = document.getElementById('placeClose');
+  if (_pc) _pc.addEventListener('click', function () { closePlace(); beep(500, 0.05, 'square', 0.06); });
+  (function () {
+    var px2 = document.getElementById('placeX');
+    if (px2) px2.addEventListener('click', function (ev) { ev.stopPropagation(); closePlace(); beep(500, 0.05, 'square', 0.06); });
+    var cx2 = document.getElementById('phoneX');
+    if (cx2) cx2.addEventListener('click', function (ev) { ev.stopPropagation(); try { closePhone(); } catch (e) {} });
+    var cv3 = document.getElementById('cv');
+    if (cv3) cv3.addEventListener('pointerdown', function () {
+      try { if (openPlaceId) { closePlace(); return; } } catch (e1) {}
+      try { var ph = document.getElementById('phone'); if (ph && ph.classList.contains('on')) closePhone(); } catch (e2) {}
+    }, true);
+  })();
 
   var PAINTS = [0xffffff, 0xa8d8ff, 0xffe08a, 0xff9b8a, 0xc8a8ff];
   function applyPaint() { if (TUK && TUK.userData.bodyMat) TUK.userData.bodyMat.color.setHex(PAINTS[paintLvl]); }
@@ -11100,7 +11122,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   if (phoneBtnEl) phoneBtnEl.addEventListener('click', function () {
     if (phoneEl && phoneEl.classList.contains('on')) closePhone(); else openPhone();
   });
-  var phoneCloseEl = document.getElementById('phoneClose');
+  var _phc = document.getElementById('phoneClose');
+  if (_phc) var phoneCloseEl = document.getElementById('phoneClose');
   if (phoneCloseEl) phoneCloseEl.addEventListener('click', closePhone);
 
   // ---------------- minimap ----------------
@@ -11726,6 +11749,29 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       try { coTravel(1); } catch (e1) {}
     }, 900);
   })(); }
+  if (/[?&]closetest=1/.test(q)) {
+    setTimeout(function () {
+      try {
+        var pl = null;
+        for (var z = 0; z < PLACES.length; z++) if (PLACES[z].id === 'pharm') pl = PLACES[z];
+        if (pl) openPlace(pl);
+        console.log('CLOSETEST open=' + !!document.getElementById('place').classList.contains('on'));
+      } catch (e) { console.log('CLOSETEST openerr ' + e); }
+    }, 1400);
+    setTimeout(function () {
+      var x = document.getElementById('placeX');
+      if (x) x.click();
+      console.log('CLOSETEST afterX=' + document.getElementById('place').classList.contains('on'));
+      try { var pl2 = null; for (var z2 = 0; z2 < PLACES.length; z2++) if (PLACES[z2].id === 'pharm') pl2 = PLACES[z2]; if (pl2) openPlace(pl2); } catch (e2) {}
+    }, 2200);
+    setTimeout(function () {
+      var cv4 = document.getElementById('cv');
+      if (cv4) cv4.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      console.log('CLOSETEST afterOutside=' + document.getElementById('place').classList.contains('on'));
+      var r = document.getElementById('placeX').getBoundingClientRect();
+      console.log('CLOSETEST xrect w=' + Math.round(r.width) + ' h=' + Math.round(r.height) + ' top=' + Math.round(r.top) + ' right=' + Math.round(r.right) + ' vw=' + window.innerWidth + ' vh=' + window.innerHeight);
+    }, 3000);
+  }
   if (/[?&]up=(\d)/.test(q)) { var upN = parseInt(RegExp.$1, 10);
     setTimeout(function () { engineLvl = Math.min(3, upN); capLvl = Math.min(3, upN); applyUpgrades(); }, 1600); }
   if (/[?&]ringshow=1/.test(q)) setTimeout(function () {
@@ -11952,6 +11998,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797564314 174414 -->
+<!-- build 1797564897 139395 -->
 </body>
 </html>
