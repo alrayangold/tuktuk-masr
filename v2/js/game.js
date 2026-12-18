@@ -1611,8 +1611,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
             rails.push({ x: bx + nx2 * 0.42, y: fy + 0.50, z: bz + nz2 * 0.42, sx: 0.05, sy: 0.76, sz: bw, ry: ry, c: 0x24262b });
             rails.push({ x: bx + nx2 * 0.21 - S.t.x * (bw / 2), y: fy + 0.50, z: bz + nz2 * 0.21 - S.t.z * (bw / 2), sx: 0.44, sy: 0.76, sz: 0.05, ry: ry, c: 0x2a2c31 });
             rails.push({ x: bx + nx2 * 0.21 + S.t.x * (bw / 2), y: fy + 0.50, z: bz + nz2 * 0.21 + S.t.z * (bw / 2), sx: 0.44, sy: 0.76, sz: 0.05, ry: ry, c: 0x2a2c31 });
-            if (Math.random() < 0.30) {
-              laundry.push({ x: bx + nx2 * 0.40, y: fy + 0.30, z: bz + nz2 * 0.40, sx: 0.03, sy: 0.42, sz: bw * 0.42, ry: ry, c: pick([0xe8e2d2, 0x8fb3d9, 0xd98f8f, 0x9ed3a8, 0xe0c86a]) });
+            if (Math.random() < 0.55) {
+              var _ln = 2 + Math.floor(Math.random() * 2);
+              for (var _li = 0; _li < _ln; _li++) {
+                var _off = (_li - (_ln - 1) / 2) * bw * 0.30;
+                laundry.push({
+                  x: bx + nx2 * 0.40 + S.t.x * _off, y: fy + 0.26, z: bz + nz2 * 0.40 + S.t.z * _off,
+                  sx: 0.03, sy: rnd(0.30, 0.52), sz: bw * rnd(0.16, 0.26), ry: ry,
+                  c: pick([0xe8e2d2, 0x8fb3d9, 0xd98f8f, 0x9ed3a8, 0xe0c86a, 0xf2f2ea, 0xc94f4f, 0x4a7fc1, 0xe8b6c8])
+                });
+              }
             }
           }
         }
