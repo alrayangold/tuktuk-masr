@@ -1,163 +1,163 @@
 {
  "blue_plaster_wall": {
   "file": "assets/tex/hd/blue_plaster_wall.jpg",
-  "bytes": 2483333,
+  "bytes": 593044,
   "source": "https://polyhaven.com/a/blue_plaster_wall",
   "license": "CC0"
  },
  "clay_plaster": {
   "file": "assets/tex/hd/clay_plaster.jpg",
-  "bytes": 1621557,
+  "bytes": 354209,
   "source": "https://polyhaven.com/a/clay_plaster",
   "license": "CC0"
  },
  "damaged_plaster": {
   "file": "assets/tex/hd/damaged_plaster.jpg",
-  "bytes": 3392885,
+  "bytes": 850524,
   "source": "https://polyhaven.com/a/damaged_plaster",
   "license": "CC0"
  },
  "grey_plaster": {
   "file": "assets/tex/hd/grey_plaster.jpg",
-  "bytes": 3216521,
+  "bytes": 704079,
   "source": "https://polyhaven.com/a/grey_plaster",
   "license": "CC0"
  },
  "grey_plaster_02": {
   "file": "assets/tex/hd/grey_plaster_02.jpg",
-  "bytes": 3305310,
+  "bytes": 772312,
   "source": "https://polyhaven.com/a/grey_plaster_02",
   "license": "CC0"
  },
  "brick_4": {
   "file": "assets/tex/hd/brick_4.jpg",
-  "bytes": 1317342,
+  "bytes": 331598,
   "source": "https://polyhaven.com/a/brick_4",
   "license": "CC0"
  },
  "brick_floor_02": {
   "file": "assets/tex/hd/brick_floor_02.jpg",
-  "bytes": 3591301,
+  "bytes": 861544,
   "source": "https://polyhaven.com/a/brick_floor_02",
   "license": "CC0"
  },
  "coral_stone_wall": {
   "file": "assets/tex/hd/coral_stone_wall.jpg",
-  "bytes": 3071134,
+  "bytes": 794995,
   "source": "https://polyhaven.com/a/coral_stone_wall",
   "license": "CC0"
  },
  "old_stone_wall": {
   "file": "assets/tex/hd/old_stone_wall.jpg",
-  "bytes": 3603324,
+  "bytes": 880453,
   "source": "https://polyhaven.com/a/old_stone_wall",
   "license": "CC0"
  },
  "plaster_stone_wall_01": {
   "file": "assets/tex/hd/plaster_stone_wall_01.jpg",
-  "bytes": 3104861,
+  "bytes": 704992,
   "source": "https://polyhaven.com/a/plaster_stone_wall_01",
   "license": "CC0"
  },
  "brushed_concrete": {
   "file": "assets/tex/hd/brushed_concrete.jpg",
-  "bytes": 3590812,
+  "bytes": 847278,
   "source": "https://polyhaven.com/a/brushed_concrete",
   "license": "CC0"
  },
  "chipped_concrete": {
   "file": "assets/tex/hd/chipped_concrete.jpg",
-  "bytes": 2857897,
+  "bytes": 716081,
   "source": "https://polyhaven.com/a/chipped_concrete",
   "license": "CC0"
  },
  "asphalt_02": {
   "file": "assets/tex/hd/asphalt_02.jpg",
-  "bytes": 3075676,
+  "bytes": 731707,
   "source": "https://polyhaven.com/a/asphalt_02",
   "license": "CC0"
  },
  "asphalt_04": {
   "file": "assets/tex/hd/asphalt_04.jpg",
-  "bytes": 3999385,
+  "bytes": 880083,
   "source": "https://polyhaven.com/a/asphalt_04",
   "license": "CC0"
  },
  "checkered_pavement_tiles": {
   "file": "assets/tex/hd/checkered_pavement_tiles.jpg",
-  "bytes": 2818669,
+  "bytes": 631215,
   "source": "https://polyhaven.com/a/checkered_pavement_tiles",
   "license": "CC0"
  },
  "coast_sand_01": {
   "file": "assets/tex/hd/coast_sand_01.jpg",
-  "bytes": 3552676,
+  "bytes": 960614,
   "source": "https://polyhaven.com/a/coast_sand_01",
   "license": "CC0"
  },
  "corrugated_iron": {
   "file": "assets/tex/hd/corrugated_iron.jpg",
-  "bytes": 2605861,
+  "bytes": 719557,
   "source": "https://polyhaven.com/a/corrugated_iron",
   "license": "CC0"
  },
  "metal_plate": {
   "file": "assets/tex/hd/metal_plate.jpg",
-  "bytes": 2670774,
+  "bytes": 692234,
   "source": "https://polyhaven.com/a/metal_plate",
   "license": "CC0"
  },
  "beige_wall_001": {
   "file": "assets/tex/hd/beige_wall_001.jpg",
-  "bytes": 235868,
+  "bytes": 33074,
   "source": "https://polyhaven.com/a/beige_wall_001",
   "license": "CC0"
  },
  "blue_plaster_weathered": {
   "file": "assets/tex/hd/blue_plaster_weathered.jpg",
-  "bytes": 2736265,
+  "bytes": 710236,
   "source": "https://polyhaven.com/a/blue_plaster_weathered",
   "license": "CC0"
  },
  "brick_wall_02": {
   "file": "assets/tex/hd/brick_wall_02.jpg",
-  "bytes": 4009824,
+  "bytes": 1032279,
   "source": "https://polyhaven.com/a/brick_wall_02",
   "license": "CC0"
  },
  "clay_block_wall": {
   "file": "assets/tex/hd/clay_block_wall.jpg",
-  "bytes": 3020907,
+  "bytes": 748952,
   "source": "https://polyhaven.com/a/clay_block_wall",
   "license": "CC0"
  },
  "brushed_concrete_03": {
   "file": "assets/tex/hd/brushed_concrete_03.jpg",
-  "bytes": 3726708,
+  "bytes": 892099,
   "source": "https://polyhaven.com/a/brushed_concrete_03",
   "license": "CC0"
  },
  "beige_wall_002": {
   "file": "assets/tex/hd/beige_wall_002.jpg",
-  "bytes": 162266,
+  "bytes": 33581,
   "source": "https://polyhaven.com/a/beige_wall_002",
   "license": "CC0"
  },
  "brick_wall_04": {
   "file": "assets/tex/hd/brick_wall_04.jpg",
-  "bytes": 3585770,
+  "bytes": 952068,
   "source": "https://polyhaven.com/a/brick_wall_04",
   "license": "CC0"
  },
  "broken_brick_wall": {
   "file": "assets/tex/hd/broken_brick_wall.jpg",
-  "bytes": 3017473,
+  "bytes": 740797,
   "source": "https://polyhaven.com/a/broken_brick_wall",
   "license": "CC0"
  },
  "brick_wall_07": {
   "file": "assets/tex/hd/brick_wall_07.jpg",
-  "bytes": 4046173,
+  "bytes": 1050189,
   "source": "https://polyhaven.com/a/brick_wall_07",
   "license": "CC0"
  }
