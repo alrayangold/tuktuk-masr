@@ -75,3 +75,12 @@
 - الهوكس في `window.__demo`: `step(dt)`, `gas(on)`, `horn()`, `fight()`, `sayOnly(id)` (صوت البيّاع بدون بانل/كاميرا), `say(id)` (بيفتح البانل — **بيحرّك الكاميرا، متستخدموش في التسجيل**).
 - سكربتات المونتاج في الـworkspace: `/tmp/asm.sh`, `/tmp/asm2.sh`, `/tmp/asm3.sh`, `/tmp/mkaudio*.sh`، والعنوان `/downloads/title.png` (PNG شفاف، خط عربي، اتعمل بـChrome headless).
 - الصوت بيتجمّع في ffmpeg من `v2/assets/audio/` (موتور/شارع/راديو/st01/voices) — تسجيل صوت الصفحة مش متاح.
+
+## 10) أبك ٧ (١٨ ديسمبر ٦:٤٠ م) — فيه كل البوليش
+- **الرابط**: https://github.com/alrayangold/tuktuk-masr/releases/latest/download/rayan-masr.apk (Release باسم `apk-v7`)
+- **الحجم**: 147,820,919 بايت (141 ميجا) — **sha256 `0e0d623a2d45ddfa4d6774f9f0d3dd02bf37e4554a77a0d0b8607c2f41ccd054`**
+- **اللي فيه**: نور المحلات/الكافيه بالليل (0dc9697) + غسيل أكتر على البلكونات (d2d674a) + تنويع العربيات والتاكسي (bebee31) + تنويع اللافتات (d2d4219).
+- **طريقة البناء** (نفس v6، أسرع طريق): نزّل أبك v6 من الـRelease، غيّر `assets/js/game.js` جوّاه بالنسخة الحالية من `v2/js/game.js`، اشيل `META-INF/*`، `zipalign -f -p 4`، ثم `apksigner sign` بالـkeystore. الأبك المنشور = نفس الملفات بالظبط غير game.js، فكل الأوفلاين اللي اتأكد في v6 فضل زي ما هو.
+- **التحقق**: تنزيل من لينك `releases/latest` بعد النشر → 147,820,919 بايت وsha مطابق؛ `apksigner verify` → شهادة f2e8a848…c20b3d؛ `assets/js/game.js` جوّه الأبك = 5353f128910d (نفس اللايف)؛ `js/filefetch.js` محقون في `assets/index.html`؛ ٣٤٠ مدخل في الأبك.
+- ملاحظة: لينك `releases/latest` ممكن يفضل يرجّع الأبك القديم دقيقة–دقيقتين بعد النشر (كاش CDN) — استنى واتأكد بالحجم والـsha.
+- **محمد لازم يشيل النسخة القديمة قبل التثبيت** (توقيع مختلف).
