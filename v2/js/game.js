@@ -3955,6 +3955,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var m = HDM[name]; if (!m || !parent) return null;
     var c = m.obj.clone(true);
     var sc = targetH / m.h;
+    try { if (/[?&]sizedbg=1/.test(location.search)) { var _bb = new THREE.Box3().setFromObject(c); var _sz = _bb.getSize(new THREE.Vector3()); console.log('PUTSIZE ' + name + ' sc=' + sc.toFixed(3) + ' raw=' + _sz.x.toFixed(2) + 'x' + _sz.y.toFixed(2) + 'x' + _sz.z.toFixed(2) + ' target=' + targetH); } } catch (eSz) {}
     c.scale.setScalar(sc);
     c.position.set(x, y - m.minY * sc, z);
     if (rotY) c.rotation.y = rotY;
@@ -4165,10 +4166,59 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
   }
   try { addCafeProps(); } catch (eCP) {}
+  setTimeout(function () {
+    var NEW = [['WoodenTable_01', 0.0, 0.02, 5.35, 0.74, 0.0],
+               ['WoodenChair_01', -1.05, 0.02, 5.35, 0.95, 1.57],
+               ['WoodenChair_01', 1.05, 0.02, 5.35, 0.95, -1.57],
+               ['folding_wooden_stool', -1.9, 0.02, 6.3, 0.45, 0.7],
+               ['jug_01', 1.95, 0.02, 6.65, 0.55, 0.3],
+               ['metal_jug', -2.05, 0.02, 4.65, 0.42, 2.0],
+               ['brass_diya_lantern', 2.25, 0.02, 6.95, 0.38, 0.9],
+               ['Lantern_01', -2.65, 0.02, 5.65, 0.52, 0.5],
+               ['bar_chair_round_01', 2.45, 0.02, 5.55, 1.02, 2.4]];
+    try { var _cs = PLACES.filter(function (p) { return p.id === 'cafe'; })[0]; if (_cs) console.log('CAFES ' + _cs.s.toFixed(1) + ' side=' + _cs.side); } catch (eC2) {}
+    var idx = 0, placed = 0;
+    function next() {
+      if (idx >= NEW.length) {
+        try {
+          console.log('CAFEFURN placed=' + placed + '/' + NEW.length);
+          document.title = 'CAFEFURN ' + placed + '/' + NEW.length;
+          if (/[?&]camlook=cafe/.test(location.search)) {
+            var cs2 = PLACES.filter(function (p) { return p.id === 'cafe'; })[0];
+            var pt2 = posAt(cs2.s, cs2.side * 7.5);
+            window.__CAMFIX = { p: [pt2.pos.x + pt2.n.x * 3.0, 2.4, pt2.pos.z + pt2.n.z * 3.0], l: [pt2.pos.x, 1.1, pt2.pos.z] };
+            console.log('CAMLOOK cafe set');
+          }
+        } catch (e) {}
+        return;
+      }
+      var row = NEW[idx++];
+      loadHDModel(row[0], function (res) {
+        if (res) {
+          for (var i = 0; i < PLACES.length; i++) {
+            var pl = PLACES[i];
+            if (pl.id === 'cafe' && pl.mesh) {
+              var _o = putHD(row[0], pl.mesh, row[1], row[2], row[3], row[4], row[5]);
+              placed++;
+              try {
+                if (_o) { var _b = new THREE.Box3().setFromObject(_o); var _s = _b.getSize(new THREE.Vector3());
+                  console.log('FURN ' + row[0] + ' y0=' + _b.min.y.toFixed(2) + ' y1=' + _b.max.y.toFixed(2) + ' sz=' + _s.x.toFixed(2) + 'x' + _s.y.toFixed(2) + 'x' + _s.z.toFixed(2)); }
+              } catch (eB) {}
+              break;
+            }
+          }
+        }
+        setTimeout(next, 0);
+      });
+    }
+    next();
+  }, 1200);
+
+
   if (/[?&]props=1/.test(location.search)) {
-    var PROPS_ROW = ['Barrel_01', 'planter_pot_clay', 'metal_trash_can', 'cardboard_box_01', 'painted_wooden_bench', 'metal_stool_01'];
-    var ph = 0.9, pt = 0.9, pr = 0.9, ps = 0.5, pb = 0.45, pst = 0.45;
-    var heights = { Barrel_01: 0.9, planter_pot_clay: 0.62, metal_trash_can: 0.72, cardboard_box_01: 0.42, painted_wooden_bench: 0.45, metal_stool_01: 0.45 };
+    var PROPS_ROW = ['WoodenTable_01', 'WoodenChair_01', 'folding_wooden_stool', 'jug_01', 'metal_jug', 'brass_diya_lantern', 'Lantern_01', 'bar_chair_round_01'];
+    var heights = { Barrel_01: 0.9, planter_pot_clay: 0.62, metal_trash_can: 0.72, cardboard_box_01: 0.42, painted_wooden_bench: 0.45, metal_stool_01: 0.45,
+                    WoodenTable_01: 0.74, WoodenChair_01: 0.95, folding_wooden_stool: 0.45, jug_01: 0.55, metal_jug: 0.42, brass_diya_lantern: 0.38, Lantern_01: 0.52, bar_chair_round_01: 1.02 };
     setTimeout(function () {
       var bx = 0, bz = 0;
       try { console.log('PROPSHOOK start state=' + state + ' player=' + (typeof player)); } catch (e0) {}
