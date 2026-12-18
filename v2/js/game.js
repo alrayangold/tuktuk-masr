@@ -4415,7 +4415,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       (function (vi) {
         obj.traverse(function (o) {
           if (o.isMesh || o.isSkinnedMesh) {
-            o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false;
+            o.castShadow = false; o.receiveShadow = false; o.frustumCulled = true;
             o.material = bodyFor(vi, o.geometry);
           }
         });
@@ -4508,6 +4508,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       _ms.compose(_pp2, _pq2, _ps);
       if (HUMANS[i]) {
         var ho = HUMANS[i].obj;
+        var _ddx = q.pos.x - cx, _ddz = q.pos.z - cz;
+        ho.visible = (_ddx * _ddx + _ddz * _ddz) < 8100;
         ho.position.set(q.pos.x, gy, q.pos.z);
         var face = p.spd === 0 ? yawC : Math.atan2(q.tan.x * Math.sign(p.spd), q.tan.z * Math.sign(p.spd));
         ho.rotation.y = face;
@@ -5836,6 +5838,15 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         var top = Object.keys(mats).map(function (k) { return [k, mats[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 12);
         console.log('DRAWSTAT meshes=' + nm + ' inst=' + ni + ' sprites=' + ns + ' uniqMat=' + Object.keys(mats).length);
         top.forEach(function (t) { console.log('DRAWTOP ' + t[1] + ' x ' + t[0]); });
+        var wl = [];
+        scene.traverse(function (o) {
+          if (o.isMesh && o.visible && o.material && !o.material.map && o.material.type === 'MeshLambertMaterial' && o.material.color && o.material.color.getHexString() === 'ffffff') {
+            var g2 = o.geometry, tri = g2 && g2.index ? g2.index.count / 3 : (g2 && g2.attributes && g2.attributes.position ? g2.attributes.position.count / 3 : 0);
+            wl.push([tri, o.position.x.toFixed(0) + ',' + o.position.y.toFixed(0) + ',' + o.position.z.toFixed(0), o.name || '-']);
+          }
+        });
+        wl.sort(function (a, b) { return b[0] - a[0]; });
+        wl.slice(0, 10).forEach(function (w) { console.log('WLMESH tri=' + Math.round(w[0]) + ' pos=' + w[1] + ' name=' + w[2]); });
       } catch (eDs) { console.log('DRAWSTAT err ' + eDs.message); }
     }
     if (/[?&]calls=1/.test(location.search)) { window.__sceneCalls = renderer.info.render.calls; window.__sceneTris = renderer.info.render.triangles; if (!window.__callsLogged) { window.__callsLogged = 1; try { console.log('SCENECALLS calls=' + window.__sceneCalls + ' tris=' + window.__sceneTris); } catch (eC) {} } }
