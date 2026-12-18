@@ -9455,7 +9455,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     { id: 'mobile', kind: 'shop', name: 'موبايلات', sub: 'خطوط وشواحن', frac: 0.93, side: -1, col: 0x8a4ab0, sign: 'موبايلات الريان جولد',
       goods: [ { n: 'شاحن سريع', c: 90, e: 10, sc: 50 }, { n: 'خط جديد', c: 60, e: 10, sc: 40 }, { n: 'سماعة', c: 120, e: 10, sc: 70 }, { n: 'جراب', c: 45, e: 5, sc: 20 } ] }
   ];
-  var SHOPS5 = false;
+  var SHOPS5 = true;
   if (!SHOPS5) PLACES = PLACES.filter(function (p) { return p.kind !== 'shop'; });
   var GOODCOLS = [0xd8443a, 0x2f8fd0, 0x2f9e5f, 0xe0a72a, 0x8a4ab0, 0xf0efe8, 0x3a9e6a];
   var PLACE_AT = [];
@@ -9463,7 +9463,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (var i = 0; i < PLACES.length; i++) {
       var pl = PLACES[i];
       pl.s = trackLen * pl.frac;
-      pl.lat = pl.side * (CFG.roadW / 2 + CFG.kerbW + CFG.walkW + 5.0);
+      pl.lat = pl.side * (CFG.roadW / 2 + CFG.kerbW + CFG.walkW + (pl.kind === 'shop' ? 1.2 : 5.0));
       PLACE_AT.push({ s: pl.s, x: 0, z: 0 });
     }
   }
@@ -9537,22 +9537,23 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         parts.push({ g: BOX, p: [-1.6, 0.24, 1.6], s: [0.8, 0.45, 0.55], c: 0x2f6f9e });
         parts.push({ g: BOX, p: [-1.6, 0.68, 1.6], s: [0.8, 0.42, 0.55], c: 0x2f6f9e });
       } else if (pl.kind === 'shop') {
-        parts.push({ g: BOX, p: [0, 2.2, 0], s: [6.4, 4.4, 5.4], c: 0xd9c7a9 });
-        parts.push({ g: BOX, p: [0, 4.55, 0], s: [7.0, 0.4, 6.0], c: 0x9c8467 });
-        parts.push({ g: BOX, p: [0, 1.42, 2.74], s: [4.7, 2.8, 0.12], c: 0x1e242b });
-        parts.push({ g: BOX, p: [0, 0.60, 2.95], s: [5.1, 1.0, 0.55], c: 0x8a6a3a });
-        parts.push({ g: BOX, p: [0, 1.14, 2.95], s: [5.2, 0.10, 0.62], c: 0xcfd6cf });
-        for (var aw = 0; aw < 8; aw++) {
-          parts.push({ g: BOX, p: [-2.8 + aw * 0.8, 3.02, 3.45], s: [0.8, 0.14, 1.55], c: aw % 2 ? 0xf4f1e6 : pl.col });
+        // shallow open-fronted booth sitting on the pavement edge, like the kiosk
+        parts.push({ g: BOX, p: [0, 1.55, -0.15], s: [4.8, 3.1, 2.6], c: 0xdcc9a8 });
+        parts.push({ g: BOX, p: [0, 3.22, -0.15], s: [5.3, 0.3, 3.0], c: 0x9c8467 });
+        parts.push({ g: BOX, p: [0, 1.45, 1.16], s: [4.0, 2.3, 0.10], c: 0x1e242b });
+        parts.push({ g: BOX, p: [0, 0.55, 1.30], s: [4.4, 0.95, 0.55], c: 0x8a6a3a });
+        parts.push({ g: BOX, p: [0, 1.06, 1.30], s: [4.5, 0.10, 0.60], c: 0xcfd6cf });
+        for (var aw = 0; aw < 7; aw++) {
+          parts.push({ g: BOX, p: [-2.1 + aw * 0.7, 2.62, 1.72], s: [0.7, 0.12, 1.15], c: aw % 2 ? 0xf4f1e6 : pl.col });
         }
         for (var rr = 0; rr < 3; rr++) {
-          parts.push({ g: BOX, p: [0, 0.82 + rr * 0.66, 1.85], s: [4.3, 0.09, 0.55], c: 0xb9a07c });
-          for (var cc = 0; cc < 6; cc++) {
-            parts.push({ g: BOX, p: [-1.75 + cc * 0.7, 1.04 + rr * 0.66, 1.85], s: [0.28, 0.36, 0.28], c: GOODCOLS[(cc + rr * 3) % GOODCOLS.length] });
+          parts.push({ g: BOX, p: [0, 0.72 + rr * 0.60, 0.55], s: [3.6, 0.08, 0.5], c: 0xb9a07c });
+          for (var cc = 0; cc < 5; cc++) {
+            parts.push({ g: BOX, p: [-1.45 + cc * 0.72, 0.92 + rr * 0.60, 0.55], s: [0.26, 0.34, 0.26], c: GOODCOLS[(cc + rr * 2) % GOODCOLS.length] });
           }
         }
-        parts.push({ g: BOX, p: [-2.9, 1.05, 2.95], s: [0.5, 2.1, 0.5], c: 0x6d5334 });
-        parts.push({ g: CYL, p: [2.6, 0.35, 3.1], s: [0.35, 0.7, 0.35], c: 0x2f6f9e });
+        parts.push({ g: BOX, p: [-2.1, 0.9, 1.25], s: [0.45, 1.8, 0.45], c: 0x6d5334 });
+        parts.push({ g: CYL, p: [2.0, 0.32, 1.35], s: [0.32, 0.64, 0.32], c: 0x2f6f9e });
       } else {
         parts.push({ g: BOX, p: [0, 2.0, 0], s: [7.5, 4.0, 6], c: 0xcfae86 });
         parts.push({ g: BOX, p: [0, 4.2, 0], s: [8.1, 0.4, 6.6], c: 0x9c8467 });
@@ -9577,7 +9578,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       // sign
       var tex = signTexture(pl.sign || pl.name, '#' + ('000000' + pl.col.toString(16)).slice(-6), '#fffdf2');
       var sign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.0), new THREE.MeshBasicMaterial({ map: tex }));
-      sign.position.set(0, pl.id === 'petrol' ? 4.9 : 5.4, 0);
+      sign.position.set(0, pl.kind === 'shop' ? 3.62 : (pl.id === 'petrol' ? 4.9 : 5.4), 0);
       sign.rotation.y = Math.PI;
       g.add(sign);
       var sign2 = sign.clone();
