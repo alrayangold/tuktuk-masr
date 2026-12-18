@@ -248,10 +248,11 @@
   <div class="layer" id="hud">
     <div id="topbar">
       <div class="glass stat" id="sScore"><small>النقاط</small><b id="scoreV">0</b><small id="lvlLine">مستوى <b id="lvlV">1</b> · <span id="distV">0</span> م</small></div>
-      <div class="glass stat" id="sMoney"><small>الفلوس</small><b><span id="moneyV">0</span> ج</b></div>
+      <div class="glass stat" id="sMoney"><small>الفلوس</small><b><span id="moneyV">0</span> <span id="curV">ج</span></b></div>
     </div>
     <button id="bPause">❚❚</button>
     <div id="chips">
+      <div class="glass chip" id="cCountry" style="display:none"><i>البلد</i><b id="coNameV">-</b></div>
       <div class="glass chip" id="cTime"><i>الساعة</i><b id="clockV">17:00</b></div>
       <div class="glass chip" id="cStars"><i>★</i><b id="starsV">0</b></div>
       <div class="glass chip" id="cFuel"><i>بنزين</i><b id="fuelV">100</b><i>%</i></div>
@@ -10839,6 +10840,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         CO.rebuilding = false;
       }
     } catch (eRB) { CO.rebuilding = false; }
+    try {
+      var elCS = document.getElementById('cCountry'), elCN = document.getElementById('coNameV'), elCU = document.getElementById('curV');
+      if (elCS) elCS.style.display = CO.i > 0 ? 'block' : 'none';
+      if (elCN) elCN.textContent = c.n;
+      if (elCU) elCU.textContent = CO.i > 0 ? c.cur : '\u062c';
+    } catch (eHud) {}
     try { coSign(); } catch (e1) {}
     try { refillOrders(); } catch (e2) {}
     try {
@@ -11945,6 +11952,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797563722 430399 -->
+<!-- build 1797564314 174414 -->
 </body>
 </html>
