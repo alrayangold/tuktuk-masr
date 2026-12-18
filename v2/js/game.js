@@ -2957,7 +2957,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   FORECOURT_MAT = new THREE.MeshPhongMaterial({ map: TEX_FORECOURT, normalMap: N_PAVE, normalScale: new THREE.Vector2(0.8, 0.8), shininess: 4, specular: 0x101418 });
 
   // ---------------- player + camera ----------------
-  var player = { s: 0, lat: 0, spd: 0, steer: 0 };
+  var player = { s: 0, lat: 0, spd: 0, steer: 0, dir: 1 };
   var gas = false, brake = false;
   var camPos = new THREE.Vector3(0, 6, 14), camLook = new THREE.Vector3();
   var tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
@@ -3067,12 +3067,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var turnCap = 2.9 * Math.pow(grip, 0.9);                 // capped lateral speed, planted
     var dLat = ON_FOOT ? player.steer * 2.6 * dt : player.steer * turnCap * dt * (brake ? 0.55 : 1);
     if (player.spd < 0) dLat = -dLat;
+    if ((player.dir || 1) < 0) dLat = -dLat;
     player.lat += dLat;
     var lim = CFG.roadW / 2 - 1.05;
     if (player.lat > lim) { player.lat = lim; }
     if (player.lat < -lim) { player.lat = -lim; }
 
-    player.s += player.spd * dt;
+    player.s += player.spd * dt * (player.dir || 1);
     try { coTick(); } catch (eCO) {}
     distM += Math.max(0, player.spd) * dt * 0.9;
 
@@ -3085,7 +3086,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var pp3 = posAt(player.s, player.lat);
     if (!ON_FOOT) {
     TUK.position.copy(pp3.pos);
-    var yaw = Math.atan2(pp3.tan.x, pp3.tan.z) + player.steer * 0.10 * grip;
+    var yaw = Math.atan2(pp3.tan.x, pp3.tan.z) + ((player.dir || 1) < 0 ? Math.PI : 0) + player.steer * 0.10 * grip;
     TUK.rotation.set(0, yaw, -player.steer * 0.022 * grip);
     TUK.position.y = Math.sin(performance.now() / 90) * 0.015 * (0.3 + sp);
     if (TUK.userData.wheels) {
@@ -3100,8 +3101,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     // camera chase
     var back = ON_FOOT ? 3.5 : (6.2 + sp * 1.8 + (openPlaceId ? 4.0 : 0)), high = ON_FOOT ? 2.3 : (2.85 + sp * 0.42 + (openPlaceId ? 1.2 : 0));
     var sideOff = ON_FOOT ? 1.05 : 0;
-    tmpA.set(pp3.pos.x - pp3.tan.x * back + pp3.nrm.x * sideOff - pp3.nrm.x * player.steer * (ON_FOOT ? 0.5 : 1.2), high,
-             pp3.pos.z - pp3.tan.z * back + pp3.nrm.z * sideOff - pp3.nrm.z * player.steer * (ON_FOOT ? 0.5 : 1.2));
+    var dirF = ON_FOOT ? 1 : (player.dir || 1);
+    tmpA.set(pp3.pos.x - pp3.tan.x * back * dirF + pp3.nrm.x * sideOff - pp3.nrm.x * player.steer * (ON_FOOT ? 0.5 : 1.2), high,
+             pp3.pos.z - pp3.tan.z * back * dirF + pp3.nrm.z * sideOff - pp3.nrm.z * player.steer * (ON_FOOT ? 0.5 : 1.2));
     var k = 1 - Math.pow(0.0009, dt);
     if (camPos.distanceTo(tmpA) > 12) k = 1;
     var framed = null;
@@ -3137,7 +3139,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       camPos.lerp(tmpA, k);
       camera.position.copy(camPos);
       if (ON_FOOT) camera.lookAt(pp3.pos.x + pp3.tan.x * 10 + pp3.nrm.x * 0.15, 1.62, pp3.pos.z + pp3.tan.z * 10 + pp3.nrm.z * 0.15);
-      else camera.lookAt(pp3.pos.x + pp3.tan.x * 11, 1.55, pp3.pos.z + pp3.tan.z * 11);
+      else camera.lookAt(pp3.pos.x + pp3.tan.x * 11 * dirF, 1.55, pp3.pos.z + pp3.tan.z * 11 * dirF);
     }
     camera.fov = 64 + sp * 10;
     camera.updateProjectionMatrix();
@@ -3808,7 +3810,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (i = 0; i < w.length; i++) { w[i].scale.setScalar(k); w[i].position.y = 0.42 * k; }
   }
 
-  var ON_FOOT = false, PARK = null, FOOT_OBJ = null, FOOT_MIX = null, FOOT_BTN = null, ENTER_BTN = null, NEAR_PLACE = null;
+  var ON_FOOT = false, PARK = null, FOOT_OBJ = null, FOOT_MIX = null, FOOT_BTN = null, ENTER_BTN = null, NEAR_PLACE = null, TURN_BTN = null;
+  function flipDir() {
+    if (state !== 'play' || ON_FOOT) return;
+    player.dir = -(player.dir || 1);
+    player.spd = 0;
+    toast(player.dir < 0 ? 'لفيت ١٨٠ — ماشي في الاتجاه التاني' : 'لفيت ١٨٠ — راجع للاتجاه الأول', '#8fd3a0');
+  }
   function initFootUI() {
     if (FOOT_BTN) return;
     FOOT_BTN = document.createElement('button');
@@ -3816,6 +3824,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     FOOT_BTN.style.cssText = 'position:fixed;right:10px;bottom:calc(30% + env(safe-area-inset-bottom, 0px) + 10px);z-index:60;width:88px;height:44px;border-radius:13px;border:0;background:#f5bb1e;color:#161616;font:700 15px system-ui,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.4);display:none';
     FOOT_BTN.onclick = function (e) { e.preventDefault(); toggleFoot(); };
     document.body.appendChild(FOOT_BTN);
+    TURN_BTN = document.createElement('button');
+    TURN_BTN.id = 'turnBtn'; TURN_BTN.textContent = 'لف ١٨٠';
+    TURN_BTN.style.cssText = 'position:fixed;right:104px;bottom:calc(30% + env(safe-area-inset-bottom, 0px) + 10px);z-index:60;width:84px;height:44px;border-radius:13px;border:0;background:#2f6f8f;color:#fff;font:700 14px system-ui,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.4);display:none';
+    TURN_BTN.onclick = function (e) { e.preventDefault(); flipDir(); };
+    document.body.appendChild(TURN_BTN);
     ENTER_BTN = document.createElement('button');
     ENTER_BTN.id = 'enterBtn'; ENTER_BTN.textContent = 'ادخل';
     ENTER_BTN.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:300px;z-index:60;min-width:190px;height:56px;border-radius:17px;border:0;background:#2d7a46;color:#fff;font:700 19px system-ui,sans-serif;box-shadow:0 7px 20px rgba(0,0,0,.45);display:none';
@@ -5828,7 +5841,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (wheelEl) wheelEl.style.transform = 'rotate(' + (player.steer * 1.15).toFixed(3) + 'rad)';
     renderer.domElement.style.filter = flashT > 0 ? 'brightness(' + (1 + flashT * 2) + ')' : 'none';
     if (phoneBtnEl) phoneBtnEl.style.display = (state === 'play') ? 'flex' : 'none';
-    if (FOOT_BTN) FOOT_BTN.style.display = (state === 'play' && !openPlaceId) ? 'block' : 'none';
+    if (FOOT_BTN) FOOT_BTN.style.display = (state === 'play' && !openPlaceId && !ON_FOOT) ? 'block' : 'none';
+    if (TURN_BTN) TURN_BTN.style.display = (state === 'play' && !openPlaceId && !ON_FOOT) ? 'block' : 'none';
     if (state !== 'play' && phoneEl && phoneEl.classList.contains('on')) closePhone();
     for (var bmi = 0; bmi < BUMP_MESHES.length; bmi++) {
       var bmm = BUMP_MESHES[bmi];
@@ -6050,6 +6064,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }, 400);
   }
   if (/[?&]foot=1/.test(q)) setTimeout(function () { if (!ON_FOOT) toggleFoot(); }, 800);
+  if (/[?&]turn=1/.test(q)) setTimeout(function () { try { flipDir(); console.log('TURN dir=' + player.dir); } catch (eT) {} }, 4000);
   var _coc = /[?&]country=(\d+)/.exec(q);
   if (_coc) setTimeout(function () { CO.i = parseInt(_coc[1], 10) % CO_LIST.length; coApply(); }, 1500);
   if (/[?&]gate=1/.test(q)) setTimeout(function () {
