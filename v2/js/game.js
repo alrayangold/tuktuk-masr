@@ -3912,7 +3912,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     } else {
       el.src = A[key] || ''; el.loop = false; el.volume = 0.85;
       if (!A[key]) { setTimeout(radioPlayNext, 500); return; }
-      try { toast('📻 ' + line, '#ffd166'); } catch (eR2) {}
+      radioCaption((kind === 'host' ? '🎙️ ' : '📢 ') + line);
     }
     try { el.play().catch(function () { setTimeout(function () { try { el.play().catch(function () {}); } catch (eR3) {} }, 700); }); } catch (eR4) {}
   }
@@ -3920,6 +3920,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     RADIO.on = !RADIO.on;
     if (RADIO.on) { RADIO.i = 0; radioPlayNext(); }
     else if (RADIO.el) { try { RADIO.el.pause(); } catch (eR5) {} }
+    if (!RADIO.on && RCAP) { try { RCAP.style.display = 'none'; } catch (eR5b) {} }
     if (RADIO_BTN) { RADIO_BTN.textContent = RADIO.on ? '📻' : '🔇'; RADIO_BTN.style.background = RADIO.on ? '#f5bb1e' : '#3a3a3a'; RADIO_BTN.style.color = RADIO.on ? '#161616' : '#ddd'; }
     radioSave();
   }
@@ -3929,6 +3930,22 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (RADIO.el) { try { RADIO.el.pause(); } catch (eR6) {} }
     radioPlayNext();
     try { toast('📻 محطة تانية', '#ffd166'); } catch (eR7) {}
+  }
+  var RCAP = null, RCAP_T = 0;
+  function radioCaption(txt) {
+    try {
+      if (!RCAP) {
+        RCAP = document.createElement('div');
+        RCAP.id = 'radioCap';
+        RCAP.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:96px;z-index:61;max-width:330px;padding:8px 14px;border-radius:12px;background:rgba(20,22,28,.82);color:#ffd166;font:700 13px system-ui,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.45);display:none;direction:rtl';
+        document.body.appendChild(RCAP);
+      }
+      RCAP.textContent = txt;
+      RCAP.style.display = 'block';
+      clearTimeout(RCAP_T);
+      var capMs = /[?&]cap=1/.test(location.search) ? 3600000 : 30000;
+      RCAP_T = setTimeout(function () { try { RCAP.style.display = 'none'; } catch (eRC1) {} }, capMs);
+    } catch (eRC2) {}
   }
   var VENDOR_KIND = { kiosk: 'kiosk', cafe: 'cafe', groc: 'greengrocer', fruits: 'greengrocer', produce: 'greengrocer',
                       hardware: 'blacksmith', tailor: 'tailor', juice: 'juice' };
@@ -6395,6 +6412,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   buildDust();
   initFootUI();
   initRadioUI();
+  if (/[?&]radio=1/.test(location.search)) setTimeout(function () { try { radioToggle(); } catch (eRZ) {} }, 2200);
   setTimeout(function () { if (FOOT_BTN && state === 'play' && !openPlaceId) FOOT_BTN.style.display = 'block'; }, 1600);
   placeLayout();
   loadHuman();
