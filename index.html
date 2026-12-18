@@ -7940,7 +7940,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), acs, true, false);
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), bals, true, false);
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), fronts, false, false);
-    // pavement stalls: a crate + a bright canopy, all in one instanced mesh
+    // pavement stalls: real stand models only, never flat coloured boxes
     for (var st = 0; st < 46; st++) {
       var stIdx = Math.floor(Math.random() * NS);
       var Sst = SAMP[stIdx];
@@ -7949,12 +7949,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var so = sd * (walkEdge - 1.1);
       var sx2 = Sst.p.x + Sst.n.x * so, sz2 = Sst.p.z + Sst.n.z * so;
       var sry = Math.atan2(Sst.t.x, Sst.t.z);
-      if (MODELS_READY) {
-        placeModel('stand', sx2, 0.24, sz2, sry, 2.3, 2.6, 2.2);
-      } else {
-        stalls.push({ x: sx2, y: 0.55, z: sz2, sx: 1.1, sy: 1.1, sz: 1.1, ry: sry, c: pick(STALL_COLS) });
-        stalls.push({ x: sx2, y: 1.35, z: sz2, sx: 1.5, sy: 0.16, sz: 1.5, ry: sry, c: pick(SIGN_COLS) });
-      }
+      if (MODELS_READY) placeModel('stand', sx2, 0.24, sz2, sry, 2.3, 2.6, 2.2);
+      else STALL_SPOTS.push([sx2, sz2, sry]);
     }
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), stalls, true, false);
     WINS = addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), wins, false, false);
@@ -9056,7 +9052,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
              pp3.pos.z - pp3.tan.z * back + pp3.nrm.z * sideOff - pp3.nrm.z * player.steer * (ON_FOOT ? 0.5 : 1.2));
     var k = 1 - Math.pow(0.0009, dt);
     var framed = null;
-    if (openPlaceId && !ON_FOOT) {
+    if (openPlaceId) {
       for (var pk = 0; pk < PLACES.length; pk++) {
         if (PLACES[pk].id === openPlaceId && PLACES[pk].mesh) framed = PLACES[pk];
       }
@@ -9064,10 +9060,17 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (framed) {
       var fp = framed.mesh.position;
       var road = posAt(framed.s, 0).pos;
-      tmpA.set(road.x * 0.62 + fp.x * 0.38, 6.2, road.z * 0.62 + fp.z * 0.38);
-      camPos.lerp(tmpA, k * 0.7);
-      camera.position.copy(camPos);
-      camera.lookAt(fp.x, 3.4, fp.z);
+      if (ON_FOOT) {
+        tmpA.set(road.x * 0.50 + fp.x * 0.50, 2.9, road.z * 0.50 + fp.z * 0.50);
+        camPos.lerp(tmpA, k * 0.7);
+        camera.position.copy(camPos);
+        camera.lookAt(fp.x, 2.0, fp.z);
+      } else {
+        tmpA.set(road.x * 0.62 + fp.x * 0.38, 6.2, road.z * 0.62 + fp.z * 0.38);
+        camPos.lerp(tmpA, k * 0.7);
+        camera.position.copy(camPos);
+        camera.lookAt(fp.x, 3.4, fp.z);
+      }
     } else {
       camPos.lerp(tmpA, k);
       camera.position.copy(camPos);
@@ -9724,7 +9727,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (FOOT_BTN) return;
     FOOT_BTN = document.createElement('button');
     FOOT_BTN.id = 'footBtn'; FOOT_BTN.textContent = 'انزل';
-    FOOT_BTN.style.cssText = 'position:fixed;left:12px;bottom:246px;z-index:60;width:104px;height:54px;border-radius:15px;border:0;background:#f5bb1e;color:#161616;font:700 17px system-ui,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.4);display:none';
+    FOOT_BTN.style.cssText = 'position:fixed;right:12px;bottom:588px;z-index:60;width:96px;height:48px;border-radius:14px;border:0;background:#f5bb1e;color:#161616;font:700 16px system-ui,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.4);display:none';
     FOOT_BTN.onclick = function (e) { e.preventDefault(); toggleFoot(); };
     document.body.appendChild(FOOT_BTN);
     ENTER_BTN = document.createElement('button');
@@ -9867,6 +9870,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     c.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
     parent.add(c);
     return c;
+  }
+  var STALL_SPOTS = [];
+  function addStalls() {
+    for (var i = 0; i < STALL_SPOTS.length; i++) {
+      placeModel('stand', STALL_SPOTS[i][0], 0.24, STALL_SPOTS[i][1], STALL_SPOTS[i][2], 2.3, 2.6, 2.2);
+    }
+    STALL_SPOTS.length = 0;
   }
   function addFuulCarts() {
     if (!M5.cart) return;
@@ -11199,7 +11209,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   placeLayout();
   loadHuman();
   loadModels5(function () {
-    addCafeModels(); addFuulCarts();
+    addCafeModels(); addFuulCarts(); addStalls();
     if (/[?&]m5test=1/.test(location.search)) {
       var ks = Object.keys(M5), q0 = posAt((player.s || 0) + 0, 0);
       for (var mi = 0; mi < ks.length; mi++) {
