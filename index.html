@@ -7940,6 +7940,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (var bb = 0; bb < blds.length; bb++) {
       if (Math.random() > 0.55) continue;
       var B0 = blds[bb];
+      if (B0.sx > 26 || B0.sz > 26) continue;
       var floors = Math.max(1, Math.floor((B0.sy - 3) / 3));
       for (var fl = 0; fl < floors; fl++) {
         var by = 3.2 + fl * 3.0;
@@ -7974,11 +7975,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         var ow = sideW * (half + CFG.kerbW + CFG.walkW - 0.6);
         wires.push({
           x: Sw.p.x + Sw.n.x * ow, y: 6.4, z: Sw.p.z + Sw.n.z * ow,
-          sx: 0.06, sy: 0.06, sz: 26, ry: Math.atan2(Sw.t.x, Sw.t.z), c: 0x2a2a30
+          sx: 0.045, sy: 0.045, sz: 26, ry: Math.atan2(Sw.t.x, Sw.t.z), c: 0x26262c
         });
       }
     }
-    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), wires, false, false);
+    addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0x26262c }), wires, false, false);
 
     // shop signs along the kerb
     var WORDS = ['بقالة', 'كشري', 'صيدلية', 'موبايلات', 'حلاق', 'فول وطعمية', 'ورشة', 'كافيه', 'عطارة', 'مخبز', 'جزار', 'ملبس'];
@@ -8024,9 +8025,15 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       add(CYL, sc + 4, 22, 27, 9.4, 3, 9.4, 0xd8d2c4);
       add(CONE, sc + 4, 22, 32, 7, 4, 7, 0xc8c2b4);
     } else if (type === 'bridge') {
-      add(BOX, sc, 0, 5.6, 3.2, 0.7, 26, 0xc8c0ae, Math.atan2(posAt(sc, 0).tan.x, posAt(sc, 0).tan.z) + Math.PI / 2);
-      add(BOX, sc, 0, 6.35, 0.4, 1.1, 26, 0x2f8fd0, Math.atan2(posAt(sc, 0).tan.x, posAt(sc, 0).tan.z) + Math.PI / 2);
-      for (t = -1; t <= 1; t += 2) add(BOX, sc, t * 11, 2.8, 1.6, 5.6, 1.6, 0xb8b0a0);
+      var bang = Math.atan2(posAt(sc, 0).tan.x, posAt(sc, 0).tan.z) + Math.PI / 2;
+      add(BOX, sc, 0, 6.70, 2.6, 0.30, 26, 0x8f897f, bang);
+      for (t = -1; t <= 1; t += 2) {
+        add(BOX, sc + t * 1.35, 0, 6.35, 0.30, 0.55, 26, 0x7d7770, bang);
+        add(BOX, sc + t * 1.35, 0, 7.55, 0.16, 1.30, 26, 0xb4aea4, bang);
+        add(BOX, sc, t * 11.6, 3.35, 1.3, 6.7, 1.3, 0x968f85);
+        add(BOX, sc, t * 12.3, 7.55, 2.9, 1.30, 1.0, 0x968f85, bang);
+      }
+      for (t = 0; t < 7; t++) add(BOX, sc, -10.5 + t * 3.5, 6.9, 0.10, 0.9, 0.10, 0x6f6a63);
     } else if (type === 'port') {
       add(BOX, sc, 17, 3.4, 11, 6.8, 34, 0x2b4a66);
       add(BOX, sc, 17, 8.4, 8.5, 3.4, 13, 0xe8e4d8);
