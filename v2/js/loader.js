@@ -77,9 +77,13 @@
       if (m.img && m.img.driver) add(m.img.driver, 'driver', 'driver');
       Object.keys(m.json || {}).forEach(function (k) { add(m.json[k], 'json', k); });
       Object.keys(m.audio || {}).forEach(function (k) { add(m.audio[k], 'audio', k); });
+      var hdm = m.hdmodels || {};
+      Object.keys(hdm).forEach(function (name) {
+        Object.keys(hdm[name]).forEach(function (rel) { add(hdm[name][rel], 'hdmodel', name + '|' + rel); });
+      });
 
       var total = 0, done = 0;
-      var out = { tex: {}, models: {}, shops: [], audio: {}, json: {} };
+      var out = { tex: {}, models: {}, shops: [], audio: {}, json: {}, hdmodels: {} };
       var known = m.sizes || {};
       jobs.forEach(function (j) { total += known[j.url] || 0; });
 
@@ -106,6 +110,11 @@
                 out.json[j.key] = JSON.parse(new TextDecoder().decode(buf));
               } else if (j.kind === 'audio') {
                 out.audio[j.key] = URL.createObjectURL(new Blob([buf]));
+              } else if (j.kind === 'hdmodel') {
+                var sp = j.key.split('|');
+                if (!out.hdmodels[sp[0]]) out.hdmodels[sp[0]] = {};
+                var mm = /[.](jpg|jpeg|png)$/i.exec(sp[1]);
+                out.hdmodels[sp[0]][sp[1]] = URL.createObjectURL(new Blob([buf], { type: mm ? (mm[1].toLowerCase() === 'png' ? 'image/png' : 'image/jpeg') : 'application/octet-stream' }));
               }
               done += buf.byteLength || 0;
               progress(done, total);
@@ -142,6 +151,7 @@
         window.CITIES_DATA = out.json.cities || [];
         window.PLACES_DATA = out.json.places || {};
         window.AUDIO_V2 = out.audio;
+        window.HD_MODELS = out.hdmodels;
         progress(total, total);
         boot();
       });
