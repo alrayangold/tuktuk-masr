@@ -9047,6 +9047,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         'padding:5px 13px;border-radius:13px;border:1px solid rgba(255,210,140,.28);pointer-events:none;' +
         'white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)';
       document.body.appendChild(WHERE_DIV);
+      whereVis();
     }
     WHERE_DIV.textContent = 'أنت في: ' + WHERE_LIST[i2].name + ' — ' + WHERE_GOV;
   }
@@ -9755,14 +9756,20 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
     return [];
   }
+  function whereVis() { try {
+    if (!WHERE_DIV) return;
+    var s1 = document.getElementById('place'), p1 = document.getElementById('phone');
+    var on = (s1 && s1.classList.contains('on')) || (p1 && p1.classList.contains('on'));
+    WHERE_DIV.style.opacity = on ? '0' : '1';
+  } catch (e) {} }
   function openPlace(pl) {
     closePhone();
-    if (openPlaceId === pl.id) { renderPlace(pl); return; }
+    if (openPlaceId === pl.id) { renderPlace(pl); whereVis(); return; }
     openPlaceId = pl.id;
     elPlaceTitle.textContent = pl.name;
     elPlaceSub.textContent = pl.sub;
     renderPlace(pl);
-    elPlace.classList.add('on');
+    elPlace.classList.add('on'); whereVis();
     if (FOOT_BTN) FOOT_BTN.style.display = 'none';
     if (ENTER_BTN) ENTER_BTN.style.display = 'none';
   }
@@ -9801,7 +9808,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
   }
   function closePlace() {
-    openPlaceId = null; elPlace.classList.remove('on');
+    openPlaceId = null; elPlace.classList.remove('on'); whereVis();
     if (ON_FOOT && FOOT_BTN) FOOT_BTN.style.display = 'block';
   }
   var _pc = document.getElementById('placeClose');
@@ -10859,6 +10866,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         var live = [];
         for (var s3 = 0; s3 < SIGNS.length; s3++) if (SIGNS[s3] && SIGNS[s3].parent) live.push(SIGNS[s3]);
         SIGNS = live;
+        try {
+          if (CO.i > 0) {
+            var st2 = (coC().streets || []);
+            WHERE_GOV = coC().n;
+            for (var wi2 = 0; wi2 < WHERE_LIST.length; wi2++) if (st2.length) WHERE_LIST[wi2].name = st2[wi2 % st2.length];
+          }
+          WHERE_IDX = -1;
+          if (WHERE_DIV && WHERE_LIST.length) WHERE_DIV.textContent = '\u0623\u0646\u062a \u0641\u064a: ' + WHERE_LIST[0].name + ' \u2014 ' + WHERE_GOV;
+        } catch (eW) {}
+        try { console.log('REBUILD ms=' + Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - _t0) + ' country=' + CO.i + ' where=' + (WHERE_DIV ? WHERE_DIV.textContent : '-')); } catch (eL) {}
         CO.rebuilding = false;
       }
     } catch (eRB) { CO.rebuilding = false; }
@@ -11003,11 +11020,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (!phoneEl) return;
     if (openPlaceId) closePlace();
     renderPhone();
-    phoneEl.classList.add('on');
+    phoneEl.classList.add('on'); whereVis();
     beep(520, 0.05, 'square', 0.05);
   }
   function closePhone() {
-    if (phoneEl) phoneEl.classList.remove('on');
+    if (phoneEl) phoneEl.classList.remove('on'); whereVis();
   }
   function mkCustRing() {
     var grp = new THREE.Group();
@@ -11749,6 +11766,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       try { coTravel(1); } catch (e1) {}
     }, 900);
   })(); }
+  if (/[?&]coback=1/.test(q)) {
+    setTimeout(function () { try { coTravel(1); console.log('CB to=' + coC().n + ' sym=' + CUR_SYM + ' where=' + (WHERE_DIV ? WHERE_DIV.textContent : '-')); } catch (e) {} }, 1500);
+    setTimeout(function () { try { coTravel(-1); console.log('CB back=' + coC().n + ' sym=' + CUR_SYM + ' where=' + (WHERE_DIV ? WHERE_DIV.textContent : '-')); } catch (e) {} }, 3200);
+    setTimeout(function () { console.log('CB final country=' + coC().n + ' sym=' + CUR_SYM + ' where=' + (WHERE_DIV ? WHERE_DIV.textContent : '-')); }, 4200);
+  }
   if (/[?&]closetest=1/.test(q)) {
     setTimeout(function () {
       try {
@@ -12016,6 +12038,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797565044 418498 -->
+<!-- build 1797566852 310465 -->
 </body>
 </html>
