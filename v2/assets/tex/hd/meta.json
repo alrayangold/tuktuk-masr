@@ -106,5 +106,35 @@
   "bytes": 2670774,
   "source": "https://polyhaven.com/a/metal_plate",
   "license": "CC0"
+ },
+ "beige_wall_001": {
+  "file": "assets/tex/hd/beige_wall_001.jpg",
+  "bytes": 235868,
+  "source": "https://polyhaven.com/a/beige_wall_001",
+  "license": "CC0"
+ },
+ "blue_plaster_weathered": {
+  "file": "assets/tex/hd/blue_plaster_weathered.jpg",
+  "bytes": 2736265,
+  "source": "https://polyhaven.com/a/blue_plaster_weathered",
+  "license": "CC0"
+ },
+ "brick_wall_02": {
+  "file": "assets/tex/hd/brick_wall_02.jpg",
+  "bytes": 4009824,
+  "source": "https://polyhaven.com/a/brick_wall_02",
+  "license": "CC0"
+ },
+ "clay_block_wall": {
+  "file": "assets/tex/hd/clay_block_wall.jpg",
+  "bytes": 3020907,
+  "source": "https://polyhaven.com/a/clay_block_wall",
+  "license": "CC0"
+ },
+ "brushed_concrete_03": {
+  "file": "assets/tex/hd/brushed_concrete_03.jpg",
+  "bytes": 3726708,
+  "source": "https://polyhaven.com/a/brushed_concrete_03",
+  "license": "CC0"
  }
 }
