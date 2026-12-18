@@ -7644,6 +7644,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       }
     }
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), kerbs, false, false);
+    // manhole covers + oil stains so the asphalt is not one flat dark sheet
+    var holes = [], oils = [];
+    for (var mh = 0; mh < Math.floor(NS / 30); mh++) {
+      var SMh = SAMP[Math.floor(Math.random() * NS)];
+      var latM = rnd(-half * 0.6, half * 0.6);
+      holes.push({ x: SMh.p.x + SMh.n.x * latM, y: 0.016, z: SMh.p.z + SMh.n.z * latM,
+        sx: 0.70, sy: 0.035, sz: 0.70, ry: rnd(0, 3.14), c: 0x111216 });
+      holes.push({ x: SMh.p.x + SMh.n.x * latM, y: 0.022, z: SMh.p.z + SMh.n.z * latM,
+        sx: 0.54, sy: 0.030, sz: 0.54, ry: rnd(0, 3.14), c: 0x0b0c0f });
+    }
     // potted greenery along the pavement edge (keeps the street from feeling bare)
     var pots = [];
     for (var vi = 3; vi < NS; vi += 11) {
@@ -8042,7 +8052,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         });
       }
     }
-    for (var pk2 = 0; pk2 < Math.round(30 * CD.props); pk2++) {
+    for (var pk2 = 0; pk2 < Math.round(46 * CD.props); pk2++) {
       var pkIdx = Math.floor(Math.random() * NS);
       var Sp = SAMP[pkIdx];
       var sd2 = Math.random() < 0.5 ? -1 : 1;
