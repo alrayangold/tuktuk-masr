@@ -5062,6 +5062,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   function coTravel(dir) {
     CO.i = (CO.i + dir + CO_LIST.length) % CO_LIST.length;
     coApply();
+    try { syncCoGrid(); } catch (eSG) {}
     var c = coC();
     toast('دخلت ' + c.n + '  [' + c.f + ']', '#ffe57a');
     beep(680, 0.09, 'square', 0.06);
@@ -5555,6 +5556,33 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       beep(520, 0.06, 'square', 0.05);
     });
   })();
+  function syncCoGrid() {
+    var bs2 = document.querySelectorAll('[data-co]');
+    for (var i2b = 0; i2b < bs2.length; i2b++) bs2[i2b].classList.toggle('on', parseInt(bs2[i2b].getAttribute('data-co'), 10) === CO.i);
+  }
+  (function buildCoGrid() {
+    var box = document.getElementById('coGrid');
+    if (!box) return;
+    var hdr = document.getElementById('coHdr'), row = document.getElementById('coRow');
+    if (!CO_LIST || CO_LIST.length < 2) { if (hdr) hdr.style.display = 'none'; if (row) row.style.display = 'none'; return; }
+    for (var ci = 0; ci < CO_LIST.length; ci++) {
+      var b2 = document.createElement('button');
+      b2.className = 'mini'; b2.setAttribute('data-co', ci); b2.textContent = CO_LIST[ci].n;
+      box.appendChild(b2);
+    }
+    box.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== box && t.getAttribute('data-co') === null) t = t.parentNode;
+      if (!t || t === box) return;
+      var id2 = parseInt(t.getAttribute('data-co'), 10) || 0;
+      CO.i = id2; coApply(); syncCoGrid();
+      toast('السفر إلى ' + coC().n, '#ffe57a');
+      beep(600, 0.07, 'square', 0.05);
+    });
+    syncCoGrid();
+  })();
+  if (/[?&]coonly=1/.test(q)) setTimeout(function () { try { var cr = document.getElementById('cityGrid'); if (cr && cr.parentNode) cr.parentNode.style.display = 'none'; var hs = document.querySelectorAll('.sectHdr'); if (hs && hs[0]) hs[0].style.display = 'none'; } catch (eCo) {} }, 1500);
+  if (/[?&]scroll=1/.test(q)) setInterval(function () { try { var mm2 = document.getElementById('menu'); if (mm2) { mm2.scrollTop = 99999; var cg2 = document.getElementById('coGrid'); if (cg2 && cg2.scrollIntoView) cg2.scrollIntoView({ block: 'end' }); } } catch (eSc) {} }, 400);
   var _cm = /[?&]city=(\d+)/.exec(location.search);
   if (_cm) CITY = parseInt(_cm[1], 10) || 0;
   applyCity(CITY);
