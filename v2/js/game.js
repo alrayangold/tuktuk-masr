@@ -1338,6 +1338,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 
   // ---------------- city props ----------------
   var BLD, WINS, PALMS, LAMPS, LAMP_GLOW, POOLS, SIGNS = [];
+  var SHOPGLOW = [];
   var BLDM = [];
   var TUK, TUK_LIGHTS = [], CARS = [];
 
@@ -2947,6 +2948,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       }
     } catch (eCO3) {}
     if (WINS) WINS.visible = pal.night;
+    for (var _sg = 0; _sg < SHOPGLOW.length; _sg++) SHOPGLOW[_sg].visible = pal.night;
     if (LAMP_GLOW) LAMP_GLOW.visible = pal.lamps > 0.2;
     if (ADGLOW) ADGLOW.material.opacity = pal.night ? 0.55 : 0.0;
     if (POOLS) POOLS.visible = pal.lamps > 0.2;
@@ -3684,6 +3686,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
           }
         }
         parts.push({ g: BOX, p: [-2.1, 0.9, 1.25], s: [0.45, 1.8, 0.45], c: 0x6d5334 });
+        try {
+          var _glow = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 2.35), new THREE.MeshBasicMaterial({ color: 0xffb469 }));
+          _glow.position.set(0, 1.32, -1.32); _glow.visible = false;
+          g.add(_glow); SHOPGLOW.push(_glow);
+        } catch (eGl1) {}
         parts.push({ g: CYL, p: [2.0, 0.32, 1.35], s: [0.32, 0.64, 0.32], c: 0x2f6f9e });
       } else {
         parts.push({ g: BOX, p: [0, 2.0, 0], s: [7.5, 4.0, 6], c: 0xcfae86 });
@@ -3693,6 +3700,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
           parts.push({ g: CYL, p: [-2.2 + t2 * 2.2, 0.85, 3.6], s: [0.95, 0.08, 0.95], c: 0xe8e2d4 });
         }
         parts.push({ g: BOX, p: [0, 3.0, 3.2], s: [7.2, 0.2, 2.2], c: 0x2d7a46 });
+        try {
+          var _glow2 = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 2.2), new THREE.MeshBasicMaterial({ color: 0xffc07a }));
+          _glow2.position.set(0, 1.5, 2.85); _glow2.visible = false;
+          g.add(_glow2); SHOPGLOW.push(_glow2);
+        } catch (eGl2) {}
         // tables and stools on the pavement
         for (var tb = 0; tb < 3; tb++) {
           var tx = -2.4 + tb * 2.4;
