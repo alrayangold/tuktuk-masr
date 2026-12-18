@@ -3979,7 +3979,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
     if (lines.length) { try { toast('🗣️ ' + lines[idx % lines.length], '#bfe8ff'); } catch (eV2) {} }
   }
-  var FIGHT_LINES = ['إيه ده يا عم! عينك فين؟', 'هتكسّرلي رجليا؟', 'انزل هنا… تعال', 'يا ابن اللذينة… خلي بالك', 'انت ماشي على عماك ولا إيه؟'];
+  var FIGHT_LINES = ['إيه ده يا عم! عينك فين؟', 'هتكسّرلي رجليا؟', 'انزل هنا… تعال', 'يا راجل خلي بالك… هتخبطني؟', 'انت ماشي على عماك ولا إيه؟'];
   var FIGHT_EL = null;
   function pedFight() {
     var A = window.AUDIO_V2 || {};

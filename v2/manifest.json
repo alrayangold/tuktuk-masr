@@ -106,7 +106,12 @@
   "v_vendor_kiosk_02": "assets/audio/voices/vendor_kiosk_02.ogg",
   "v_vendor_tailor_01": "assets/audio/voices/vendor_tailor_01.ogg",
   "v_vendor_tailor_02": "assets/audio/voices/vendor_tailor_02.ogg",
-  "v_vendor_tailor_03": "assets/audio/voices/vendor_tailor_03.ogg"
+  "v_vendor_tailor_03": "assets/audio/voices/vendor_tailor_03.ogg",
+  "v_fight_01": "assets/audio/voices/fight_01.ogg",
+  "v_fight_02": "assets/audio/voices/fight_02.ogg",
+  "v_fight_03": "assets/audio/voices/fight_03.ogg",
+  "v_fight_04": "assets/audio/voices/fight_04.ogg",
+  "v_fight_05": "assets/audio/voices/fight_05.ogg"
  },
  "sizes": {
   "assets/tex/texb64_facA.jpg": 21105,
@@ -204,6 +209,11 @@
   "assets/audio/voices/vendor_tailor_01.ogg": 20658,
   "assets/audio/voices/vendor_tailor_02.ogg": 30974,
   "assets/audio/voices/vendor_tailor_03.ogg": 18086,
+  "assets/audio/voices/fight_01.ogg": 13786,
+  "assets/audio/voices/fight_02.ogg": 10940,
+  "assets/audio/voices/fight_03.ogg": 8626,
+  "assets/audio/voices/fight_04.ogg": 15579,
+  "assets/audio/voices/fight_05.ogg": 12837,
   "assets/models/hd/Barrel_01/Barrel_01.gltf": 2711,
   "assets/models/hd/Barrel_01/Barrel_01.bin": 81756,
   "assets/models/hd/Barrel_01/textures/Barrel_01_explosive_arm_1k.jpg": 243594,
@@ -377,7 +387,7 @@
   "assets/models/hd/power_box_01/textures/power_box_01_nor_gl_1k.jpg": 646545,
   "assets/models/hd/power_box_01/textures/power_box_01_diff_1k.jpg": 490782
  },
- "total_bytes": 97849302,
+ "total_bytes": 97911070,
  "hdmodels": {
   "Barrel_01": {
    "Barrel_01.gltf": "assets/models/hd/Barrel_01/Barrel_01.gltf",
