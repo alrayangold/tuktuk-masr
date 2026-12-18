@@ -7931,7 +7931,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
           var sideL = (q2 % 2 === 0) ? 1 : -1;
           if (CD.sea && sideL === -1 && sHere < 245) sideL = 1;
           var pt = posAt(sHere, sideL * (walkEdge - 1.25));
-          list.push({ x: pt.pos.x, y: 0.16, z: pt.pos.z, sx: 1, sy: 1, sz: 1, ry: Math.atan2(pt.tan.x, pt.tan.z) + (sideL > 0 ? 0 : Math.PI) });
+          list.push({ x: pt.pos.x, y: 0.24, z: pt.pos.z, sx: 1, sy: 1, sz: 1, ry: Math.atan2(pt.tan.x, pt.tan.z) + (sideL > 0 ? 0 : Math.PI) });
         }
         if (list.length) addInstanced(kinds[kk], vcMat(), list, true, false);
       }
@@ -7950,7 +7950,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var sx2 = Sst.p.x + Sst.n.x * so, sz2 = Sst.p.z + Sst.n.z * so;
       var sry = Math.atan2(Sst.t.x, Sst.t.z);
       if (MODELS_READY) {
-        placeModel('stand', sx2, 0.16, sz2, sry, 2.3, 2.6, 2.2);
+        placeModel('stand', sx2, 0.24, sz2, sry, 2.3, 2.6, 2.2);
       } else {
         stalls.push({ x: sx2, y: 0.55, z: sz2, sx: 1.1, sy: 1.1, sz: 1.1, ry: sry, c: pick(STALL_COLS) });
         stalls.push({ x: sx2, y: 1.35, z: sz2, sx: 1.5, sy: 0.16, sz: 1.5, ry: sry, c: pick(SIGN_COLS) });
@@ -7998,9 +7998,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       if (CD.land && side2 === 1 && sP > CD.land[0] - 8 && sP < CD.land[1]) continue;
       var off2 = side2 * (walkEdge + rnd(0.5, 1.6));
       if (MODELS_READY && MODELS.palm) {
-        placeModel('palm', S2.p.x + S2.n.x * off2, 0.16, S2.p.z + S2.n.z * off2, rnd(0, 6.28), rnd(6.0, 9.0), 5.0, 5.0);
+        placeModel('palm', S2.p.x + S2.n.x * off2, 0.24, S2.p.z + S2.n.z * off2, rnd(0, 6.28), rnd(6.0, 9.0), 5.0, 5.0);
       } else palms.push({
-        x: S2.p.x + S2.n.x * off2, y: 0.16, z: S2.p.z + S2.n.z * off2,
+        x: S2.p.x + S2.n.x * off2, y: 0.24, z: S2.p.z + S2.n.z * off2,
         sx: rnd(0.95, 1.3), sy: rnd(0.95, 1.35), sz: rnd(0.95, 1.3), ry: rnd(0, 6.28)
       });
     }
@@ -8020,7 +8020,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var off3 = side3 * (half + CFG.kerbW + 0.7);
       var lx = S3.p.x + S3.n.x * off3, lz = S3.p.z + S3.n.z * off3;
       var ry3 = Math.atan2(S3.t.x, S3.t.z) + (side3 > 0 ? Math.PI : 0);
-      lamps.push({ x: lx, y: 0.16, z: lz, sx: 1, sy: 1, sz: 1, ry: ry3 });
+      lamps.push({ x: lx, y: 0.24, z: lz, sx: 1, sy: 1, sz: 1, ry: ry3 });
       glows.push({ x: lx + S3.n.x * -side3 * 1.1, y: 6.4, z: lz + S3.n.z * -side3 * 1.1, sx: 5.5, sy: 5.5, sz: 5.5, ry: 0 });
       pools.push({ x: lx + S3.n.x * -side3 * 2.4, y: 0.03, z: lz + S3.n.z * -side3 * 2.4, sx: 18, sy: 18, sz: 18, ry: 0 });
     }
@@ -9870,15 +9870,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var q = posAt(p.s, lat);
       p.phase += dt * (1.4 + Math.abs(p.spd) * 2.2);
       var bob = Math.abs(Math.sin(p.phase)) * 0.02;
+      var gy = Math.abs(lat) > half ? 0.24 : 0.02;
       var yawC = Math.atan2(cx - q.pos.x, cz - q.pos.z);
       _pe2.set(0, yawC, 0, 'YXZ');
       _pq2.setFromEuler(_pe2);
-      _pp2.set(q.pos.x, 0.02 + bob, q.pos.z);
+      _pp2.set(q.pos.x, gy + bob, q.pos.z);
       _ps.set(p.w, p.h, 1);
       _ms.compose(_pp2, _pq2, _ps);
       if (HUMANS[i]) {
         var ho = HUMANS[i].obj;
-        ho.position.set(q.pos.x, 0.02, q.pos.z);
+        ho.position.set(q.pos.x, gy, q.pos.z);
         var face = p.spd === 0 ? yawC : Math.atan2(q.tan.x * Math.sign(p.spd), q.tan.z * Math.sign(p.spd));
         ho.rotation.y = face;
         if (HUMANS[i].mix) HUMANS[i].mix.update(p.spd === 0 ? 0 : dt * (0.7 + Math.abs(p.spd) * 0.35));
