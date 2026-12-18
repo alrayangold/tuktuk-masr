@@ -24,6 +24,7 @@
   }
 
   var SYNC = /[?&]sync=1/.test(location.search);
+  var _hdCache = null;
 
   function fetchOne(url, cache) {
     if (SYNC) {
@@ -78,9 +79,7 @@
       Object.keys(m.json || {}).forEach(function (k) { add(m.json[k], 'json', k); });
       Object.keys(m.audio || {}).forEach(function (k) { add(m.audio[k], 'audio', k); });
       var hdm = m.hdmodels || {};
-      Object.keys(hdm).forEach(function (name) {
-        Object.keys(hdm[name]).forEach(function (rel) { add(hdm[name][rel], 'hdmodel', name + '|' + rel); });
-      });
+      window.HD_MANIFEST = hdm;   // HD props load on demand (see hdFetch below), not before play
 
       var total = 0, done = 0;
       var out = { tex: {}, models: {}, shops: [], audio: {}, json: {}, hdmodels: {} };
@@ -93,6 +92,7 @@
         progress(0, total);
         return cache;
       }).then(function (cache) {
+        _hdCache = cache;
         var chain = Promise.resolve();
         jobs.forEach(function (j) {
           chain = chain.then(function () {
@@ -152,6 +152,27 @@
         window.PLACES_DATA = out.json.places || {};
         window.AUDIO_V2 = out.audio;
         window.HD_MODELS = out.hdmodels;
+        // on-demand HD prop loading: fetch a model's files the first time the game needs it
+        var _hdPend = {};
+        window.hdFetch = function (name) {
+          if (out.hdmodels[name]) return Promise.resolve(out.hdmodels[name]);
+          if (_hdPend[name]) return _hdPend[name];
+          var set = hdm[name];
+          if (!set) return Promise.resolve(null);
+          var res = {}, chain2 = Promise.resolve();
+          Object.keys(set).forEach(function (rel) {
+            chain2 = chain2.then(function () {
+              return fetchOne(set[rel], _hdCache).then(function (buf) {
+                var mm = /[.](jpg|jpeg|png)$/i.exec(rel);
+                res[rel] = URL.createObjectURL(new Blob([buf], { type: mm ? (mm[1].toLowerCase() === 'png' ? 'image/png' : 'image/jpeg') : 'application/octet-stream' }));
+                window.__hdFetched = (window.__hdFetched || 0) + (buf.byteLength || 0);
+              }).catch(function () {});
+            });
+          });
+          var pr = chain2.then(function () { out.hdmodels[name] = res; delete _hdPend[name]; return res; });
+          _hdPend[name] = pr;
+          return pr;
+        };
         progress(total, total);
         boot();
       });

@@ -4165,9 +4165,66 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       } catch (e) { fin(); }
     });
   }
+  // ---- HD prop textures: props are tiny on screen, keep GPU memory sane on a 2 GB phone
+  var HD_TEX_MAX = (function () {
+    var m = /[?&]hdtex=(\d+)/.exec(location.search);
+    return m ? parseInt(m[1], 10) : 256;
+  })();
+  function shrinkHDTextures(root) {
+    if (!HD_TEX_MAX) return 0;
+    var n = 0;
+    root.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      var mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(function (mat) {
+        ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'specularMap'].forEach(function (slot) {
+          var t = mat[slot];
+          if (!t || t.__shrunk || !t.image) return;
+          var max = (slot === 'map' || slot === 'emissiveMap') ? HD_TEX_MAX : Math.max(64, HD_TEX_MAX >> 1);
+          try {
+            var img = t.image, w = img.width || 0, h = img.height || 0;
+            if (!w || Math.max(w, h) <= max) { t.__shrunk = 1; try { window.__texBefore = (window.__texBefore || 0) + w * h * 4 * 1.34; window.__texAfter = (window.__texAfter || 0) + w * h * 4 * 1.34; } catch (eTB2) {} return; }
+            var sc = max / Math.max(w, h);
+            var cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(h * sc));
+            var cx = cv.getContext('2d');
+            cx.drawImage(img, 0, 0, cv.width, cv.height);
+            var nt = new THREE.CanvasTexture(cv);
+            nt.wrapS = t.wrapS; nt.wrapT = t.wrapT;
+            if (t.repeat) nt.repeat.copy(t.repeat);
+            if (t.offset) nt.offset.copy(t.offset);
+            nt.flipY = t.flipY;
+            if (t.encoding !== undefined) nt.encoding = t.encoding;
+            nt.anisotropy = 1;
+            nt.__shrunk = 1;
+            mat[slot] = nt;
+            try { window.__texBefore = (window.__texBefore || 0) + w * h * 4 * 1.34; window.__texAfter = (window.__texAfter || 0) + cv.width * cv.height * 4 * 1.34; } catch (eTB) {}
+            mat.needsUpdate = true;
+            n++;
+            try { t.dispose(); } catch (e) {}
+          } catch (e) {}
+        });
+      });
+    });
+    return n;
+  }
+
   var HDM = {};
+  var HDM_WAIT = {}, HDM_REQ = {};
   function loadHDModel(name, cb) {
     var set = (window.HD_MODELS || {})[name];
+    if (!set && window.hdFetch) {
+      if (HDM_REQ[name]) { (HDM_WAIT[name] = HDM_WAIT[name] || []).push(cb); return; }
+      HDM_REQ[name] = 1;
+      window.hdFetch(name).then(function (s2) {
+        var q = HDM_WAIT[name] || [];
+        delete HDM_WAIT[name]; delete HDM_REQ[name];
+        if (!s2) { cb && cb(null); q.forEach(function (f) { f && f(null); }); return; }
+        loadHDModel(name, cb);
+        q.forEach(function (f) { loadHDModel(name, f); });
+      }, function () { delete HDM_REQ[name]; cb && cb(null); });
+      return;
+    }
     if (!set) { cb && cb(null); return; }
     var mainKey = null;
     Object.keys(set).forEach(function (k) { if (/[.]gltf$/i.test(k) && !mainKey) mainKey = k; });
@@ -4179,6 +4236,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       new THREE.GLTFLoader().parse(JSON.stringify(j), '', function (gg) {
         try {
           var o = gg.scene;
+          try { window.__hdTex = (window.__hdTex || 0) + shrinkHDTextures(o); } catch (eTX) {}
           o.updateMatrixWorld(true);
           var bb = new THREE.Box3().setFromObject(o);
           var sz = bb.getSize(new THREE.Vector3());
@@ -4327,27 +4385,37 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
                    street_lamp_02: 3.0, plastic_monobloc_chair_01: 0.55, wicker_basket_01: 0.42,
                    trashbag: 0.55, street_rat: 0.13, outdoor_table_chair_set_01: 0.8 };
     var NAMES = Object.keys(PROP_H);
-    var left = NAMES.length, done = 0;
-    NAMES.forEach(function (nm) { loadHDModel(nm, function () { if (--left === 0) place(); }); });
-    function place() {
-      var seeded = function (n) { var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
-      var k = 0;
-      for (var i = 0; i < PLACES.length; i++) {
-        var pl = PLACES[i];
-        if (!pl.mesh) continue;
-        var nm1 = NAMES[Math.floor(seeded(i * 3 + 1) * NAMES.length)];
-        var nm2 = NAMES[Math.floor(seeded(i * 7 + 5) * NAMES.length)];
-        var side = (i % 2) ? 1 : -1;
-        var x1 = side * (2.9 + seeded(i * 11) * 0.9), z1 = 4.4 + seeded(i * 13) * 3.4;
-        var x2 = -side * (2.9 + seeded(i * 17) * 0.9), z2 = 4.0 + seeded(i * 19) * 3.8;
-        if (putHD(nm1, pl.mesh, x1, 0.02, z1, PROP_H[nm1] || 0.6, seeded(i * 23) * 6.28)) done++;
-        if (putHD(nm2, pl.mesh, x2, 0.02, z2, PROP_H[nm2] || 0.6, seeded(i * 29) * 6.28)) done++;
-        var lamp = (i % 2) ? 'street_lamp_01' : 'street_lamp_02';
-        if (putHD(lamp, pl.mesh, side * 3.35, 0.02, 1.1 + seeded(i * 31) * 0.6, 3.1, side > 0 ? 1.57 : -1.57)) done++;
-        k++;
-      }
-      try { console.log('STREETPROPS places=' + k + ' placed=' + done); } catch (eSP) {}
+    var done = 0, lazy = window.__propDone = window.__propDone || {};
+    var seeded = function (n) { var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+    function placeOne(i) {
+      var pl = PLACES[i];
+      if (!pl || !pl.mesh) return;
+      var nm1 = NAMES[Math.floor(seeded(i * 3 + 1) * NAMES.length)];
+      var nm2 = NAMES[Math.floor(seeded(i * 7 + 5) * NAMES.length)];
+      var side = (i % 2) ? 1 : -1;
+      var x1 = side * (2.9 + seeded(i * 11) * 0.9), z1 = 4.4 + seeded(i * 13) * 3.4;
+      var x2 = -side * (2.9 + seeded(i * 17) * 0.9), z2 = 4.0 + seeded(i * 19) * 3.8;
+      var lamp = (i % 2) ? 'street_lamp_01' : 'street_lamp_02';
+      loadHDModel(nm1, function () { if (putHD(nm1, pl.mesh, x1, 0.02, z1, PROP_H[nm1] || 0.6, seeded(i * 23) * 6.28)) done++; });
+      loadHDModel(nm2, function () { if (putHD(nm2, pl.mesh, x2, 0.02, z2, PROP_H[nm2] || 0.6, seeded(i * 29) * 6.28)) done++; });
+      loadHDModel(lamp, function () { if (putHD(lamp, pl.mesh, side * 3.35, 0.02, 1.1 + seeded(i * 31) * 0.6, 3.1, side > 0 ? 1.57 : -1.57)) done++; });
     }
+    window.__propPlace = placeOne;
+    function ring(r) {
+      var n = 0;
+      try {
+        for (var i = 0; i < PLACES.length; i++) {
+          if (lazy[i] || !PLACES[i].mesh) continue;
+          var d = Math.abs(((player.s - PLACES[i].s + trackLen * 1.5) % trackLen) - trackLen * 0.5);
+          if (d < r) { lazy[i] = 1; placeOne(i); n++; }
+        }
+      } catch (eR) {}
+      return n;
+    }
+    window.__propRing = ring;
+    ring(280);
+    setInterval(function () { ring(230); }, 800);
+    try { console.log('STREETPROPS lazy places=' + PLACES.length + ' first=' + Object.keys(lazy).length); } catch (eSP) {}
   }
   function addCafeProps() {
     var names = ['planter_pot_clay', 'metal_trash_can', 'Barrel_01', 'cardboard_box_01', 'painted_wooden_bench', 'metal_stool_01'];
@@ -5854,6 +5922,17 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     } catch (e) {}
     _pf.t = now; _pf.n = 0;
   }, 1000);
+  if (/[?&]perf=1/.test(location.search)) {
+    var _pv = document.createElement('div');
+    _pv.style.cssText = 'position:fixed;right:6px;bottom:70px;z-index:99999;background:rgba(0,0,0,.66);color:#7dff9b;font:11px monospace;padding:4px 6px;border-radius:6px;white-space:pre;direction:ltr;line-height:1.35';
+    document.body.appendChild(_pv);
+    setInterval(function () {
+      var mb = (performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(0) : '?');
+      var inf = '';
+      try { inf = 'G ' + renderer.info.memory.geometries + ' T ' + renderer.info.memory.textures + ' P ' + renderer.info.programs.length; } catch (e) {}
+      _pv.textContent = 'FPS ' + window.__perf.fps + '\nRAM ' + mb + 'MB\n' + inf + '\nTX ' + ((window.__texAfter || 0) / 1048576).toFixed(1) + 'MB' + '\nHD ' + Object.keys(window.HD_MODELS || {}).length;
+    }, 1000);
+  }
   var camDist = 1, bCamEl = document.getElementById('bCam');
   if (bCamEl) bCamEl.addEventListener('click', function () {
     camDist = camDist === 1 ? 1.45 : (camDist === 1.45 ? 0.78 : 1);
