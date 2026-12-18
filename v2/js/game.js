@@ -3507,6 +3507,40 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       } catch (e) { fin(); }
     });
   }
+  var HDM = {};
+  function loadHDModel(name, cb) {
+    var set = (window.HD_MODELS || {})[name];
+    if (!set) { cb && cb(null); return; }
+    var mainKey = null;
+    Object.keys(set).forEach(function (k) { if (/[.]gltf$/i.test(k) && !mainKey) mainKey = k; });
+    if (!mainKey) { cb && cb(null); return; }
+    fetch(set[mainKey]).then(function (r) { return r.text(); }).then(function (txt) {
+      var j = JSON.parse(txt);
+      (j.buffers || []).forEach(function (b) { if (b.uri && set[b.uri]) b.uri = set[b.uri]; });
+      (j.images || []).forEach(function (im) { if (im.uri && set[im.uri]) im.uri = set[im.uri]; });
+      new THREE.GLTFLoader().parse(JSON.stringify(j), '', function (gg) {
+        try {
+          var o = gg.scene;
+          o.updateMatrixWorld(true);
+          var bb = new THREE.Box3().setFromObject(o);
+          var sz = bb.getSize(new THREE.Vector3());
+          HDM[name] = { obj: o, h: Math.max(0.001, sz.y), minY: bb.min.y };
+          if (cb) cb(HDM[name]);
+        } catch (e) { if (cb) cb(null); }
+      }, function () { if (cb) cb(null); });
+    }).catch(function () { if (cb) cb(null); });
+  }
+  function putHD(name, parent, x, y, z, targetH, rotY) {
+    var m = HDM[name]; if (!m || !parent) return null;
+    var c = m.obj.clone(true);
+    var sc = targetH / m.h;
+    c.scale.setScalar(sc);
+    c.position.set(x, y - m.minY * sc, z);
+    if (rotY) c.rotation.y = rotY;
+    c.traverse(function (o) { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    parent.add(c);
+    return c;
+  }
   function putM5(key, parent, x, y, z, targetH, rotY) {
     var m = M5[key]; if (!m || !parent) return null;
     var c = m.obj.clone(true);
@@ -3587,6 +3621,28 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     bx(0.44, 0.46, 0.05, 0, 0.71, -0.20);
     bx(0.36, 0.10, 0.03, 0, 0.56, -0.185);
     return gr;
+  }
+  function addCafeProps() {
+    var names = ['planter_pot_clay', 'metal_trash_can', 'Barrel_01', 'cardboard_box_01', 'painted_wooden_bench', 'metal_stool_01'];
+    var left = names.length, any = false;
+    names.forEach(function (nm) {
+      loadHDModel(nm, function () { if (--left === 0 && any) { /* placed below */ } });
+    });
+    // place after all loaded
+    (function wait() {
+      if (left > 0) { setTimeout(wait, 120); return; }
+      for (var i = 0; i < PLACES.length; i++) {
+        var pl = PLACES[i];
+        if (pl.id !== 'cafe' || !pl.mesh) continue;
+        putHD('planter_pot_clay', pl.mesh, -3.15, 0.02, 6.55, 0.62, 0.4);
+        putHD('planter_pot_clay', pl.mesh, 3.15, 0.02, 6.55, 0.62, 2.1);
+        putHD('metal_trash_can', pl.mesh, 3.5, 0.02, 5.1, 0.72, 0.9);
+        putHD('Barrel_01', pl.mesh, -3.45, 0.02, 5.05, 0.88, 1.3);
+        putHD('cardboard_box_01', pl.mesh, 2.55, 0.02, 4.15, 0.42, 0.6);
+        putHD('painted_wooden_bench', pl.mesh, 0.1, 0.02, 7.15, 0.45, 3.14);
+        try { console.log('V2PROPS placed cafe=' + ['planter_pot_clay', 'metal_trash_can', 'Barrel_01', 'cardboard_box_01', 'painted_wooden_bench'].filter(function (n) { return !!HDM[n]; }).join(',')); } catch (e) {}
+      }
+    })();
   }
   function addCafeModels() {
     for (var i = 0; i < PLACES.length; i++) {
@@ -3686,6 +3742,54 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var wc = pl.mesh.localToWorld(new THREE.Vector3(tx0 + 2.55, 1.85, 5.05));
       CAFE_SIT = { p: wp, face: Math.atan2(wq.x - wp.x, wq.z - wp.z), cam: wc, pl: pl };
     }
+  }
+  try { addCafeProps(); } catch (eCP) {}
+  if (/[?&]props=1/.test(location.search)) {
+    var PROPS_ROW = ['Barrel_01', 'planter_pot_clay', 'metal_trash_can', 'cardboard_box_01', 'painted_wooden_bench', 'metal_stool_01'];
+    var ph = 0.9, pt = 0.9, pr = 0.9, ps = 0.5, pb = 0.45, pst = 0.45;
+    var heights = { Barrel_01: 0.9, planter_pot_clay: 0.62, metal_trash_can: 0.72, cardboard_box_01: 0.42, painted_wooden_bench: 0.45, metal_stool_01: 0.45 };
+    setTimeout(function () {
+      var bx = 0, bz = 0;
+      try { console.log('PROPSHOOK start state=' + state + ' player=' + (typeof player)); } catch (e0) {}
+      try { bx = player.x; bz = player.z - 3; } catch (e1) { try { console.log('PROPSHOOK noplayer ' + e1.message); } catch (e2) {} return; }
+      PROPS_ROW.forEach(function (nm, i) {
+        loadHDModel(nm, function (res) {
+          try { console.log('PROPSHOOK model ' + nm + ' ' + (res ? 'ok' : 'null')); } catch (e3) {}
+          if (!res) return;
+          var g = new THREE.Group();
+          g.position.set(bx + (i - 2.5) * 1.5, 0, bz);
+          scene.add(g);
+          putHD(nm, g, 0, 0, 0, heights[nm] || 0.6, 0.6);
+          if (i === 0) {
+                  try {
+              var cp = new THREE.Vector3();
+              var cafe = null;
+              for (var q2 = 0; q2 < PLACES.length; q2++) if (PLACES[q2].id === 'cafe') cafe = PLACES[q2];
+              if (cafe && cafe.mesh) {
+                cafe.mesh.getWorldPosition(cp);
+                console.log('CAFEPOS ' + cp.x.toFixed(1) + ',' + cp.y.toFixed(1) + ',' + cp.z.toFixed(1));
+                window.__CAMFIX = { p: [cp.x + 9, cp.y + 7, cp.z + 9], l: [cp.x, cp.y + 1, cp.z + 3] };
+              }
+            } catch (eCP2) { try { console.log('CAFEPOS err ' + eCP2.message); } catch (e3) {} }
+            try { console.log('PROPSHOOK cam at ' + bx.toFixed(1) + ',' + bz.toFixed(1)); } catch (e) {}
+          }
+        });
+      });
+    }, 1200);
+  }
+  if (/[?&]proptest=1/.test(location.search)) {
+    setTimeout(function () {
+      var names = ['planter_pot_clay', 'metal_trash_can', 'Barrel_01', 'cardboard_box_01', 'painted_wooden_bench', 'metal_stool_01'];
+      names.forEach(function (nm, i) {
+        loadHDModel(nm, function () {
+          var g = new THREE.Group();
+          g.position.set(player.x + (i - 2.5) * 1.6, 0, player.z + 7);
+          scene.add(g);
+          putHD(nm, g, 0, 0.02, 0, (i === 4 || i === 5) ? 0.45 : 0.75, i * 0.7);
+          try { console.log('PROPTEST ' + nm + ' y=' + (HDM[nm] ? HDM[nm].h.toFixed(2) : 'none')); } catch (e) {}
+        });
+      });
+    }, 1500);
   }
   function loadHuman() {
     if (!window.GLB4 || !GLB4.human || !THREE.GLTFLoader) return;
@@ -5136,6 +5240,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     });
   }
   function renderScene() {
+    try {
+      if (window.__CAMFIX) {
+        camera.position.set(window.__CAMFIX.p[0], window.__CAMFIX.p[1], window.__CAMFIX.p[2]);
+        camera.lookAt(window.__CAMFIX.l[0], window.__CAMFIX.l[1], window.__CAMFIX.l[2]);
+        camera.fov = 64; camera.updateProjectionMatrix();
+      }
+    } catch (eCF) {}
     if (!BLOOM.on) { renderer.render(scene, camera); window.__calls = renderer.info.render.calls; window.__tris = renderer.info.render.triangles; return; }
     var W = renderer.domElement.width, H = renderer.domElement.height;
     if (!BLOOM.scene) bloomInit();
