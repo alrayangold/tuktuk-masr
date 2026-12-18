@@ -32,7 +32,11 @@
   "TEX2:hd14": "assets/tex/hd/blue_plaster_weathered.jpg",
   "TEX2:hd15": "assets/tex/hd/brick_wall_02.jpg",
   "TEX2:hd16": "assets/tex/hd/clay_block_wall.jpg",
-  "TEX2:hd17": "assets/tex/hd/brushed_concrete_03.jpg"
+  "TEX2:hd17": "assets/tex/hd/brushed_concrete_03.jpg",
+  "TEX2:hd18": "assets/tex/hd/beige_wall_002.jpg",
+  "TEX2:hd19": "assets/tex/hd/brick_wall_04.jpg",
+  "TEX2:hd20": "assets/tex/hd/broken_brick_wall.jpg",
+  "TEX2:hd21": "assets/tex/hd/brick_wall_07.jpg"
  },
  "models": {
   "GLB3:stand": "assets/models/glb3_stand.glb",
@@ -102,6 +106,10 @@
   "assets/tex/hd/brick_wall_02.jpg": 4009824,
   "assets/tex/hd/clay_block_wall.jpg": 3020907,
   "assets/tex/hd/brushed_concrete_03.jpg": 3726708,
+  "assets/tex/hd/beige_wall_002.jpg": 162266,
+  "assets/tex/hd/brick_wall_04.jpg": 3585770,
+  "assets/tex/hd/broken_brick_wall.jpg": 3017473,
+  "assets/tex/hd/brick_wall_07.jpg": 4046173,
   "assets/models/glb3_stand.glb": 84992,
   "assets/models/glb3_car2.glb": 109504,
   "assets/models/glb4_human.glb": 698560,
@@ -229,7 +237,7 @@
   "assets/models/hd/bar_chair_round_01/textures/bar_chair_round_01_nor_gl_1k.jpg": 442193,
   "assets/models/hd/bar_chair_round_01/textures/bar_chair_round_01_diff_1k.jpg": 599006
  },
- "total_bytes": 91695073,
+ "total_bytes": 102506755,
  "hdmodels": {
   "Barrel_01": {
    "Barrel_01.gltf": "assets/models/hd/Barrel_01/Barrel_01.gltf",
