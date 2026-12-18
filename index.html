@@ -10783,24 +10783,31 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   function coC() { return CO_LIST[CO.i] || CO_LIST[0]; }
   function coM(v) { return Math.round(v * CUR_RATE) + ' ' + CUR_SYM; }
   function coNames() { var c = coC(); return (CO.i > 0 && c.names) ? c.names : PNAMES; }
-  function coSign() {
-    var c = coC();
+  function gateSignTex(txt) {
     var cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
     var x = cv.getContext('2d');
     x.fillStyle = '#0e1a2a'; x.fillRect(0, 0, 512, 128);
     x.strokeStyle = '#ffd75e'; x.lineWidth = 8; x.strokeRect(6, 6, 500, 116);
     x.fillStyle = '#ffd75e'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = 'bold 46px Tahoma, Arial';
-    x.fillText('أهلاً في ' + c.n + '  [' + c.f + ']', 256, 68);
+    x.fillText(txt, 256, 68);
     var t = new THREE.CanvasTexture(cv);
     if (THREE.sRGBEncoding !== undefined) t.encoding = THREE.sRGBEncoding;
-    t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1;
-    var arr = [CO.signMesh, CO.signMesh2];
-    for (var i = 0; i < arr.length; i++) {
-      if (!arr[i]) continue;
-      var old = arr[i].material.map;
-      arr[i].material.map = t;
-      arr[i].material.needsUpdate = true;
+    return t;
+  }
+  function coSign() {
+    var N = CO_LIST.length;
+    var nxt = CO_LIST[(CO.i + 1) % N], prv = CO_LIST[(CO.i - 1 + N) % N];
+    var pairs = [
+      [CO.signMesh, gateSignTex('\u0623\u0647\u0644\u0627\u064b \u0641\u064a ' + nxt.n + '  [' + nxt.f + ']')],
+      [CO.signMesh2, gateSignTex('\u0623\u0647\u0644\u0627\u064b \u0641\u064a ' + prv.n + '  [' + prv.f + ']')]
+    ];
+    for (var i = 0; i < pairs.length; i++) {
+      var m = pairs[i][0];
+      if (!m) continue;
+      var old = m.material.map;
+      m.material.map = pairs[i][1];
+      m.material.needsUpdate = true;
       if (old && old.dispose) old.dispose();
     }
   }
@@ -12045,6 +12052,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797568585 349695 -->
+<!-- build 1797568867 029289 -->
 </body>
 </html>
