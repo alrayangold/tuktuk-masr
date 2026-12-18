@@ -70,12 +70,12 @@
     pointer-events:none;opacity:0;transition:opacity .35s;
     background:linear-gradient(180deg,rgba(6,8,14,0) 0%,rgba(6,8,14,.55) 26%,rgba(4,5,10,.92) 100%)}
   #dash.on{opacity:1}
-  #wheel{position:absolute;left:10px;bottom:calc(12px + env(safe-area-inset-bottom));
-    width:92px;height:92px;pointer-events:auto;touch-action:none;z-index:4}
+  #wheel{position:absolute;left:10px;bottom:calc(14px + env(safe-area-inset-bottom));
+    width:106px;height:106px;pointer-events:auto;touch-action:none;z-index:4}
   #wheel svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
-  #pedals{position:absolute;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));
-    display:flex;align-items:flex-end;gap:8px;pointer-events:auto}
-  .pedal{width:56px;height:96px;border-radius:15px 15px 19px 19px;position:relative;
+  #pedals{position:absolute;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));
+    display:flex;align-items:flex-end;gap:11px;pointer-events:auto}
+  .pedal{width:62px;height:104px;border-radius:15px 15px 19px 19px;position:relative;
     background:linear-gradient(180deg,#2b3040,#12151f);border:1.5px solid rgba(255,255,255,.22);
     box-shadow:0 8px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);
     display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;
@@ -87,7 +87,7 @@
     box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 22px rgba(80,240,170,.35)}
   #bBrake{background:linear-gradient(180deg,#4a2230,#1d0d13);border-color:rgba(255,150,150,.35)}
   #bBrake.act{border-color:rgba(255,120,120,.85);box-shadow:0 4px 10px rgba(0,0,0,.6),0 0 22px rgba(255,90,90,.4)}
-  #icons{position:absolute;right:12px;bottom:calc(116px + env(safe-area-inset-bottom));
+  #icons{position:absolute;right:12px;bottom:calc(126px + env(safe-area-inset-bottom));
     display:flex;gap:7px;pointer-events:auto}
   .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     font-size:8.5px;font-weight:900;color:#e6ecff;letter-spacing:0;
@@ -6526,7 +6526,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   var CFG = {
     maxSpeed: 31,          // world units / second
     accel: 13,
-    brakeDec: 30,
+    brakeDec: 36,
     coast: 4.5,
     roadW: 10.2,
     kerbW: 0.55,
@@ -8900,12 +8900,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 
     var sp = player.spd / CFG.maxSpeed;
     // steering: gentle input, self-centring, turn rate grows with speed, no turning on the spot
-    if (Math.abs(steerTarget) < 0.02) player.steer += (0 - player.steer) * clamp(dt * 6.0, 0, 1);
-    else player.steer += (steerTarget - player.steer) * clamp(dt * 3.6, 0, 1);
+    if (Math.abs(steerTarget) < 0.02) player.steer += (0 - player.steer) * clamp(dt * 4.6, 0, 1);
+    else player.steer += (steerTarget - player.steer) * clamp(dt * 5.4, 0, 1);
     var spAbs = Math.abs(player.spd);
     var grip = clamp((spAbs - 1.1) / 8.0, 0, 1);            // nothing happens under ~1.1 m/s
     var turnCap = 2.9 * Math.pow(grip, 0.9);                 // capped lateral speed, planted
-    var dLat = player.steer * turnCap * dt;
+    var dLat = player.steer * turnCap * dt * (brake ? 0.55 : 1);
     if (player.spd < 0) dLat = -dLat;
     player.lat += dLat;
     var lim = CFG.roadW / 2 - 1.05;
