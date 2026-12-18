@@ -885,6 +885,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       console.log('REPZERO asphalt=' + (TEX_ASPHALT_PHOTO ? TEX_ASPHALT_PHOTO.repeat.x : '-') + ' pave=' + (TEX_PAVE_PHOTO ? TEX_PAVE_PHOTO.repeat.x : '-'));
     } catch (eRZ) {}
     ROAD = buildMesh(roadV, roadN, roadU, roadC, roadMat);
+    try {
+      ROAD.material.polygonOffset = true;
+      ROAD.material.polygonOffsetFactor = -4;
+      ROAD.material.polygonOffsetUnits = -8;
+      ROAD.material.needsUpdate = true;
+      ROAD.position.y = 0.04;
+      console.log('ROADPOLYOFF on +lift 0.04');
+    } catch (eRP) { console.log('ROADPOLYOFF err ' + eRP.message); }
     if (/[?&]darkroad=1/.test(location.search)) { ROAD.material.map = null; ROAD.material.color.setHex(0x333333); ROAD.material.needsUpdate = true; console.log('ROAD dark nomap'); }
     setTimeout(function () { if (/[?&]nosea=1/.test(location.search) && SEA) { SEA.visible = false; console.log('SEA hidden'); } }, 3000);
     console.log('SEGS total=' + NS + ' long=' + (window.__longSeg || 0));
@@ -5904,6 +5912,83 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var msk = parseInt(/[?&]rwk=(\d+)/.exec(location.search)[1], 10);
       var names = ['ROAD', 'WALK', 'KERB'];
       (window.__RWK || []).forEach(function (mm, ii) { if (mm && (msk & (1 << ii))) { mm.visible = false; console.log('RWK hidden ' + names[ii]); } });
+    }
+    if (/[?&]hidei=(\d+)/.test(location.search) && !window.__hi) {
+      window.__hi = 1;
+      var ii = parseInt(/[?&]hidei=(\d+)/.exec(location.search)[1], 10);
+      var al4 = [];
+      scene.traverse(function (o) { if (o.isMesh && !o.isInstancedMesh) al4.push(o); });
+      var o9 = al4[ii];
+      if (o9) { o9.visible = false; console.log('HIDEI ' + ii + ' name=' + (o9.name || '-') + ' ' + (o9.material && o9.material.type)); }
+      else console.log('HIDEI ' + ii + ' none');
+    }
+    if (/[?&]hideq=(\d+),(\d+)/.test(location.search) && !window.__hq) {
+      window.__hq = 1;
+      var hm2 = /[?&]hideq=(\d+),(\d+)/.exec(location.search);
+      var ha = parseInt(hm2[1], 10), hb = parseInt(hm2[2], 10);
+      var al3 = [];
+      scene.traverse(function (o) { if (o.isMesh && !o.isInstancedMesh) al3.push(o); });
+      var hc = 0;
+      for (var q7 = ha; q7 < hb && q7 < al3.length; q7++) { if (al3[q7].visible) { al3[q7].visible = false; hc++; } }
+      console.log('HIDEQ ' + ha + '-' + hb + ' hid=' + hc);
+      for (var q8 = ha; q8 < hb && q8 < al3.length; q8++) {
+        var o8 = al3[q8], m8 = o8.material;
+        var g8 = o8.geometry, t8 = g8 && g8.index ? g8.index.count / 3 : (g8 && g8.attributes && g8.attributes.position ? g8.attributes.position.count / 3 : 0);
+        var bb8 = '-';
+        try { g8.computeBoundingBox(); var b8 = g8.boundingBox; bb8 = b8 ? [b8.min.y.toFixed(2), b8.max.y.toFixed(2), (b8.max.x - b8.min.x).toFixed(0)].join('/') : '-'; } catch (e8) {}
+        console.log('HQITEM ' + q8 + ' tri=' + Math.round(t8) + ' ' + (m8 && m8.type) + ' map=' + !!(m8 && m8.map) + ' col=' + (m8 && m8.color ? m8.color.getHexString() : '-') + ' y=' + o8.position.y.toFixed(2) + ' bb=' + bb8 + ' vis=' + o8.visible);
+      }
+    }
+    if (/[?&]scan=(\d+),(\d+),(\d+)/.test(location.search) && !window.__sc) {
+      window.__sc = 1;
+      try {
+        var sm2 = /[?&]scan=(\d+),(\d+),(\d+)/.exec(location.search);
+        var a0 = parseInt(sm2[1], 10), b0 = parseInt(sm2[2], 10), n0 = parseInt(sm2[3], 10);
+        var all2 = [];
+        scene.traverse(function (o) { if (o.isMesh && !o.isInstancedMesh) all2.push(o); });
+        var wS = renderer.domElement.width, hS = renderer.domElement.height;
+        var rtS = new THREE.WebGLRenderTarget(wS, hS);
+        var bufS = new Uint8Array(4);
+        var slice = Math.ceil((b0 - a0) / n0);
+        for (var si2 = 0; si2 < n0; si2++) {
+          var lo = a0 + si2 * slice, hi = Math.min(b0, lo + slice), hid = [];
+          for (var q5 = lo; q5 < hi; q5++) { if (all2[q5] && all2[q5].visible) { all2[q5].visible = false; hid.push(all2[q5]); } }
+          renderer.setRenderTarget(rtS); renderer.render(scene, camera);
+          renderer.readRenderTargetPixels(rtS, Math.floor(200 * wS / (window.innerWidth || wS)), Math.floor((1 - 600 / (window.innerHeight || hS)) * hS), 1, 1, bufS);
+          console.log('SCAN slice=' + si2 + ' range=' + lo + '-' + hi + ' rgb=' + bufS[0] + ',' + bufS[1] + ',' + bufS[2]);
+          for (var q6 = 0; q6 < hid.length; q6++) hid[q6].visible = true;
+        }
+        renderer.setRenderTarget(null); rtS.dispose();
+      } catch (eSc2) { console.log('SCAN err ' + eSc2.message); }
+    }
+    if (/[?&]noground=1/.test(location.search) && !window.__ng) {
+      window.__ng = 1;
+      var ng = 0;
+      try { if (typeof GROUND !== 'undefined' && GROUND) { GROUND.visible = false; ng++; } } catch (eNg) {}
+      try { if (typeof SEA !== 'undefined' && SEA) { SEA.visible = false; ng++; } } catch (eNg2) {}
+      try { if (typeof BEACH !== 'undefined' && BEACH) { BEACH.visible = false; ng++; } } catch (eNg3) {}
+      console.log('NOGROUND hid=' + ng);
+    }
+    if (/[?&]hidehalf=(\d)/.test(location.search) && !window.__hh) {
+      window.__hh = 1;
+      var hh = parseInt(/[?&]hidehalf=(\d)/.exec(location.search)[1], 10);
+      var allm = [];
+      scene.traverse(function (o) { if (o.isMesh && !o.isInstancedMesh) allm.push(o); });
+      var per = Math.ceil(allm.length / 4), a = (hh - 1) * per, bnd = Math.min(allm.length, a + per), cnt = 0;
+      for (var q4 = a; q4 < bnd; q4++) { if (allm[q4].visible) { allm[q4].visible = false; cnt++; } }
+      console.log('HIDEHALF q=' + hh + ' range=' + a + '-' + bnd + ' of ' + allm.length + ' hid=' + cnt);
+    }
+    if (/[?&]hidebasic=1/.test(location.search) && !window.__hb) {
+      window.__hb = 1;
+      var nb = 0, lst = [];
+      scene.traverse(function (o) {
+        if (o.isMesh && o.visible && !o.isInstancedMesh && o.material && !Array.isArray(o.material) && o.material.type === 'MeshBasicMaterial') {
+          o.visible = false; nb++;
+          var g7 = o.geometry, t7 = g7 && g7.index ? g7.index.count / 3 : (g7 && g7.attributes && g7.attributes.position ? g7.attributes.position.count / 3 : 0);
+          lst.push(Math.round(t7) + ':' + (o.material.map ? 'map' : 'n') + ':' + o.position.y.toFixed(2));
+        }
+      });
+      console.log('HIDEBASIC n=' + nb + ' ' + lst.slice(0, 12).join(' | '));
     }
     if (/[?&]hideall=1/.test(location.search) && !window.__ha) {
       window.__ha = 1;
