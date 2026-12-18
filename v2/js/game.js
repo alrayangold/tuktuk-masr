@@ -65,7 +65,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (!AC) return;
     var ctx = new AC();
     V2A.ctx = ctx;
-    var keys = Object.keys(src).filter(function (k) { return k !== 'music'; }), left = keys.length;
+    var STREAM = { music: 1, street: 1, traffic: 1 };
+    var keys = Object.keys(src).filter(function (k) { return !STREAM[k]; }), left = keys.length;
     if (!left) { v2AudioWire(); return; }
     keys.forEach(function (k) {
       fetch(src[k]).then(function (r) { return r.arrayBuffer(); })
@@ -92,6 +93,20 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       cs.connect(cg); cg.connect(ctx.destination); cs.start(0);
       V2A.ambSrc = cs; V2A.crowdGain = cg;
     }
+    V2A.ambEls = [];
+    ['street', 'traffic'].forEach(function (k) {
+      var u = (window.AUDIO_V2 || {})[k];
+      if (!u) return;
+      try {
+        var a2 = new Audio(u);
+        a2.loop = true; a2.volume = 0; a2.preload = 'auto';
+        V2A.ambEls.push({ el: a2, base: k === 'street' ? 0.30 : 0.16 });
+        var k2 = function () { try { a2.play().catch(function () {}); } catch (eA2) {} };
+        k2();
+        document.addEventListener('click', k2, { once: true });
+        document.addEventListener('touchstart', k2, { once: true });
+      } catch (eAm) {}
+    });
     if ((window.AUDIO_V2 || {}).music) {
       try {
         var au = new Audio(window.AUDIO_V2.music);
@@ -104,7 +119,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       } catch (eM2) {}
     }
     V2A.ready = true;
-    try { console.log('V2AUDIO ready engine=' + !!B.engine + ' crowd=' + !!B.crowd + ' steps=' + !!B.steps + ' horn=' + !!B.horn + ' musicEl=' + !!V2A.musEl + ' musicBuf=' + !!B.music); } catch (e) {}
+    try { console.log('V2AUDIO ready engine=' + !!B.engine + ' crowd=' + !!B.crowd + ' steps=' + !!B.steps + ' horn=' + !!B.horn + ' musicEl=' + !!V2A.musEl + ' amb=' + (V2A.ambEls ? V2A.ambEls.length : 0)); } catch (e) {}
   }
   function v2AudioTick(dt) {
     if (!V2A.ready || !V2A.ctx) return;
@@ -118,6 +133,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (V2A.engSrc) {
       var rate = 0.75 + norm * 1.25;
       V2A.engSrc.playbackRate.value += (rate - V2A.engSrc.playbackRate.value) * Math.min(1, dt * 4);
+    }
+    if (V2A.ambEls && V2A.ambEls.length) {
+      for (var ae = 0; ae < V2A.ambEls.length; ae++) {
+        var A2 = V2A.ambEls[ae];
+        var tv = (playing && sndOn) ? A2.base : 0.0;
+        A2.el.volume = A2.el.volume + (tv - A2.el.volume) * Math.min(1, dt * 1.2);
+        if (tv > 0 && A2.el.paused) { try { A2.el.play().catch(function () {}); } catch (eAp) {} }
+      }
     }
     if (V2A.musEl) {
       var mt = (playing && sndOn) ? (radioOn ? 0.10 : 0.22) : 0.0;
@@ -3790,7 +3813,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (FOOT_BTN) return;
     FOOT_BTN = document.createElement('button');
     FOOT_BTN.id = 'footBtn'; FOOT_BTN.textContent = 'انزل';
-    FOOT_BTN.style.cssText = 'position:fixed;right:12px;bottom:588px;z-index:60;width:96px;height:48px;border-radius:14px;border:0;background:#f5bb1e;color:#161616;font:700 16px system-ui,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.4);display:none';
+    FOOT_BTN.style.cssText = 'position:fixed;right:10px;bottom:calc(30% + env(safe-area-inset-bottom, 0px) + 10px);z-index:60;width:88px;height:44px;border-radius:13px;border:0;background:#f5bb1e;color:#161616;font:700 15px system-ui,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.4);display:none';
     FOOT_BTN.onclick = function (e) { e.preventDefault(); toggleFoot(); };
     document.body.appendChild(FOOT_BTN);
     ENTER_BTN = document.createElement('button');
@@ -5805,6 +5828,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (wheelEl) wheelEl.style.transform = 'rotate(' + (player.steer * 1.15).toFixed(3) + 'rad)';
     renderer.domElement.style.filter = flashT > 0 ? 'brightness(' + (1 + flashT * 2) + ')' : 'none';
     if (phoneBtnEl) phoneBtnEl.style.display = (state === 'play') ? 'flex' : 'none';
+    if (FOOT_BTN) FOOT_BTN.style.display = (state === 'play' && !openPlaceId) ? 'block' : 'none';
     if (state !== 'play' && phoneEl && phoneEl.classList.contains('on')) closePhone();
     for (var bmi = 0; bmi < BUMP_MESHES.length; bmi++) {
       var bmm = BUMP_MESHES[bmi];
