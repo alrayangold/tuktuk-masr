@@ -1,0 +1,805 @@
+[
+ {
+  "name": "القاهرة",
+  "district": "وسط البلد",
+  "ground": "#8e8a82",
+  "fog": "#bcd6e8",
+  "sky": "#79c8f4",
+  "set": 0,
+  "floors": [
+   6,
+   13
+  ],
+  "density": 0.02,
+  "width": [
+   8,
+   13
+  ],
+  "tint": 1.0,
+  "props": 1.15,
+  "palm": 0.5,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "square",
+   "bazaar",
+   "mosque",
+   "towers",
+   "church",
+   "nile"
+  ]
+ },
+ {
+  "name": "الجيزة",
+  "district": "الهرم",
+  "ground": "#c9a86e",
+  "fog": "#e6cf9f",
+  "sky": "#f0d9a8",
+  "set": 0,
+  "floors": [
+   3,
+   7
+  ],
+  "density": 0.1,
+  "width": [
+   8,
+   14
+  ],
+  "tint": 1.04,
+  "props": 0.55,
+  "palm": 0.6,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "pyramid",
+   "towers",
+   "fields",
+   "nile"
+  ]
+ },
+ {
+  "name": "الإسكندرية",
+  "district": "الكورنيش",
+  "ground": "#9a9686",
+  "fog": "#cfdde6",
+  "sky": "#8fd0ee",
+  "set": 0,
+  "floors": [
+   4,
+   10
+  ],
+  "density": 0.06,
+  "width": [
+   8,
+   14
+  ],
+  "tint": 1.02,
+  "props": 0.8,
+  "palm": 1.0,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "square",
+   "corniche",
+   "fort",
+   "library",
+   "resort"
+  ]
+ },
+ {
+  "name": "القليوبية",
+  "district": "بنها",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   6
+  ],
+  "density": 0.14,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.05,
+  "props": 0.65,
+  "palm": 1.2,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "fields",
+   "towers",
+   "dam"
+  ]
+ },
+ {
+  "name": "الشرقية",
+  "district": "الزقازيق",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   6
+  ],
+  "density": 0.14,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.05,
+  "props": 0.65,
+  "palm": 1.2,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "fields",
+   "towers",
+   "mosque"
+  ]
+ },
+ {
+  "name": "الدقهلية",
+  "district": "المنصورة",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 5,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.1,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.06,
+  "props": 0.7,
+  "palm": 1.6,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#e0d8c0",
+   "#d0c8b0",
+   "#e8e0c8"
+  ],
+  "landmarks": [
+   "bridge",
+   "fields",
+   "nile",
+   "mosque"
+  ]
+ },
+ {
+  "name": "المنوفية",
+  "district": "شبين الكوم",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.15,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.05,
+  "props": 0.6,
+  "palm": 1.3,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "fields",
+   "mosque",
+   "towers"
+  ]
+ },
+ {
+  "name": "الغربية",
+  "district": "طنطا",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   6
+  ],
+  "density": 0.13,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.05,
+  "props": 0.7,
+  "palm": 1.2,
+  "sea": false,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "mosque",
+   "towers",
+   "fields"
+  ]
+ },
+ {
+  "name": "كفر الشيخ",
+  "district": "كفر الشيخ",
+  "ground": "#7f8a6a",
+  "fog": "#c9dcc4",
+  "sky": "#8ecdf0",
+  "set": 3,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.17,
+  "width": [
+   6,
+   10
+  ],
+  "tint": 1.06,
+  "props": 0.55,
+  "palm": 1.4,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "fields",
+   "resort",
+   "mosque"
+  ]
+ },
+ {
+  "name": "البحيرة",
+  "district": "دمنهور",
+  "ground": "#8a9070",
+  "fog": "#cbdfc8",
+  "sky": "#8ecdf0",
+  "set": 3,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.15,
+  "width": [
+   6,
+   11
+  ],
+  "tint": 1.05,
+  "props": 0.6,
+  "palm": 1.5,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "fields",
+   "towers",
+   "fort",
+   "resort"
+  ]
+ },
+ {
+  "name": "دمياط",
+  "district": "دمياط",
+  "ground": "#8a9686",
+  "fog": "#d2e2e8",
+  "sky": "#8fd0ee",
+  "set": 3,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.13,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.04,
+  "props": 0.6,
+  "palm": 1.5,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "port",
+   "resort",
+   "fields"
+  ]
+ },
+ {
+  "name": "بورسعيد",
+  "district": "القناة",
+  "ground": "#9a9686",
+  "fog": "#d6e4ea",
+  "sky": "#8fd0ee",
+  "set": 2,
+  "floors": [
+   3,
+   6
+  ],
+  "density": 0.08,
+  "width": [
+   8,
+   12
+  ],
+  "tint": 1.03,
+  "props": 0.7,
+  "palm": 0.8,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#e4ddcc",
+   "#d4ccb8",
+   "#efe8d6",
+   "#cdc4ae"
+  ],
+  "landmarks": [
+   "port",
+   "resort",
+   "square"
+  ]
+ },
+ {
+  "name": "الإسماعيلية",
+  "district": "القناة",
+  "ground": "#8a9686",
+  "fog": "#d2e2e8",
+  "sky": "#8fd0ee",
+  "set": 3,
+  "floors": [
+   2,
+   6
+  ],
+  "density": 0.11,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.05,
+  "props": 0.65,
+  "palm": 1.4,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "port",
+   "resort",
+   "dam",
+   "fields"
+  ]
+ },
+ {
+  "name": "السويس",
+  "district": "السويس",
+  "ground": "#9a9686",
+  "fog": "#d6e4ea",
+  "sky": "#8fd0ee",
+  "set": 3,
+  "floors": [
+   3,
+   7
+  ],
+  "density": 0.11,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.03,
+  "props": 0.7,
+  "palm": 1.0,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "port",
+   "resort",
+   "towers"
+  ]
+ },
+ {
+  "name": "شمال سيناء",
+  "district": "العريش",
+  "ground": "#d8c090",
+  "fog": "#f0dfb8",
+  "sky": "#f2d9a8",
+  "set": 6,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.24,
+  "width": [
+   8,
+   13
+  ],
+  "tint": 1.08,
+  "props": 0.4,
+  "palm": 1.6,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#e8dcc0",
+   "#dccfae",
+   "#f0e6cc"
+  ],
+  "landmarks": [
+   "resort",
+   "dunes",
+   "fort"
+  ]
+ },
+ {
+  "name": "جنوب سيناء",
+  "district": "شرم الشيخ",
+  "ground": "#c8b48c",
+  "fog": "#e8dcbc",
+  "sky": "#8fd0ee",
+  "set": 6,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.3,
+  "width": [
+   9,
+   14
+  ],
+  "tint": 1.12,
+  "props": 0.4,
+  "palm": 1.8,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#f2eee2",
+   "#e8e2d2",
+   "#dcd8ca"
+  ],
+  "landmarks": [
+   "resort",
+   "port",
+   "mountains"
+  ]
+ },
+ {
+  "name": "بني سويف",
+  "district": "النيل",
+  "ground": "#8a9070",
+  "fog": "#cbdfc8",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.15,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.05,
+  "props": 0.6,
+  "palm": 1.2,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "nile",
+   "fields",
+   "mosque"
+  ]
+ },
+ {
+  "name": "الفيوم",
+  "district": "الفيوم",
+  "ground": "#8fa070",
+  "fog": "#cfdfc0",
+  "sky": "#8ecdf0",
+  "set": 4,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.17,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.06,
+  "props": 0.55,
+  "palm": 1.6,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "oasis",
+   "fields",
+   "nile"
+  ]
+ },
+ {
+  "name": "المنيا",
+  "district": "المنيا",
+  "ground": "#8a9070",
+  "fog": "#cbdfc8",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.15,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.05,
+  "props": 0.6,
+  "palm": 1.3,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "nile",
+   "fields",
+   "temple"
+  ]
+ },
+ {
+  "name": "أسيوط",
+  "district": "أسيوط",
+  "ground": "#8a9070",
+  "fog": "#cbdfc8",
+  "sky": "#8ecdf0",
+  "set": 2,
+  "floors": [
+   3,
+   6
+  ],
+  "density": 0.13,
+  "width": [
+   7,
+   12
+  ],
+  "tint": 1.05,
+  "props": 0.65,
+  "palm": 1.2,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "nile",
+   "fields",
+   "mosque"
+  ]
+ },
+ {
+  "name": "سوهاج",
+  "district": "سوهاج",
+  "ground": "#9a9070",
+  "fog": "#d0dfc6",
+  "sky": "#8ecdf0",
+  "set": 2.5,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.15,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.06,
+  "props": 0.6,
+  "palm": 1.3,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "nile",
+   "temple",
+   "fields"
+  ]
+ },
+ {
+  "name": "قنا",
+  "district": "قنا",
+  "ground": "#b0a078",
+  "fog": "#e2d6b4",
+  "sky": "#f0d7a6",
+  "set": 3,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.17,
+  "width": [
+   7,
+   11
+  ],
+  "tint": 1.08,
+  "props": 0.5,
+  "palm": 1.4,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "nile",
+   "temple",
+   "fields"
+  ]
+ },
+ {
+  "name": "الأقصر",
+  "district": "المعبد",
+  "ground": "#cbb086",
+  "fog": "#ecd8b4",
+  "sky": "#f0d7a6",
+  "set": 2,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.14,
+  "width": [
+   7,
+   10
+  ],
+  "tint": 1.08,
+  "props": 0.5,
+  "palm": 1.5,
+  "sea": false,
+  "land": null,
+  "cols": [
+   "#d9b783",
+   "#c9a468",
+   "#e2c99a",
+   "#d0a878"
+  ],
+  "landmarks": [
+   "temple",
+   "nile",
+   "oasis"
+  ]
+ },
+ {
+  "name": "أسوان",
+  "district": "النيل",
+  "ground": "#d0a878",
+  "fog": "#f0d3a6",
+  "sky": "#f2cf9a",
+  "set": 1.5,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.14,
+  "width": [
+   6,
+   9
+  ],
+  "tint": 1.1,
+  "props": 0.6,
+  "palm": 1.4,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#4a90d0",
+   "#e8b84a",
+   "#d8743a",
+   "#f0e2c4",
+   "#50b090"
+  ],
+  "landmarks": [
+   "nile",
+   "oasis",
+   "dam",
+   "temple",
+   "rocks"
+  ]
+ },
+ {
+  "name": "البحر الأحمر",
+  "district": "الغردقة",
+  "ground": "#c0a880",
+  "fog": "#e6d8b8",
+  "sky": "#8fd0ee",
+  "set": 5,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.26,
+  "width": [
+   8,
+   13
+  ],
+  "tint": 1.1,
+  "props": 0.45,
+  "palm": 1.6,
+  "sea": true,
+  "land": null,
+  "cols": null,
+  "landmarks": [
+   "resort",
+   "port",
+   "mountains"
+  ]
+ },
+ {
+  "name": "الوادي الجديد",
+  "district": "الخارجة",
+  "ground": "#e0c894",
+  "fog": "#f4e4c0",
+  "sky": "#f2d9a8",
+  "set": 7,
+  "floors": [
+   2,
+   4
+  ],
+  "density": 0.28,
+  "width": [
+   8,
+   13
+  ],
+  "tint": 1.1,
+  "props": 0.35,
+  "palm": 1.8,
+  "sea": false,
+  "land": null,
+  "cols": [
+   "#e8dcc0",
+   "#d8c9a4",
+   "#f0e4c8"
+  ],
+  "landmarks": [
+   "oasis",
+   "dunes"
+  ]
+ },
+ {
+  "name": "مطروح",
+  "district": "مرسى مطروح",
+  "ground": "#d0bc94",
+  "fog": "#eaddc0",
+  "sky": "#8fd0ee",
+  "set": 5,
+  "floors": [
+   2,
+   5
+  ],
+  "density": 0.22,
+  "width": [
+   8,
+   13
+  ],
+  "tint": 1.08,
+  "props": 0.5,
+  "palm": 1.5,
+  "sea": true,
+  "land": null,
+  "cols": [
+   "#f0ece0",
+   "#e4dcc8",
+   "#d8d0ba"
+  ],
+  "landmarks": [
+   "resort",
+   "oasis",
+   "fort",
+   "dunes"
+  ]
+ }
+]
