@@ -9769,10 +9769,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         player.lat = (pl.lat > 0 ? 1 : -1) * (CFG.roadW / 2 + CFG.kerbW + CFG.walkW + 1.2);
         player.spd = 0;
       }
-      if (b.LeftUpLeg) b.LeftUpLeg.rotation.x = -1.45;
-      if (b.LeftLeg) b.LeftLeg.rotation.x = 1.35;
-      if (b.RightUpLeg) b.RightUpLeg.rotation.x = -1.45;
-      if (b.RightLeg) b.RightLeg.rotation.x = 1.35;
+      if (b.LeftUpLeg) b.LeftUpLeg.rotation.x = -1.30;
+      if (b.LeftLeg) b.LeftLeg.rotation.x = 1.05;
+      if (b.RightUpLeg) b.RightUpLeg.rotation.x = -1.30;
+      if (b.RightLeg) b.RightLeg.rotation.x = 1.05;
       if (b.Spine) b.Spine.rotation.x = 0.10;
       if (pl && pl.id === 'cafe') setTimeout(function () { try { openPlace(pl); } catch (e) {} }, 140);
       else if (openPlaceId) setTimeout(function () { closePlace(); }, 60);
@@ -9961,7 +9961,30 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       if (pl.id !== 'cafe' || !pl.mesh) continue;
       for (var tb = 0; tb < 3; tb++) {
         var tx = -2.4 + tb * 2.4;
-        putM5('parasol', pl.mesh, tx, 0.02, 3.9, 2.45, 0);
+        var par = putM5('parasol', pl.mesh, tx, 0.02, 3.9, 2.45, 0);
+        try {
+          if (par) {
+            var best = null, bestA = 0;
+            par.traverse(function (o) {
+              if (!o.isMesh || !o.geometry) return;
+              o.geometry.computeBoundingBox();
+              var bb2 = o.geometry.boundingBox;
+              var aa = (bb2.max.x - bb2.min.x) * (bb2.max.z - bb2.min.z);
+              if (aa > bestA) { bestA = aa; best = o; }
+            });
+            if (best) {
+              var sc = document.createElement('canvas'); sc.width = 256; sc.height = 64;
+              var sx2 = sc.getContext('2d');
+              for (var st = 0; st < 8; st++) { sx2.fillStyle = (st % 2) ? '#1f5f4e' : '#e6e0cb'; sx2.fillRect(st * 32, 0, 32, 64); }
+              sx2.fillStyle = 'rgba(0,0,0,0.10)';
+              for (var sh2 = 0; sh2 < 8; sh2++) sx2.fillRect(sh2 * 32 + 28, 0, 3, 64);
+              var stx2 = new THREE.CanvasTexture(sc);
+              stx2.wrapS = THREE.RepeatWrapping; stx2.repeat.set(1, 1);
+              if (THREE.sRGBEncoding !== undefined) stx2.encoding = THREE.sRGBEncoding;
+              best.material = new THREE.MeshLambertMaterial({ map: stx2, side: THREE.DoubleSide });
+            }
+          }
+        } catch (e) {}
         putM5('table', pl.mesh, tx, 0.02, 5.15, 0.76, Math.random() * 3.1);
         var ch = makeChair();
         ch.position.set(tx, 0.25, 6.05);
@@ -11600,6 +11623,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797561089 151168 -->
+<!-- build 1797561183 035934 -->
 </body>
 </html>
