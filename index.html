@@ -8878,7 +8878,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       TRAFFIC.push({
         mesh: mesh,
         kind: kind,
-        s: rnd(0, trackLen),
+        s: (function () { var s0 = rnd(0, trackLen); if (s0 < 200 && Math.random() < 0.72) s0 = rnd(200, trackLen); return s0; })(),
         lat: pick([-3.4, -1.7, 0, 1.7, 3.4]),
         spd: rnd(9, 19),
         len: kind === 6 ? 5.4 : (kind === 8 ? 5.0 : (kind === 7 ? 2.9 : 4.4)),
@@ -9030,7 +9030,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     score = Math.max(0, score - 40);
     if (vibOn && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
     beep(90, 0.18, 'sawtooth', 0.14);
-    if (damage >= 10) endGame('التوك توك خرب — محتاج ورشة');
+    if (damage >= 16) endGame('التوك توك خرب — محتاج ورشة');
   }
 
   function updateWhere() {
@@ -9527,8 +9527,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     elSpd.innerHTML = (player.spd < -0.4 ? 'R ' : '') + kmh + '<small>كم/س</small>';
     var frac = clamp(player.spd / CFG.maxSpeed, 0, 1);
     elArc.setAttribute('stroke-dashoffset', String(188 * (1 - frac)));
-    elDmg.style.width = clamp(100 - damage * 9, 0, 100) + '%';
-    elDmg.style.background = damage > 6 ? 'linear-gradient(90deg,#e0503a,#ff9a6a)' : 'linear-gradient(90deg,#2fbf74,#6ef2b0)';
+    elDmg.style.width = clamp(100 - damage * 6, 0, 100) + '%';
+    elDmg.style.background = damage > 10 ? 'linear-gradient(90deg,#e0503a,#ff9a6a)' : 'linear-gradient(90deg,#2fbf74,#6ef2b0)';
     elGear.textContent = player.spd > 1 ? 'D' : 'P';
   }
   function toast(txt, color) {
@@ -10915,7 +10915,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var L = trackLen;
     if (!L) return;
     CO.built = true;
-    var s = L * 0.5;
+    var s = L * 0.30;
     CO.gateS = s;
     var pr = posAt(s, 0);
     var hw = CFG.roadW / 2 + CFG.kerbW + 1.0;
@@ -12038,6 +12038,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797566852 310465 -->
+<!-- build 1797567945 944716 -->
 </body>
 </html>
