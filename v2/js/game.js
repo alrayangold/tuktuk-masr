@@ -891,6 +891,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var WALKMESH = buildMesh(walkV, walkN, walkU, walkC, walkMat);
     if (/[?&]nowalk=1/.test(location.search)) WALKMESH.visible = false;
     var KERBMESH = buildMesh(kerbV, kerbN, [], kerbC, kerbMat);
+    window.__RWK = [ROAD, WALKMESH, KERBMESH];
     setTimeout(function () {
       try {
         console.log('MAT sameRW=' + (ROAD.material === WALKMESH.material) + ' sameRK=' + (ROAD.material === KERBMESH.material) + ' roadMap=' + (ROAD.material.map ? (ROAD.material.map.uuid || '').slice(0, 6) : 'none') + ' walkMap=' + (WALKMESH.material.map ? (WALKMESH.material.map.uuid || '').slice(0, 6) : 'none') + ' kerbMap=' + (KERBMESH.material.map ? (KERBMESH.material.map.uuid || '').slice(0, 6) : 'none'));
@@ -935,6 +936,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     zebMat.depthWrite = false;
     var zebMesh = new THREE.Mesh(zg, zebMat);
     zebMesh.renderOrder = 1;
+    if (/[?&]nozeb=1/.test(location.search)) zebMesh.visible = false;
+    if (/[?&]fixzeb=1/.test(location.search)) {
+      zebMat.polygonOffset = false; zebMat.polygonOffsetFactor = 0; zebMat.polygonOffsetUnits = 0;
+      zebMat.depthWrite = true; zebMesh.renderOrder = 0;
+      for (var _zi = 1; _zi < zv.length; _zi += 3) zv[_zi] = 0.062;
+      zg.attributes.position.needsUpdate = true;
+      zebMat.needsUpdate = true;
+    }
     scene.add(zebMesh);
 
     DASHES = null;
@@ -5847,7 +5856,148 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         });
         wl.sort(function (a, b) { return b[0] - a[0]; });
         wl.slice(0, 10).forEach(function (w) { console.log('WLMESH tri=' + Math.round(w[0]) + ' pos=' + w[1] + ' name=' + w[2]); });
+        var byMap = {}, mapN = 0;
+        scene.traverse(function (o) {
+          if (!o.isMesh || !o.visible || o.isInstancedMesh || !o.material || Array.isArray(o.material)) return;
+          var m2 = o.material;
+          var k2 = m2.map ? ('map:' + (m2.map.uuid || 'u') + ':' + (m2.map.image ? (m2.map.image.width + 'x' + m2.map.image.height) : '?')) : ('nomap:' + m2.type);
+          byMap[k2] = (byMap[k2] || 0) + 1;
+        });
+        var bm = Object.keys(byMap).map(function (k) { return [k, byMap[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 12);
+        console.log('MAPS distinct=' + Object.keys(byMap).length);
+        bm.forEach(function (t) { console.log('MAPTOP ' + t[1] + ' x ' + t[0]); });
       } catch (eDs) { console.log('DRAWSTAT err ' + eDs.message); }
+    }
+    if (/[?&]rwk=(\d+)/.test(location.search) && !window.__rw) {
+      window.__rw = 1;
+      var msk = parseInt(/[?&]rwk=(\d+)/.exec(location.search)[1], 10);
+      var names = ['ROAD', 'WALK', 'KERB'];
+      (window.__RWK || []).forEach(function (mm, ii) { if (mm && (msk & (1 << ii))) { mm.visible = false; console.log('RWK hidden ' + names[ii]); } });
+    }
+    if (/[?&]hideall=1/.test(location.search) && !window.__ha) {
+      window.__ha = 1;
+      var nHid = 0;
+      scene.traverse(function (o) { if ((o.isMesh || o.isSprite || o.isPoints) && o.visible) { o.visible = false; nHid++; } });
+      console.log('HIDEALL hid=' + nHid);
+    }
+    if (/[?&]foginfo=1/.test(location.search) && !window.__fi) {
+      window.__fi = 1;
+      try {
+        var f6 = scene.fog;
+        console.log('FOGINFO type=' + (f6 ? f6.constructor.name : 'none') + ' near=' + (f6 ? f6.near : '-') + ' far=' + (f6 ? f6.far : '-') + ' color=' + (f6 && f6.color ? f6.color.getHexString() : '-'));
+        (window.__RWK || []).forEach(function (mm, ii) {
+          if (!mm || !mm.material) return;
+          var m7 = mm.material;
+          console.log('FOGMAT ' + ii + ' type=' + m7.type + ' fog=' + m7.fog + ' obc=' + !!m7.onBeforeCompile + ' vertexColors=' + !!m7.vertexColors + ' uniforms=' + Object.keys(m7.uniforms || {}).join(','));
+        });
+        var cnt6 = 0;
+        scene.traverse(function (o) { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.onBeforeCompile && o.material.onBeforeCompile.toString().indexOf('void') > -1) cnt6++; });
+        console.log('FOGINFO obcMeshes=' + cnt6);
+      } catch (eFi) { console.log('FOGINFO err ' + eFi.message); }
+    }
+    if (/[?&]nofogmat=1/.test(location.search) && !window.__nf) {
+      window.__nf = 1;
+      (window.__RWK || []).forEach(function (mm) { if (mm && mm.material) { mm.material.fog = false; mm.material.needsUpdate = true; } });
+      console.log('NOFOGMAT applied');
+    }
+    if (/[?&]hideover=(\d+)/.test(location.search) && !window.__ho) {
+      window.__ho = 1;
+      var mode = parseInt(/[?&]hideover=(\d+)/.exec(location.search)[1], 10);
+      var cand2 = [];
+      scene.traverse(function (o) {
+        if (!o.isMesh || !o.visible || o.isInstancedMesh || !o.material || Array.isArray(o.material)) return;
+        var m4 = o.material;
+        if (m4.depthWrite === false || m4.polygonOffset || o.renderOrder > 0) {
+          cand2.push(o);
+        }
+      });
+      console.log('HIDEOVER n=' + cand2.length);
+      cand2.slice(0, 14).forEach(function (o, ii) {
+        var m5 = o.material;
+        var tri5 = o.geometry && o.geometry.index ? o.geometry.index.count / 3 : (o.geometry && o.geometry.attributes.position ? o.geometry.attributes.position.count / 3 : 0);
+        console.log('HOV ' + ii + ' tri=' + Math.round(tri5) + ' ' + m5.type + ' col=' + (m5.color ? m5.color.getHexString() : '-') + ' map=' + !!m5.map + ' ro=' + o.renderOrder + ' dw=' + m5.depthWrite + ' po=' + !!m5.polygonOffset + ' y=' + o.position.y.toFixed(3));
+      });
+      if (mode === 1) { cand2.forEach(function (o) { o.visible = false; }); console.log('HIDEOVER hidden all ' + cand2.length); }
+      else { var half2 = Math.ceil(cand2.length / 2); var part = (mode === 2) ? cand2.slice(0, half2) : cand2.slice(half2); part.forEach(function (o) { o.visible = false; }); console.log('HIDEOVER hidden part ' + mode + ' n=' + part.length); }
+    }
+    if (/[?&]nomip=1/.test(location.search) && !window.__nm) {
+      window.__nm = 1;
+      try {
+        if (ROAD && ROAD.material && ROAD.material.map) {
+          ROAD.material.map.generateMipmaps = false;
+          ROAD.material.map.minFilter = THREE.LinearFilter;
+          ROAD.material.map.needsUpdate = true;
+          ROAD.material.needsUpdate = true;
+          console.log('NOMIP applied');
+        }
+      } catch (eNm) { console.log('NOMIP err ' + eNm.message); }
+    }
+    if (/[?&]flats=1/.test(location.search) && !window.__fl) {
+      window.__fl = 1;
+      var fls = [];
+      scene.traverse(function (o) {
+        if (!o.isMesh || o.isInstancedMesh || !o.visible || !o.geometry) return;
+        try { o.geometry.computeBoundingBox(); } catch (eF1) { return; }
+        var b2 = o.geometry.boundingBox; if (!b2) return;
+        if (Math.abs(b2.max.y - b2.min.y) < 0.02 && Math.abs(b2.min.y) < 0.35 && (b2.max.x - b2.min.x) > 40) {
+          fls.push([(b2.max.x - b2.min.x).toFixed(0), b2.min.y.toFixed(3), o.position.y.toFixed(3), o.material && o.material.type, o.material && o.material.color ? o.material.color.getHexString() : '-', !!(o.material && o.material.map), o.renderOrder, o.material && o.material.depthWrite, o.material && o.material.polygonOffset]);
+        }
+      });
+      console.log('FLATS n=' + fls.length);
+      fls.forEach(function (f) { console.log('FLAT w=' + f[0] + ' minY=' + f[1] + ' posY=' + f[2] + ' ' + f[3] + ' col=' + f[4] + ' map=' + f[5] + ' ro=' + f[6] + ' dw=' + f[7] + ' po=' + f[8]); });
+    }
+    if (/[?&]lights=1/.test(location.search) && !window.__lt) {
+      window.__lt = 1;
+      var lc = 0;
+      scene.traverse(function (o) {
+        if (o.isLight) { lc++; console.log('LIGHT ' + o.type + ' int=' + o.intensity + ' pos=' + o.position.x.toFixed(1) + ',' + o.position.y.toFixed(1) + ',' + o.position.z.toFixed(1) + ' dist=' + (o.distance || 0) + ' decay=' + (o.decay === undefined ? '-' : o.decay) + ' castShadow=' + !!o.castShadow); }
+      });
+      console.log('LIGHTS total=' + lc);
+    }
+    if (/[?&]nolights=1/.test(location.search) && !window.__nl) {
+      window.__nl = 1;
+      scene.traverse(function (o) { if (o.isLight && !o.isAmbientLight && !o.isHemisphereLight) { o.visible = false; } });
+    }
+    if (/[?&]pick=([0-9]+),([0-9]+)/.test(location.search) && !window.__pk) {
+      window.__pk = 1;
+      try {
+        var pm3 = /[?&]pick=([0-9]+),([0-9]+)/.exec(location.search);
+        var px3 = parseInt(pm3[1], 10), py3 = parseInt(pm3[2], 10);
+        var objs = [], saved2 = [];
+        scene.traverse(function (o) {
+          if (o.isMesh && o.visible && !o.isInstancedMesh) {
+            saved2.push([o, o.material]);
+            objs.push(o);
+            var srcM = Array.isArray(o.material) ? o.material[0] : o.material;
+            var idM = new THREE.MeshBasicMaterial({ color: objs.length, fog: false });
+            if (srcM) {
+              idM.polygonOffset = srcM.polygonOffset; idM.polygonOffsetFactor = srcM.polygonOffsetFactor; idM.polygonOffsetUnits = srcM.polygonOffsetUnits;
+              idM.depthWrite = srcM.depthWrite; idM.depthTest = srcM.depthTest; idM.transparent = srcM.transparent; idM.opacity = srcM.opacity;
+              idM.alphaTest = srcM.alphaTest; idM.side = srcM.side;
+            }
+            o.material = idM;
+          }
+        });
+        var w3 = renderer.domElement.width, h3 = renderer.domElement.height;
+        var rt3 = new THREE.WebGLRenderTarget(w3, h3);
+        var oldRT3 = renderer.getRenderTarget();
+        renderer.setRenderTarget(rt3);
+        renderer.render(scene, camera);
+        var buf3 = new Uint8Array(4);
+        renderer.readRenderTargetPixels(rt3, Math.floor(px3 * w3 / (window.innerWidth || w3)), Math.floor((1 - py3 / (window.innerHeight || h3)) * h3), 1, 1, buf3);
+        renderer.setRenderTarget(oldRT3);
+        rt3.dispose();
+        for (var si3 = 0; si3 < saved2.length; si3++) saved2[si3][0].material = saved2[si3][1];
+        var idx3 = buf3[0] * 65536 + buf3[1] * 256 + buf3[2];
+        var o3 = objs[idx3 - 1];
+        if (!o3) console.log('PICK none rgb=' + buf3[0] + ',' + buf3[1] + ',' + buf3[2] + ' idx=' + idx3 + ' canvas=' + w3 + 'x' + h3);
+        else {
+          var g3 = o3.geometry, tri3 = g3 && g3.index ? g3.index.count / 3 : (g3 && g3.attributes && g3.attributes.position ? g3.attributes.position.count / 3 : 0);
+          var om3 = saved2[idx3 - 1] ? saved2[idx3 - 1][1] : null;
+          var bb3 = null; try { g3.computeBoundingBox(); bb3 = g3.boundingBox; } catch (eBB) {}
+          console.log('PICK idx=' + idx3 + ' name=' + (o3.name || '-') + ' tri=' + Math.round(tri3) + ' pos=' + o3.position.x.toFixed(1) + ',' + o3.position.y.toFixed(1) + ',' + o3.position.z.toFixed(1) + ' origType=' + (om3 && om3.type) + ' color=' + (om3 && om3.color ? om3.color.getHexString() : '-') + ' map=' + !!(om3 && om3.map) + ' transp=' + !!(om3 && om3.transparent) + ' bb=' + (bb3 ? [bb3.min.x.toFixed(0), bb3.min.y.toFixed(1), bb3.min.z.toFixed(0), bb3.max.x.toFixed(0), bb3.max.y.toFixed(1), bb3.max.z.toFixed(0)].join('/') : '-'));
+        }
+      } catch (ePk) { console.log('PICK err ' + ePk.message); }
     }
     if (/[?&]calls=1/.test(location.search)) { window.__sceneCalls = renderer.info.render.calls; window.__sceneTris = renderer.info.render.triangles; if (!window.__callsLogged) { window.__callsLogged = 1; try { console.log('SCENECALLS calls=' + window.__sceneCalls + ' tris=' + window.__sceneTris); } catch (eC) {} } }
     window.__calls = renderer.info.render.calls;
