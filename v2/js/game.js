@@ -5947,6 +5947,22 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       _pv.textContent = 'FPS ' + window.__perf.fps + '\nRAM ' + mb + 'MB\n' + inf + '\nTX ' + ((window.__texAfter || 0) / 1048576).toFixed(1) + 'MB' + '\nHD ' + Object.keys(window.HD_MODELS || {}).length;
     }, 1000);
   }
+  // ---- demo/promo hooks (used to record gameplay videos) ----
+  window.__demo = {
+    say: function (id) {
+      try {
+        var pl = null;
+        for (var i = 0; i < PLACES.length; i++) if (PLACES[i].id === id) pl = PLACES[i];
+        if (!pl) pl = PLACES[0];
+        vendorSay(pl.id);
+        if (pl) openPlace(pl);
+      } catch (eD1) {}
+    },
+    fight: function () { try { pedFight(); } catch (eD2) {} },
+    horn: function () { try { horn(); } catch (eD3) {} },
+    gas: function (on) { try { gas = !!on; } catch (eD4) {} },
+    steer: function (v) { try { steerTarget = clamp(v, -1, 1); } catch (eD5) {} }
+  };
   var camDist = 1, bCamEl = document.getElementById('bCam');
   if (bCamEl) bCamEl.addEventListener('click', function () {
     camDist = camDist === 1 ? 1.45 : (camDist === 1.45 ? 0.78 : 1);
