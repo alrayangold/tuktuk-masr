@@ -38,5 +38,21 @@
   "source": "https://opengameart.org/content/hyyoshi-arabian-syle-backgound-music-rpg",
   "license": "CC0",
   "duration_s": 172.86
+ },
+ "street": {
+  "file": "assets/audio/street.ogg",
+  "bytes": 4870609,
+  "title": "Busy but Calm Street",
+  "source": "https://opengameart.org/content/busy-but-calm-street",
+  "license": "CC0",
+  "duration_s": 119.3
+ },
+ "traffic": {
+  "file": "assets/audio/traffic.ogg",
+  "bytes": 558092,
+  "title": "High traffic road sounds",
+  "source": "https://opengameart.org/content/high-traffic-road-sounds",
+  "license": "CC0",
+  "duration_s": null
  }
 }
