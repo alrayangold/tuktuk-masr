@@ -111,7 +111,15 @@
   "v_fight_02": "assets/audio/voices/fight_02.ogg",
   "v_fight_03": "assets/audio/voices/fight_03.ogg",
   "v_fight_04": "assets/audio/voices/fight_04.ogg",
-  "v_fight_05": "assets/audio/voices/fight_05.ogg"
+  "v_fight_05": "assets/audio/voices/fight_05.ogg",
+  "st1": "assets/audio/music/st01.ogg",
+  "st2": "assets/audio/music/st02.ogg",
+  "st3": "assets/audio/music/st03.ogg",
+  "st4": "assets/audio/music/st04.ogg",
+  "st5": "assets/audio/music/st05.ogg",
+  "st6": "assets/audio/music/st06.ogg",
+  "st7": "assets/audio/music/st07.ogg",
+  "st8": "assets/audio/music/st08.ogg"
  },
  "sizes": {
   "assets/tex/texb64_facA.jpg": 21105,
@@ -420,7 +428,15 @@
   "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_nor_gl_1k.jpg": 46772,
   "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_nor_gl_1k.jpg": 43095,
   "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_table_diff_1k.jpg": 151897,
-  "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_arm_1k.jpg": 179920
+  "assets/models/hd/outdoor_table_chair_set_01/textures/outdoor_table_chair_set_01_chair_arm_1k.jpg": 179920,
+  "assets/audio/music/st01.ogg": 3455657,
+  "assets/audio/music/st02.ogg": 4423713,
+  "assets/audio/music/st03.ogg": 4404353,
+  "assets/audio/music/st04.ogg": 4810645,
+  "assets/audio/music/st05.ogg": 7445695,
+  "assets/audio/music/st06.ogg": 6895723,
+  "assets/audio/music/st07.ogg": 5488710,
+  "assets/audio/music/st08.ogg": 9596060
  },
  "total_bytes": 111029139,
  "hdmodels": {

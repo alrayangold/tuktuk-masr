@@ -77,7 +77,10 @@
       (m.img && m.img.shops || []).forEach(function (u, i) { add(u, 'shop', i); });
       if (m.img && m.img.driver) add(m.img.driver, 'driver', 'driver');
       Object.keys(m.json || {}).forEach(function (k) { add(m.json[k], 'json', k); });
-      Object.keys(m.audio || {}).forEach(function (k) { add(m.audio[k], 'audio', k); });
+      Object.keys(m.audio || {}).forEach(function (k) {
+        if (/^st\d+$/.test(k)) return;   // radio music stations stream on demand (see audFetch)
+        add(m.audio[k], 'audio', k);
+      });
       var hdm = m.hdmodels || {};
       window.HD_MANIFEST = hdm;   // HD props load on demand (see hdFetch below), not before play
 
@@ -152,6 +155,21 @@
         window.PLACES_DATA = out.json.places || {};
         window.AUDIO_V2 = out.audio;
         window.HD_MODELS = out.hdmodels;
+        var _audPend = {};
+        window.audFetch = function (key) {
+          if (out.audio[key]) return Promise.resolve(out.audio[key]);
+          if (_audPend[key]) return _audPend[key];
+          var url = (m.audio || {})[key];
+          if (!url) return Promise.resolve(null);
+          var pr = fetchOne(url, _hdCache).then(function (buf) {
+            out.audio[key] = URL.createObjectURL(new Blob([buf]));
+            window.__audFetched = (window.__audFetched || 0) + (buf.byteLength || 0);
+            delete _audPend[key];
+            return out.audio[key];
+          });
+          _audPend[key] = pr;
+          return pr;
+        };
         // on-demand HD prop loading: fetch a model's files the first time the game needs it
         var _hdPend = {};
         window.hdFetch = function (name) {

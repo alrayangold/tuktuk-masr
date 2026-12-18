@@ -54,5 +54,69 @@
   "source": "https://opengameart.org/content/high-traffic-road-sounds",
   "license": "CC0",
   "duration_s": null
+ },
+ "st1": {
+  "file": "assets/audio/music/st01.ogg",
+  "bytes": 3455657,
+  "title": "Lake Aria",
+  "album": "Soundworlds Histories: Chasing the Leviathan (jomusic)",
+  "source": "https://opengameart.org/content/chasing-the-leviathan-adventure-world-music-album",
+  "license": "CC0"
+ },
+ "st2": {
+  "file": "assets/audio/music/st02.ogg",
+  "bytes": 4423713,
+  "title": "Rachels Weave",
+  "album": "Soundworlds Histories: Chasing the Leviathan (jomusic)",
+  "source": "https://opengameart.org/content/chasing-the-leviathan-adventure-world-music-album",
+  "license": "CC0"
+ },
+ "st3": {
+  "file": "assets/audio/music/st03.ogg",
+  "bytes": 4404353,
+  "title": "Sun Cave Village",
+  "album": "Soundworlds Histories: Chasing the Leviathan (jomusic)",
+  "source": "https://opengameart.org/content/chasing-the-leviathan-adventure-world-music-album",
+  "license": "CC0"
+ },
+ "st4": {
+  "file": "assets/audio/music/st04.ogg",
+  "bytes": 4810645,
+  "title": "Skypole Gorge",
+  "album": "Soundworlds Histories: Chasing the Leviathan (jomusic)",
+  "source": "https://opengameart.org/content/chasing-the-leviathan-adventure-world-music-album",
+  "license": "CC0"
+ },
+ "st5": {
+  "file": "assets/audio/music/st05.ogg",
+  "bytes": 7445695,
+  "title": "Moon Cave",
+  "album": "Soundworlds Histories: Chasing the Leviathan (jomusic)",
+  "source": "https://opengameart.org/content/chasing-the-leviathan-adventure-world-music-album",
+  "license": "CC0"
+ },
+ "st6": {
+  "file": "assets/audio/music/st06.ogg",
+  "bytes": 6895723,
+  "title": "Orions Geology Workshop",
+  "album": "Soundworlds Histories: Chasing the Leviathan (jomusic)",
+  "source": "https://opengameart.org/content/chasing-the-leviathan-adventure-world-music-album",
+  "license": "CC0"
+ },
+ "st7": {
+  "file": "assets/audio/music/st07.ogg",
+  "bytes": 5488710,
+  "title": "Forgotten Shrine in the Forest",
+  "album": "Soundworlds Histories: Chasing the Leviathan (jomusic)",
+  "source": "https://opengameart.org/content/chasing-the-leviathan-adventure-world-music-album",
+  "license": "CC0"
+ },
+ "st8": {
+  "file": "assets/audio/music/st08.ogg",
+  "bytes": 9596060,
+  "title": "City of the Leviathan",
+  "album": "Soundworlds Histories: Chasing the Leviathan (jomusic)",
+  "source": "https://opengameart.org/content/chasing-the-leviathan-adventure-world-music-album",
+  "license": "CC0"
  }
 }

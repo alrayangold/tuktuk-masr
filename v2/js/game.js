@@ -3879,7 +3879,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     toast(player.dir < 0 ? 'لفيت ١٨٠ — ماشي في الاتجاه التاني' : 'لفيت ١٨٠ — راجع للاتجاه الأول', '#8fd3a0');
   }
   // ---------------- radio ----------------
-  var RADIO = { on: false, el: null, pl: [], i: 0, host: 0, ad: 0 };
+  var RADIO = { on: false, el: null, pl: [], i: 0, host: 0, ad: 0, mi: 0 };
   var RADIO_LINES = {
     host: ['معاك راديو الريان… الساعة ستة والمشوار بدأ', 'رايح فين يا معلم؟ الريان معاك', 'إحنا معاك من أول الشارع لآخره', 'خد بالك من المطبات… وربنا يستر طريقك', 'الساعة بقت تسعة… والشارع لسه صاحي'],
     ad: ['توك توك الريان… أمك اللي جايباهالك', 'من غير ما تتعب… وصلنا', 'كل حاجة عند الحاج ريان', 'وكالة الريان جولد بلس… الثقة والسرعة', 'مشوارك علينا… والدفع على راحتك'],
@@ -3907,8 +3907,22 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     RADIO.el = el;
     el.onended = function () { if (RADIO.on) setTimeout(radioPlayNext, 400); };
     if (kind === 'music') {
-      if (!A.music) { setTimeout(radioPlayNext, 600); return; }
-      el.src = A.music; el.loop = false; el.volume = 0.34;
+      var pool = ['music'].concat(Object.keys(A).filter(function (k) { return /^st\d+$/.test(k); }).sort());
+      var mkey = pool[RADIO.mi % pool.length];
+      RADIO.mi = (RADIO.mi + 1) % 100000;
+      var startIt = function () {
+        var AA = window.AUDIO_V2 || {};
+        if (!AA[mkey]) { setTimeout(radioPlayNext, 700); return; }
+        el.src = AA[mkey]; el.loop = false; el.volume = 0.34;
+        try { el.play().catch(function () {}); } catch (eM1) {}
+        try {
+          var nx = pool[RADIO.mi % pool.length];
+          if (nx && !(window.AUDIO_V2 || {})[nx] && window.audFetch) window.audFetch(nx).catch(function () {});
+        } catch (eM2) {}
+      };
+      if (!A[mkey] && window.audFetch) { window.audFetch(mkey).then(startIt, function () { setTimeout(radioPlayNext, 700); }); return; }
+      startIt();
+      return;
     } else {
       el.src = A[key] || ''; el.loop = false; el.volume = 0.85;
       if (!A[key]) { setTimeout(radioPlayNext, 500); return; }
