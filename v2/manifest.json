@@ -13,7 +13,15 @@
   "TEX2:mud": "assets/tex/tex2_mud.jpg",
   "TEX2:asphalt": "assets/tex/tex2_asphalt.jpg",
   "TEX2:pave": "assets/tex/tex2_pave.jpg",
-  "TEX2:sky": "assets/tex/tex2_sky.jpg"
+  "TEX2:sky": "assets/tex/tex2_sky.jpg",
+  "TEX2:hd1": "assets/tex/hd/damaged_plaster.jpg",
+  "TEX2:hd2": "assets/tex/hd/coral_stone_wall.jpg",
+  "TEX2:hd3": "assets/tex/hd/brick_4.jpg",
+  "TEX2:hd4": "assets/tex/hd/grey_plaster.jpg",
+  "TEX2:hd5": "assets/tex/hd/clay_plaster.jpg",
+  "TEX2:hd6": "assets/tex/hd/old_stone_wall.jpg",
+  "TEX2:hd7": "assets/tex/hd/brushed_concrete.jpg",
+  "TEX2:hd8": "assets/tex/hd/plaster_stone_wall_01.jpg"
  },
  "models": {
   "GLB3:stand": "assets/models/glb3_stand.glb",
@@ -63,6 +71,14 @@
   "assets/tex/tex2_asphalt.jpg": 71472,
   "assets/tex/tex2_pave.jpg": 56076,
   "assets/tex/tex2_sky.jpg": 103220,
+  "assets/tex/hd/damaged_plaster.jpg": 3392885,
+  "assets/tex/hd/coral_stone_wall.jpg": 3071134,
+  "assets/tex/hd/brick_4.jpg": 1317342,
+  "assets/tex/hd/grey_plaster.jpg": 3216521,
+  "assets/tex/hd/clay_plaster.jpg": 1621557,
+  "assets/tex/hd/old_stone_wall.jpg": 3603324,
+  "assets/tex/hd/brushed_concrete.jpg": 3590812,
+  "assets/tex/hd/plaster_stone_wall_01.jpg": 3104861,
   "assets/models/glb3_stand.glb": 84992,
   "assets/models/glb3_car2.glb": 109504,
   "assets/models/glb4_human.glb": 698560,
@@ -88,5 +104,5 @@
   "assets/audio/engine.wav": 76332,
   "assets/audio/steps.ogg": 58286
  },
- "total_bytes": 4179075
+ "total_bytes": 27097511
 }
