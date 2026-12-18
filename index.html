@@ -11772,6 +11772,24 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       console.log('CLOSETEST xrect w=' + Math.round(r.width) + ' h=' + Math.round(r.height) + ' top=' + Math.round(r.top) + ' right=' + Math.round(r.right) + ' vw=' + window.innerWidth + ' vh=' + window.innerHeight);
     }, 3000);
   }
+  if (/[?&]closetest=2/.test(q)) {
+    setTimeout(function () {
+      var pl = null; for (var z = 0; z < PLACES.length; z++) if (PLACES[z].id === 'pharm') pl = PLACES[z];
+      if (pl) openPlace(pl);
+      console.log('CT2 open=' + document.getElementById('place').classList.contains('on'));
+    }, 1400);
+    setTimeout(function () {
+      try { coTravel(1); } catch (e) {}
+      console.log('CT2 afterCross country=' + coC().f + ' open=' + document.getElementById('place').classList.contains('on'));
+    }, 2000);
+    setTimeout(function () {
+      var x = document.getElementById('placeX'); if (x) x.click();
+      console.log('CT2 afterX open=' + document.getElementById('place').classList.contains('on') + ' country=' + coC().f);
+    }, 2700);
+    setTimeout(function () {
+      console.log('CT2 speed=' + Math.round(player.spd) + ' state=' + state + ' pedals=' + (document.getElementById('pedals') ? 'visible' : 'missing'));
+    }, 3400);
+  }
   if (/[?&]up=(\d)/.test(q)) { var upN = parseInt(RegExp.$1, 10);
     setTimeout(function () { engineLvl = Math.min(3, upN); capLvl = Math.min(3, upN); applyUpgrades(); }, 1600); }
   if (/[?&]ringshow=1/.test(q)) setTimeout(function () {
@@ -11998,6 +12016,6 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797564897 139395 -->
+<!-- build 1797565044 418498 -->
 </body>
 </html>
