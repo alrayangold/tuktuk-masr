@@ -8065,11 +8065,17 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         add(CONE, sc - 24 + t * 7, 16 + (t % 2) * 5, 6.6, 4.2, 1.4, 4.2, 0x2f7a38);
       }
     } else if (type === 'nile') {
-      add(BOX, sc, 30, 0.08, 60, 0.16, 26, 0x2f86a8);
+      // كورنيش النيل: ممشى + سور حجر + الميّة بعيد عن الشارع
+      add(BOX, sc, 20.5, 0.04, 64, 0.08, 9.0, 0xcbc0a4);
+      add(BOX, sc, 25.4, 0.50, 64, 1.0, 1.1, 0xd8cdb0);
+      add(BOX, sc, 40.0, 0.03, 66, 0.06, 29.0, 0x17566b);
+      for (t = 0; t < 8; t++) {
+        add(CYL, sc - 28 + t * 8, 24.6, 2.4, 0.14, 4.8, 0.14, 0x5a5f6a);
+        add(SPH, sc - 28 + t * 8, 24.6, 5.0, 0.36, 0.36, 0.36, 0xfff0c0);
+      }
       for (t = 0; t < 3; t++) {
-        add(BOX, sc - 16 + t * 16, 30, 0.6, 11, 0.5, 4, 0xf0ece0);
-        add(BOX, sc - 16 + t * 16, 30, 1.9, 4.2, 2.4, 3, 0x9a6b3a);
-        add(BOX, sc - 16 + t * 16 + 4, 30, 3.0, 0.3, 5.0, 0.3, 0xe8e0cc);
+        add(BOX, sc - 18 + t * 18, 40, 0.35, 7, 0.45, 2.2, 0x8a6b45);
+        add(CONE, sc - 18 + t * 18, 40, 4.6, 0.18, 7.0, 2.2, 0xeee8d8);
       }
     } else if (type === 'mountains') {
       for (t = 0; t < 5; t++) add(CONE, sc - 26 + t * 13, 38 + (t % 2) * 16, 8, 26, 20 + t * 3, 26, t % 2 ? 0x8a5a44 : 0x9a6a4e);
