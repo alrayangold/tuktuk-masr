@@ -65,7 +65,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (!AC) return;
     var ctx = new AC();
     V2A.ctx = ctx;
-    var keys = Object.keys(src), left = keys.length;
+    var keys = Object.keys(src).filter(function (k) { return k !== 'music'; }), left = keys.length;
+    if (!left) { v2AudioWire(); return; }
     keys.forEach(function (k) {
       fetch(src[k]).then(function (r) { return r.arrayBuffer(); })
         .then(function (ab) { return new Promise(function (res, rej) { ctx.decodeAudioData(ab, res, rej); }); })
@@ -91,15 +92,19 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       cs.connect(cg); cg.connect(ctx.destination); cs.start(0);
       V2A.ambSrc = cs; V2A.crowdGain = cg;
     }
-    if (B.music) {
-      var ms = ctx.createBufferSource();
-      ms.buffer = B.music; ms.loop = true;
-      var mg = ctx.createGain(); mg.gain.value = 0.0;
-      ms.connect(mg); mg.connect(ctx.destination); ms.start(0);
-      V2A.musSrc = ms; V2A.musGain = mg;
+    if ((window.AUDIO_V2 || {}).music) {
+      try {
+        var au = new Audio(window.AUDIO_V2.music);
+        au.loop = true; au.volume = 0; au.preload = 'auto';
+        V2A.musEl = au;
+        var kick = function () { try { au.play().catch(function () {}); } catch (eA) {} };
+        kick();
+        document.addEventListener('click', kick, { once: true });
+        document.addEventListener('touchstart', kick, { once: true });
+      } catch (eM2) {}
     }
     V2A.ready = true;
-    try { console.log('V2AUDIO ready engine=' + !!B.engine + ' crowd=' + !!B.crowd + ' steps=' + !!B.steps + ' horn=' + !!B.horn + ' music=' + !!B.music); } catch (e) {}
+    try { console.log('V2AUDIO ready engine=' + !!B.engine + ' crowd=' + !!B.crowd + ' steps=' + !!B.steps + ' horn=' + !!B.horn + ' musicEl=' + !!V2A.musEl + ' musicBuf=' + !!B.music); } catch (e) {}
   }
   function v2AudioTick(dt) {
     if (!V2A.ready || !V2A.ctx) return;
@@ -114,9 +119,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var rate = 0.75 + norm * 1.25;
       V2A.engSrc.playbackRate.value += (rate - V2A.engSrc.playbackRate.value) * Math.min(1, dt * 4);
     }
-    if (V2A.musGain) {
-      var mt = (playing && sndOn) ? (radioOn ? 0.035 : 0.085) : 0.0;
-      V2A.musGain.gain.value += (mt - V2A.musGain.gain.value) * Math.min(1, dt * 1.5);
+    if (V2A.musEl) {
+      var mt = (playing && sndOn) ? (radioOn ? 0.10 : 0.22) : 0.0;
+      var cv = V2A.musEl.volume;
+      V2A.musEl.volume = cv + (mt - cv) * Math.min(1, dt * 1.5);
+      if (mt > 0 && V2A.musEl.paused) { try { V2A.musEl.play().catch(function () {}); } catch (eMp) {} }
     }
     if (V2A.crowdGain) {
       var ct = playing ? 0.12 : 0.06;
@@ -5732,6 +5739,28 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
     renderer.setRenderTarget(BLOOM.rtScene);
     renderer.render(scene, camera);
+    if (/[?&]drawstat=1/.test(location.search) && !window.__ds) {
+      window.__ds = 1;
+      try {
+        var nm = 0, ni = 0, ns = 0, mats = {};
+        scene.traverse(function (o) {
+          if (!o.visible) return;
+          if (o.isInstancedMesh) { ni++; var mk = 'INST:' + (o.material && o.material.type) + ':' + o.count; mats[mk] = (mats[mk] || 0) + 1; return; }
+          if (o.isSprite) { ns++; return; }
+          if (o.isMesh && o.material) {
+            nm++;
+            var ms = Array.isArray(o.material) ? o.material : [o.material];
+            ms.forEach(function (mm) {
+              var k = (mm.map ? 'tex' : 'plain') + ':' + mm.type + ':' + (mm.color ? mm.color.getHexString() : '-') + ':' + (mm.transparent ? 'T' : 'O');
+              mats[k] = (mats[k] || 0) + 1;
+            });
+          }
+        });
+        var top = Object.keys(mats).map(function (k) { return [k, mats[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 12);
+        console.log('DRAWSTAT meshes=' + nm + ' inst=' + ni + ' sprites=' + ns + ' uniqMat=' + Object.keys(mats).length);
+        top.forEach(function (t) { console.log('DRAWTOP ' + t[1] + ' x ' + t[0]); });
+      } catch (eDs) { console.log('DRAWSTAT err ' + eDs.message); }
+    }
     if (/[?&]calls=1/.test(location.search)) { window.__sceneCalls = renderer.info.render.calls; window.__sceneTris = renderer.info.render.triangles; if (!window.__callsLogged) { window.__callsLogged = 1; try { console.log('SCENECALLS calls=' + window.__sceneCalls + ' tris=' + window.__sceneTris); } catch (eC) {} } }
     window.__calls = renderer.info.render.calls;
     window.__tris = renderer.info.render.triangles;
