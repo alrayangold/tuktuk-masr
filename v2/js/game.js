@@ -2837,12 +2837,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         mesh: mesh,
         kind: kind,
         s: (function () { var s0 = rnd(0, trackLen); if (s0 < 200 && Math.random() < 0.72) s0 = rnd(200, trackLen); return s0; })(),
-        lat: pick([-3.4, -1.7, 0, 1.7, 3.4]),
+        lat: pick([-3.4, -1.7, 1.7, 3.4]),
+        dir: 0,
         spd: rnd(9, 19),
         len: kind === 6 ? 5.4 : (kind === 8 ? 5.0 : (kind === 7 ? 2.9 : 4.4)),
         wid: kind === 6 ? 2.2 : (kind === 7 ? 1.6 : 2.0),
         cool: 0
       });
+      TRAFFIC[TRAFFIC.length - 1].dir = TRAFFIC[TRAFFIC.length - 1].lat < 0 ? 1 : -1;
     }
   }
 
@@ -3072,8 +3074,15 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var lim = CFG.roadW / 2 - 1.05;
     if (player.lat > lim) { player.lat = lim; }
     if (player.lat < -lim) { player.lat = -lim; }
+    if (LANE_T !== null && !ON_FOOT) {
+      var dlT = LANE_T - player.lat;
+      var stepT = clamp(dt * 3.2, 0, 1);
+      player.lat += dlT * stepT;
+      if (Math.abs(dlT) < 0.12) { player.lat = LANE_T; LANE_T = null; }
+    }
 
     player.s += player.spd * dt * (player.dir || 1);
+    player.s = ((player.s % trackLen) + trackLen) % trackLen;
     try { coTick(); } catch (eCO) {}
     distM += Math.max(0, player.spd) * dt * 0.9;
 
@@ -3189,14 +3198,15 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     for (var i = 0; i < TRAFFIC.length; i++) {
       var c = TRAFFIC[i];
       if (c.cool > 0) c.cool -= dt;
-      c.s = (c.s + c.spd * dt * (idle ? 0.6 : 1)) % trackLen;
+      var cdir = c.dir || 1;
+      c.s = ((c.s + c.spd * dt * (idle ? 0.6 : 1) * cdir) % trackLen + trackLen) % trackLen;
       var pp = posAt(c.s, c.lat);
       c.mesh.position.copy(pp.pos);
-      c.mesh.rotation.y = Math.atan2(pp.tan.x, pp.tan.z);
+      c.mesh.rotation.y = Math.atan2(pp.tan.x, pp.tan.z) + (cdir < 0 ? Math.PI : 0);
       var dcam = c.mesh.position.distanceTo(camera.position);
       c.mesh.visible = dcam > 13;
       if (CAR2_IM && c.ci !== undefined) {
-        _c2e.set(0, Math.atan2(pp.tan.x, pp.tan.z), 0, 'YXZ'); _c2q.setFromEuler(_c2e);
+        _c2e.set(0, Math.atan2(pp.tan.x, pp.tan.z) + (cdir < 0 ? Math.PI : 0), 0, 'YXZ'); _c2q.setFromEuler(_c2e);
         _c2m.compose(pp.pos, _c2q, _c2s);
         if (dcam <= 13) _c2m.makeScale(0.0001, 0.0001, 0.0001);
         for (var pi = 0; pi < CAR2_IM.length; pi++) {
@@ -3811,10 +3821,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
 
   var ON_FOOT = false, PARK = null, FOOT_OBJ = null, FOOT_MIX = null, FOOT_BTN = null, ENTER_BTN = null, NEAR_PLACE = null, TURN_BTN = null;
+  var LANE_T = null;
   function flipDir() {
     if (state !== 'play' || ON_FOOT) return;
     player.dir = -(player.dir || 1);
     player.spd = 0;
+    var wantLat = (player.dir < 0 ? 1 : -1) * Math.max(2.4, Math.min(3.6, Math.abs(player.lat) || 2.4));
+    LANE_T = wantLat;
     toast(player.dir < 0 ? 'لفيت ١٨٠ — ماشي في الاتجاه التاني' : 'لفيت ١٨٠ — راجع للاتجاه الأول', '#8fd3a0');
   }
   function initFootUI() {
@@ -6065,6 +6078,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
   if (/[?&]foot=1/.test(q)) setTimeout(function () { if (!ON_FOOT) toggleFoot(); }, 800);
   if (/[?&]turn=1/.test(q)) setTimeout(function () { try { flipDir(); console.log('TURN dir=' + player.dir); } catch (eT) {} }, 4000);
+  if (/[?&]dir=-1/.test(q)) setTimeout(function () { try { flipDir(); console.log('DIRSET ' + player.dir); } catch (eD) {} }, 1200);
+  if (/[?&]distlog=1/.test(q)) setInterval(function () { try { console.log('DISTLOG dist=' + Math.floor(distM) + ' s=' + Math.floor(player.s) + ' dir=' + player.dir + ' lat=' + player.lat.toFixed(1) + ' laneT=' + (typeof LANE_T === 'number' ? LANE_T.toFixed(1) : String(LANE_T)) + ' spd=' + player.spd.toFixed(1)); } catch (eL) {} }, 2000);
   var _coc = /[?&]country=(\d+)/.exec(q);
   if (_coc) setTimeout(function () { CO.i = parseInt(_coc[1], 10) % CO_LIST.length; coApply(); }, 1500);
   if (/[?&]gate=1/.test(q)) setTimeout(function () {
@@ -6186,6 +6201,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var sm = /[?&]sim=(\d+)/.exec(q);
     var secs = sm ? parseInt(sm[1], 10) : 0;
     gas = true;
+    if (/[?&]dirsim=1/.test(q)) { player.dir = -1; LANE_T = 2.4; }
     for (var i2 = 0; i2 < secs * 60; i2++) {
       var target = null, bestD = 1e9;
       for (var f2 = 0; f2 < FARES.length; f2++) {
