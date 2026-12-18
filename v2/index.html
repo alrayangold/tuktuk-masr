@@ -207,6 +207,8 @@
   .big:active{transform:translateY(4px);box-shadow:0 5px 0 #a86600,0 8px 20px rgba(0,0,0,.45)}
   .big.sm{font-size:16px;padding:12px 38px;margin-top:12px}
   .menuRow{display:flex;gap:10px;margin-top:14px}
+  .sectHdr{width:100%;max-width:330px;margin-top:14px;font-size:12px;font-weight:900;letter-spacing:.4px;
+    color:#9fd0ff;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.6)}
   .cityRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:330px;margin-top:10px}
   .cityGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;max-width:330px;
     margin-top:10px;padding:2px 2px 4px}
@@ -389,6 +391,11 @@
       <button class="mini" id="bLevels">المستويات</button>
       <button class="mini" id="bSettings">الإعدادات</button>
     </div>
+    <div class="sectHdr" id="coHdr">الدول</div>
+    <div class="cityRow" id="coRow">
+      <div class="cityGrid" id="coGrid"></div>
+    </div>
+    <div class="sectHdr">محافظات مصر</div>
     <div class="cityRow">
       <div class="cityGrid" id="cityGrid"></div>
     </div>
