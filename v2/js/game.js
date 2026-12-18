@@ -1363,6 +1363,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     return im;
   }
 
+  var PARK_PAINT = [0xd8d8dc, 0x2c3e50, 0xb03a2e, 0x3f6b8a, 0xe6e6e2, 0x7d5a3c,
+                    0xffffff, 0x1e4d3a, 0x9b2f2f, 0x2b2b30, 0x3c6e9e, 0x6b3f7a,
+                    0xc46a2a, 0x7d8a6a, 0xa8b0b6, 0xefe9d8];
   var BLD_COLS = [0xa9513c, 0x9c4a3a, 0xb2604a, 0x8f4133, 0xc9b48c, 0xd6c4a0, 0xc2ad84, 0xbb9d76, 0xd8c9a8, 0xa8614a,
     0x9d4c3c, 0xb8664c, 0xa5553f, 0xc6ab80, 0xd4c19b, 0x94402f];
   var SHOP_COLS = [0x1d3f4f, 0x5c1f24, 0x24303f, 0x3a2a1c, 0x1f3b2c, 0x40263f, 0x2b2f36];
@@ -2114,7 +2117,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var sd2 = Math.random() < 0.5 ? -1 : 1;
       if (CD.sea && sd2 === -1 && (pkIdx / NS) * trackLen < 245) continue;
       var off3 = sd2 * (half + CFG.kerbW + 1.35);
-      var ccol = [0xd8d8dc, 0x2c3e50, 0xb03a2e, 0x3f6b8a, 0xe6e6e2, 0x7d5a3c][pk2 % 6];
+      var ccol = PARK_PAINT[(pk2 * 7) % PARK_PAINT.length];
       var pr = Math.atan2(Sp.t.x, Sp.t.z) + (Math.random() < 0.5 ? 0 : Math.PI);
       var px3 = Sp.p.x + Sp.n.x * off3, pz3 = Sp.p.z + Sp.n.z * off3;
       parked.push({ x: px3, y: 0.02, z: pz3, sx: 1, sy: 1, sz: 1, ry: pr, c: ccol });
@@ -2748,15 +2751,21 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 
   // ---------------- traffic ----------------
   var TRAFFIC = [];
-  function carGeo(kind) {
-    var paint = [0xc9c9cc, 0x22303f, 0x7a2f28, 0x3d4f5f, 0xd9d6cc, 0x5b4a38][kind % 6];
+  var CAR_PAINT = [0xc9c9cc, 0x22303f, 0x7a2f28, 0x3d4f5f, 0xd9d6cc, 0x5b4a38,
+                   0xffffff, 0x8a8f96, 0x1e4d3a, 0x9b2f2f, 0x2b2b30, 0xd8d2c0,
+                   0x3c6e9e, 0x6b3f7a, 0xc46a2a, 0x7d8a6a, 0x5c6b7a, 0xa8b0b6];
+  var BUS_PAINT = [0xe9e7dd, 0xf2efe0, 0xcfe0e8, 0xe8dcc0, 0xd6e8d2, 0xe6e0ee];
+  var TRUCK_PAINT = [0xdfe2e0, 0xe8e2d0, 0xcfd8dd, 0xe6d9c2, 0xd9e2d4];
+  function carGeo(kind, v) {
+    v = v || 0;
+    var paint = CAR_PAINT[v % CAR_PAINT.length];
     var GLASS = 0x1b2733, TRIM = 0x14161c, LIGHT = 0xfff4cf, TAIL = 0xd8332a, BUMP = 0x2a2d34;
     function B(p, sz, c, r) { return { g: BOX, p: p, s: sz, c: c, r: r }; }
     function WHL(x, z, rad, w) { return { g: CYL, p: [x, rad, z], s: [rad, w, rad], r: [0, 0, Math.PI / 2], c: TRIM }; }
     function RIM(x, z, rad) { return { g: CYL, p: [x, rad, z], s: [rad, 0.07, rad], r: [0, 0, Math.PI / 2], c: 0xb9bcc2 }; }
     if (kind === 6) { // microbus
       return mergeParts([
-        B([0, 1.06, 0], [1.98, 1.30, 5.10], 0xe9e7dd),
+        B([0, 1.06, 0], [1.98, 1.30, 5.10], BUS_PAINT[v % BUS_PAINT.length]),
         B([0, 1.72, -0.05], [1.92, 0.12, 5.00], 0xdcd9cf),
         B([1.00, 1.42, -0.10], [0.03, 0.52, 4.20], GLASS),
         B([-1.00, 1.42, -0.10], [0.03, 0.52, 4.20], GLASS),
@@ -2776,7 +2785,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (kind === 8) { // small truck
       return mergeParts([
         B([0, 0.46, 0], [1.84, 0.26, 4.60], TRIM),
-        B([0, 1.08, 1.34], [1.94, 1.30, 1.76], 0xdfe2e0),
+        B([0, 1.08, 1.34], [1.94, 1.30, 1.76], TRUCK_PAINT[v % TRUCK_PAINT.length]),
         B([0, 1.40, 2.18], [1.74, 0.54, 0.05], GLASS, [-0.18, 0, 0]),
         B([0.99, 1.40, 1.20], [0.03, 0.50, 1.10], GLASS),
         B([-0.99, 1.40, 1.20], [0.03, 0.50, 1.10], GLASS),
@@ -2796,8 +2805,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         RIM(0.92, -1.60, 0.18), RIM(-0.92, -1.60, 0.18)
       ]);
     }
-    // sedan / hatch (kinds 0-5)
-    return mergeParts([
+    // sedan / hatch (kinds 0-5); kind 5 is a taxi
+    if (kind === 5) paint = 0xf0c020;
+    var sedan = [
       B([0, 0.62, 0], [1.78, 0.50, 4.20], paint),
       B([0, 0.34, 0], [1.72, 0.24, 4.06], TRIM),
       B([0, 0.90, 1.28], [1.70, 0.18, 1.48], paint, [-0.06, 0, 0]),
@@ -2823,7 +2833,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       WHL(0.86, -1.42, 0.36, 0.24), WHL(-0.86, -1.42, 0.36, 0.24),
       RIM(0.88, 1.42, 0.17), RIM(-0.88, 1.42, 0.17),
       RIM(0.88, -1.42, 0.17), RIM(-0.88, -1.42, 0.17)
-    ]);
+    ];
+    if (kind === 5) {
+      sedan.push(B([0, 1.60, -0.15], [0.40, 0.22, 0.30], 0xf7f4e8));
+      sedan.push(B([0, 1.50, -0.15], [0.32, 0.06, 0.22], 0x14161c));
+    }
+    return mergeParts(sedan);
   }
   var TUKTRAFFIC = [];
   var CAR2_IM = null, CAR2_LIST = [];
@@ -2855,7 +2870,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         TUKTRAFFIC.push(mesh);
         scene.add(mesh);
       } else {
-        mesh = new THREE.Mesh(carGeo(kind), vcMat());
+        mesh = new THREE.Mesh(carGeo(kind, Math.floor(Math.random() * 997)), vcMat());
         mesh.castShadow = true;
         scene.add(mesh);
       }
