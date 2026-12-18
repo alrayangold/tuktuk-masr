@@ -2895,6 +2895,28 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 
   // ---------------- palette ----------------
   var pal = PAL[0];
+  var TOD_IDX = -1, TOD_FORCE = null;
+  function todTick() {
+    var h = TOD_FORCE !== null ? TOD_FORCE : ((gameMin / 60) % 24);
+    var idx = (h >= 19.5 || h < 5.0) ? 2 : ((h >= 17.0 || (h >= 5.0 && h < 6.5)) ? 1 : 0);
+    if (idx !== TOD_IDX) {
+      TOD_IDX = idx;
+      try { applyPalette(idx); } catch (eTod) {}
+      try {
+        var f = idx === 2 ? 0.46 : (idx === 1 ? 0.82 : 1.0);
+        var seen = [];
+        scene.traverse(function (o) {
+          if (!o.isMesh || !o.material || Array.isArray(o.material)) return;
+          var m = o.material;
+          if (m.map && m.type === 'MeshBasicMaterial' && m.userData && !m.userData.noTint) {
+            if (seen.indexOf(m) < 0) { seen.push(m); m.color.setScalar(f); m.needsUpdate = true; }
+          }
+        });
+        console.log('TOD tint f=' + f + ' mats=' + seen.length);
+      } catch (eTint) {}
+      try { if (typeof hudSync === 'function') hudSync(); } catch (eTod2) {}
+    }
+  }
   function applyPalette(idx) {
     pal = PAL[idx % PAL.length];
     scene.fog.color.setHex(pal.fog);
@@ -5310,6 +5332,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
   function updateOrders(dt) {
     gameMin += dt * 1.4;
+    try { todTick(); } catch (eTt) {}
     var t = fmtClock(gameMin);
     if (clockEl) clockEl.textContent = t;
     if (phoneTimeEl) phoneTimeEl.textContent = t;
@@ -6275,6 +6298,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
   if (/[?&]foot=1/.test(q)) setTimeout(function () { if (!ON_FOOT) toggleFoot(); }, 800);
   if (/[?&]turn=1/.test(q)) setTimeout(function () { try { flipDir(); console.log('TURN dir=' + player.dir); } catch (eT) {} }, 4000);
+  var _tm2 = /[?&]tod=([0-9.]+)/.exec(q);
+  if (_tm2) setTimeout(function () { try { TOD_FORCE = parseFloat(_tm2[1]); TOD_IDX = -1; todTick(); console.log('TOD set=' + _tm2[1] + ' idx=' + TOD_IDX); } catch (eT3) { console.log('TOD err ' + eT3.message); } }, 2500);
   if (/[?&]dir=-1/.test(q)) setTimeout(function () { try { flipDir(); console.log('DIRSET ' + player.dir); } catch (eD) {} }, 1200);
   if (/[?&]distlog=1/.test(q)) setInterval(function () { try { console.log('DISTLOG dist=' + Math.floor(distM) + ' s=' + Math.floor(player.s) + ' dir=' + player.dir + ' lat=' + player.lat.toFixed(1) + ' laneT=' + (typeof LANE_T === 'number' ? LANE_T.toFixed(1) : String(LANE_T)) + ' spd=' + player.spd.toFixed(1)); } catch (eL) {} }, 2000);
   var _coc = /[?&]country=(\d+)/.exec(q);
