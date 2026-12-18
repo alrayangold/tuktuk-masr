@@ -22,7 +22,7 @@
   "TEX2:hd6": "assets/tex/hd/old_stone_wall.jpg",
   "TEX2:hd7": "assets/tex/hd/brushed_concrete.jpg",
   "TEX2:hd8": "assets/tex/hd/plaster_stone_wall_01.jpg",
-  "TEX2:hdroad": "assets/tex/hd/asphalt_04.jpg",
+  "TEX2:hdroad": "assets/tex/hd/asphalt_lane.jpg",
   "TEX2:hdpave": "assets/tex/hd/checkered_pavement_tiles.jpg",
   "TEX2:hd9": "assets/tex/hd/clay_plaster.jpg",
   "TEX2:hd10": "assets/tex/hd/blue_plaster_wall.jpg",
@@ -61,7 +61,9 @@
  "audio": {
   "crowd": "assets/audio/crowd.ogg",
   "engine": "assets/audio/engine.wav",
-  "steps": "assets/audio/steps.ogg"
+  "steps": "assets/audio/steps.ogg",
+  "horn": "assets/audio/horn.ogg",
+  "music": "assets/audio/music.ogg"
  },
  "sizes": {
   "assets/tex/texb64_facA.jpg": 21105,
@@ -85,7 +87,7 @@
   "assets/tex/hd/old_stone_wall.jpg": 3603324,
   "assets/tex/hd/brushed_concrete.jpg": 3590812,
   "assets/tex/hd/plaster_stone_wall_01.jpg": 3104861,
-  "assets/tex/hd/asphalt_04.jpg": 3999385,
+  "assets/tex/hd/asphalt_lane.jpg": 1071252,
   "assets/tex/hd/checkered_pavement_tiles.jpg": 2818669,
   "assets/tex/hd/blue_plaster_wall.jpg": 2483333,
   "assets/tex/hd/chipped_concrete.jpg": 2857897,
@@ -114,6 +116,8 @@
   "assets/audio/crowd.ogg": 335526,
   "assets/audio/engine.wav": 76332,
   "assets/audio/steps.ogg": 58286,
+  "assets/audio/horn.ogg": 7480,
+  "assets/audio/music.ogg": 887369,
   "assets/models/hd/Barrel_01/Barrel_01.gltf": 2711,
   "assets/models/hd/Barrel_01/Barrel_01.bin": 81756,
   "assets/models/hd/Barrel_01/textures/Barrel_01_explosive_arm_1k.jpg": 243594,
@@ -175,7 +179,7 @@
   "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg": 817424,
   "assets/models/hd/cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg": 398433
  },
- "total_bytes": 66872466,
+ "total_bytes": 64839182,
  "hdmodels": {
   "Barrel_01": {
    "Barrel_01.gltf": "assets/models/hd/Barrel_01/Barrel_01.gltf",
