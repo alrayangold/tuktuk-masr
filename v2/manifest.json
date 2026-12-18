@@ -44,7 +44,11 @@
   "cities": "data/cities.json",
   "places": "data/places.json"
  },
- "audio": {},
+ "audio": {
+  "crowd": "assets/audio/crowd.ogg",
+  "engine": "assets/audio/engine.wav",
+  "steps": "assets/audio/steps.ogg"
+ },
  "sizes": {
   "assets/tex/texb64_facA.jpg": 21105,
   "assets/tex/texb64_facB.jpg": 31279,
@@ -79,7 +83,10 @@
   "assets/img/shop_09.jpg": 11238,
   "assets/img/driver.png": 64409,
   "data/cities.json": 10584,
-  "data/places.json": 12110
+  "data/places.json": 12110,
+  "assets/audio/crowd.ogg": 335526,
+  "assets/audio/engine.wav": 76332,
+  "assets/audio/steps.ogg": 58286
  },
- "total_bytes": 3708931
+ "total_bytes": 4179075
 }
