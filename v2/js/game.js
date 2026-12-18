@@ -5958,6 +5958,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         if (pl) openPlace(pl);
       } catch (eD1) {}
     },
+    sayOnly: function (id) {
+      try {
+        var pl2 = null;
+        for (var j = 0; j < PLACES.length; j++) if (PLACES[j].id === id) pl2 = PLACES[j];
+        vendorSay(pl2 ? pl2.id : PLACES[0].id);
+      } catch (eD7) {}
+    },
     fight: function () { try { pedFight(); } catch (eD2) {} },
     horn: function () { try { horn(); } catch (eD3) {} },
     gas: function (on) { try { gas = !!on; } catch (eD4) {} },
