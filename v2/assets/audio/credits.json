@@ -1,32 +1,26 @@
 {
  "engine": {
-  "file": "assets/audio/engine.ogg",
-  "bytes": 1252904,
-  "title": "Swamp Environment Audio",
-  "source": "https://opengameart.org/content/swamp-environment-audio",
-  "license": [
-   "CC0"
-  ]
+  "file": "assets/audio/engine.wav",
+  "bytes": 76332,
+  "title": "Racing car engine sound loops",
+  "source": "https://opengameart.org/content/racing-car-engine-sound-loops",
+  "license": "CC0",
+  "duration_s": 0.86
  },
- "horn": null,
+ "crowd": {
+  "file": "assets/audio/crowd.ogg",
+  "bytes": 335526,
+  "title": "Crowd Shouting/Speaking Ambience",
+  "source": "https://opengameart.org/content/crowd-shoutingspeaking-ambience",
+  "license": "CC0",
+  "duration_s": 27.38
+ },
  "steps": {
   "file": "assets/audio/steps.ogg",
-  "bytes": 505975,
-  "title": "50 RPG sound effects",
-  "source": "https://opengameart.org/content/50-rpg-sound-effects",
-  "license": [
-   "CC0"
-  ]
- },
- "crowd": null,
- "traffic": {
-  "file": "assets/audio/traffic.mp3",
-  "bytes": 470820,
-  "title": "Scifi City - Ambient Loop",
-  "source": "https://opengameart.org/content/scifi-city-ambient-loop",
-  "license": [
-   "CC0"
-  ]
- },
- "music": null
+  "bytes": 58286,
+  "title": "Fantozzi's Footsteps (Grass/Sand & Stone)",
+  "source": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+  "license": "CC0",
+  "duration_s": 4.19
+ }
 }
