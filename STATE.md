@@ -54,3 +54,16 @@
 
 ## 7) هوكات مفيدة
 `?perf=1` عدّاد الأداء، `?hdtex=N` حجم تكستشرات الموديلات، `?noprops=1` بدون بروبس، `?auto=1&sim=N&seed=N` قيادة تلقائية، `?tod=H` ساعة اليوم، `?radio=1`، `?cap=1`، `?sync=1` تحميل متزامن (لليقطات).
+
+## 8) تحديث ١٨ ديسمبر ٤:٢٥ م — الأبك الجديد والحجم
+- **الحجم بقى 157.5 ميجا / 315 أصل** (كوميت 4aaca93): ٨ تراكات مزيكا CC0 من ألبوم «Chasing the Leviathan» (jomusic، OpenGameArt) — 46.5 ميجا، مصدرها في `v2/assets/audio/credits.json`.
+- **الراديو**: ٩ تراكات في الدوران + preload للتراك الجاي. الموسيقى بتتستريم عند الطلب (`window.audFetch` في loader.js) فمش بتتحمّل قبل اللعب: الفتح لسه 101 ملف / 26.9 ميجا.
+- **اللودر**: بينزّل ٦ ملفات بالتوازي (cb0f31e) — أسرع على شبكات الموبايل. وضع `?sync=1` فضل متسلسل (الأبك واللقطات).
+- **الأبك ٦**: Release باسم `apk-v6` → https://github.com/alrayangold/tuktuk-masr/releases/latest/download/rayan-masr.apk
+  - 147,820,895 بايت (141 ميجا) / sha256 69e5134e3b0bcf7ce1f3…
+  - **توقيع جديد** (شهادة f2e8a848…c20b3d): لازم تشيل النسخة القديمة قبل التثبيت.
+  - أوفلاين بالكامل: ٨ تراكات + 207 ملف موديل HD جوّه، و`js/filefetch.js` محقون في index.html.
+  - بناء الأبك من غير Android SDK كامل: نزّل build-tools r34 (`https://dl.google.com/android/repository/build-tools_r34-linux.zip`) واستخدم الأبك المنشور كقالب: انسخ كل الملفات ما عدا `assets/` و`META-INF/`، ضيف الأصول من المانيفست بس (323 ملف)، `zipalign -f -p 4`، ثم `apksigner sign` بالـkeystore.
+    - ملاحظة مهمة: `apksigner --ks-pass file:P` بيقرأ سطر لكل طلب (المخزن ثم المفتاح) — الملف لازم فيه **سطرين** بنفس الباسورد، وإلا `end of file reached`.
+- **v2/rayan-masr.apk القديم اتشال** (6fab978) وزرار «حمّل التطبيق» في شاشة البداية بيشاور على الـRelease (483d7ef).
+- **للنشر**: قيم الـvault مش مقروءة من الوكيل؛ اعمل توكن جديد من المتصفح (دخول github من الـvault + تأكيد باسورد) واحفظه في الـvault عبر `tools vault import` من CSV.
