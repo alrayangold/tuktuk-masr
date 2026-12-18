@@ -1,0 +1,72 @@
+{
+ "Barrel_01": {
+  "dir": "assets/models/hd/Barrel_01",
+  "main": "Barrel_01.gltf",
+  "bytes": 692947,
+  "source": "https://polyhaven.com/a/Barrel_01",
+  "license": "CC0"
+ },
+ "wooden_crate_01": {
+  "dir": "assets/models/hd/wooden_crate_01",
+  "main": "wooden_crate_01.gltf",
+  "bytes": 2277087,
+  "source": "https://polyhaven.com/a/wooden_crate_01",
+  "license": "CC0"
+ },
+ "plastic_crate_01": {
+  "dir": "assets/models/hd/plastic_crate_01",
+  "main": "plastic_crate_01.gltf",
+  "bytes": 3188865,
+  "source": "https://polyhaven.com/a/plastic_crate_01",
+  "license": "CC0"
+ },
+ "planter_pot_clay": {
+  "dir": "assets/models/hd/planter_pot_clay",
+  "main": "planter_pot_clay.gltf",
+  "bytes": 1797158,
+  "source": "https://polyhaven.com/a/planter_pot_clay",
+  "license": "CC0"
+ },
+ "painted_wooden_bench": {
+  "dir": "assets/models/hd/painted_wooden_bench",
+  "main": "painted_wooden_bench.gltf",
+  "bytes": 1989639,
+  "source": "https://polyhaven.com/a/painted_wooden_bench",
+  "license": "CC0"
+ },
+ "metal_stool_01": {
+  "dir": "assets/models/hd/metal_stool_01",
+  "main": "metal_stool_01.gltf",
+  "bytes": 2286960,
+  "source": "https://polyhaven.com/a/metal_stool_01",
+  "license": "CC0"
+ },
+ "metal_trash_can": {
+  "dir": "assets/models/hd/metal_trash_can",
+  "main": "metal_trash_can.gltf",
+  "bytes": 4994983,
+  "source": "https://polyhaven.com/a/metal_trash_can",
+  "license": "CC0"
+ },
+ "industrial_wall_lamp": {
+  "dir": "assets/models/hd/industrial_wall_lamp",
+  "main": "industrial_wall_lamp.gltf",
+  "bytes": 3778230,
+  "source": "https://polyhaven.com/a/industrial_wall_lamp",
+  "license": "CC0"
+ },
+ "CoffeeCart_01": {
+  "dir": "assets/models/hd/CoffeeCart_01",
+  "main": "CoffeeCart_01.gltf",
+  "bytes": 1835504,
+  "source": "https://polyhaven.com/a/CoffeeCart_01",
+  "license": "CC0"
+ },
+ "cardboard_box_01": {
+  "dir": "assets/models/hd/cardboard_box_01",
+  "main": "cardboard_box_01.gltf",
+  "bytes": 2168437,
+  "source": "https://polyhaven.com/a/cardboard_box_01",
+  "license": "CC0"
+ }
+}
