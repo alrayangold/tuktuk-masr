@@ -1,0 +1,32 @@
+{
+ "engine": {
+  "file": "assets/audio/engine.ogg",
+  "bytes": 1252904,
+  "title": "Swamp Environment Audio",
+  "source": "https://opengameart.org/content/swamp-environment-audio",
+  "license": [
+   "CC0"
+  ]
+ },
+ "horn": null,
+ "steps": {
+  "file": "assets/audio/steps.ogg",
+  "bytes": 505975,
+  "title": "50 RPG sound effects",
+  "source": "https://opengameart.org/content/50-rpg-sound-effects",
+  "license": [
+   "CC0"
+  ]
+ },
+ "crowd": null,
+ "traffic": {
+  "file": "assets/audio/traffic.mp3",
+  "bytes": 470820,
+  "title": "Scifi City - Ambient Loop",
+  "source": "https://opengameart.org/content/scifi-city-ambient-loop",
+  "license": [
+   "CC0"
+  ]
+ },
+ "music": null
+}
