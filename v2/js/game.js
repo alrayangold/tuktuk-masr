@@ -5961,6 +5961,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     fight: function () { try { pedFight(); } catch (eD2) {} },
     horn: function () { try { horn(); } catch (eD3) {} },
     gas: function (on) { try { gas = !!on; } catch (eD4) {} },
+    step: function (dt) { try { update(dt || 1 / 30); render(); } catch (eD6) {} },
     steer: function (v) { try { steerTarget = clamp(v, -1, 1); } catch (eD5) {} }
   };
   var camDist = 1, bCamEl = document.getElementById('bCam');
