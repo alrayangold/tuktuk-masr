@@ -5732,6 +5732,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
     renderer.setRenderTarget(BLOOM.rtScene);
     renderer.render(scene, camera);
+    if (/[?&]calls=1/.test(location.search)) { window.__sceneCalls = renderer.info.render.calls; window.__sceneTris = renderer.info.render.triangles; if (!window.__callsLogged) { window.__callsLogged = 1; try { console.log('SCENECALLS calls=' + window.__sceneCalls + ' tris=' + window.__sceneTris); } catch (eC) {} } }
     window.__calls = renderer.info.render.calls;
     window.__tris = renderer.info.render.triangles;
     BLOOM.quad.material = BLOOM.bright;
