@@ -2138,24 +2138,48 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     addInstanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0x26262c }), wires, false, false);
 
     // shop signs along the kerb
-    var WORDS = ['بقالة', 'كشري', 'صيدلية', 'موبايلات', 'حلاق', 'فول وطعمية', 'ورشة', 'كافيه', 'عطارة', 'مخبز', 'جزار', 'ملبس'];
-    var COLS = ['#c0392b', '#1f6f8b', '#2d7a46', '#8e44ad', '#b9770e', '#1a5276'];
-    for (var w2 = 0; w2 < 14; w2++) {
-      var idx = Math.floor((w2 + 0.5) * NS / 14);
+    var WORDS = ['بقالة', 'كشري', 'صيدلية', 'موبايلات', 'حلاق', 'فول وطعمية', 'ورشة', 'كافيه', 'عطارة', 'مخبز', 'جزار', 'ملبس',
+                 'سوبر ماركت', 'كوافير', 'أقمشة', 'كهربا وأدوات', 'سمكرة ودوكو', 'عصير فريش', 'حلويات', 'فرن بلدي', 'صرافة',
+                 'مكتبة', 'أحذية', 'بسكليت', 'ميكانيكا', 'دليفري', 'بطاطس', 'أدوات منزلية'];
+    var COLS = ['#c0392b', '#1f6f8b', '#2d7a46', '#8e44ad', '#b9770e', '#1a5276',
+                '#a3242b', '#0f6b5c', '#5a2d82', '#b3541e', '#1d3f7a', '#7a4b12'];
+    var KERB_N = 20;
+    for (var w2 = 0; w2 < KERB_N; w2++) {
+      var idx = Math.floor((w2 + 0.5) * NS / KERB_N);
       var S4 = SAMP[idx];
       var side4 = (w2 % 2 === 0) ? -1 : 1;
       var off4 = side4 * (half + CFG.kerbW + 1.6);
-      var tex = signTexture(WORDS[w2 % WORDS.length], COLS[w2 % COLS.length], '#fff6e0');
+      var tex = signTexture(pick(WORDS), pick(COLS), '#fff6e0');
       var mat = new THREE.MeshBasicMaterial({ map: tex });
-      var sm = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.7), mat);
-      sm.position.set(S4.p.x + S4.n.x * off4, 3.4, S4.p.z + S4.n.z * off4);
+      var sm = new THREE.Mesh(new THREE.PlaneGeometry(rnd(4.0, 5.2), rnd(1.45, 1.95)), mat);
+      var sy4 = rnd(3.15, 3.65);
+      sm.position.set(S4.p.x + S4.n.x * off4, sy4, S4.p.z + S4.n.z * off4);
       sm.rotation.y = Math.atan2(S4.t.x, S4.t.z) + (side4 > 0 ? -Math.PI / 2 : Math.PI / 2);
       sm.userData.kerbSign = 1;
       (ADD_TO || scene).add(sm);
       SIGNS.push(sm);
-      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 6), new THREE.MeshLambertMaterial({ color: 0x5a5f6a }));
-      post.position.set(sm.position.x, 1.6, sm.position.z);
+      var post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, sy4 + 0.2, 6), new THREE.MeshLambertMaterial({ color: 0x5a5f6a }));
+      post.position.set(sm.position.x, (sy4 + 0.2) / 2, sm.position.z);
       (ADD_TO || scene).add(post);
+    }
+    // smaller second row of shop boards: different sizes and heights so the kerb never repeats
+    var SMALL_N = 16;
+    for (var w3 = 0; w3 < SMALL_N; w3++) {
+      var idx3 = Math.floor((w3 + 1) * NS / (SMALL_N + 1));
+      var S5 = SAMP[idx3];
+      var side5 = (w3 % 2 === 0) ? 1 : -1;
+      var off5 = side5 * (half + CFG.kerbW + 1.15);
+      var tex3 = signTexture(pick(WORDS), pick(COLS), '#fff6e0');
+      var sm3 = new THREE.Mesh(new THREE.PlaneGeometry(rnd(2.0, 2.9), rnd(0.8, 1.1)), new THREE.MeshBasicMaterial({ map: tex3 }));
+      var sy5 = rnd(2.45, 3.0);
+      sm3.position.set(S5.p.x + S5.n.x * off5, sy5, S5.p.z + S5.n.z * off5);
+      sm3.rotation.y = Math.atan2(S5.t.x, S5.t.z) + (side5 > 0 ? -Math.PI / 2 : Math.PI / 2);
+      sm3.userData.kerbSign = 1;
+      (ADD_TO || scene).add(sm3);
+      SIGNS.push(sm3);
+      var post3 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, sy5, 6), new THREE.MeshLambertMaterial({ color: 0x5a5f6a }));
+      post3.position.set(sm3.position.x, sy5 / 2, sm3.position.z);
+      (ADD_TO || scene).add(post3);
     }
     flushModels();
   }
