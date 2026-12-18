@@ -9061,10 +9061,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (SITTING && SIT_POS) {
       var sfx = Math.sin(SIT_POS.face), sfz = Math.cos(SIT_POS.face);
       var srx = Math.cos(SIT_POS.face), srz = -Math.sin(SIT_POS.face);
-      tmpA.set(SIT_POS.p.x - sfx * 2.9 - srx * 1.3, SIT_POS.p.y + 1.32, SIT_POS.p.z - sfz * 2.9 - srz * 1.3);
+      tmpA.set(SIT_POS.p.x - sfx * 3.4 - srx * 1.9, SIT_POS.p.y + 1.78, SIT_POS.p.z - sfz * 3.4 - srz * 1.9);
       camPos.lerp(tmpA, k);
       camera.position.copy(camPos);
-      camera.lookAt(SIT_POS.p.x, SIT_POS.p.y + 0.85, SIT_POS.p.z);
+      camera.lookAt(SIT_POS.p.x, SIT_POS.p.y + 0.72, SIT_POS.p.z);
     } else if (framed && !SITTING) {
       var fp = framed.mesh.position;
       var road = posAt(framed.s, 0).pos;
@@ -11532,6 +11532,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 })();
 
 </script>
-<!-- build 1797560248 -->
+<!-- build 1797560394 -->
+<!-- build 1797560410 406036 -->
 </body>
 </html>
