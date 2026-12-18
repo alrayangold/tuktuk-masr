@@ -6650,6 +6650,49 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   scene.add(new THREE.AmbientLight(0xa08a70, 0.20));
   scene.add(hemi);
 
+  var DUST = null, _dustT = 0;
+  function buildDust() {
+    var N = 260, pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), i;
+    for (i = 0; i < N; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 76;
+      pos[i * 3 + 1] = 0.35 + Math.random() * 9.5;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 76;
+      vel[i * 3] = (Math.random() - 0.5) * 0.55;
+      vel[i * 3 + 1] = 0.05 + Math.random() * 0.18;
+      vel[i * 3 + 2] = (Math.random() - 0.5) * 0.55;
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    var cv = document.createElement('canvas'); cv.width = cv.height = 32;
+    var c2 = cv.getContext('2d');
+    var rg = c2.createRadialGradient(16, 16, 0, 16, 16, 16);
+    rg.addColorStop(0, 'rgba(255,247,226,0.95)');
+    rg.addColorStop(0.45, 'rgba(238,226,198,0.34)');
+    rg.addColorStop(1, 'rgba(238,226,198,0)');
+    c2.fillStyle = rg; c2.fillRect(0, 0, 32, 32);
+    var tx = new THREE.CanvasTexture(cv);
+    var mat = new THREE.PointsMaterial({ map: tx, size: 0.23, transparent: true, opacity: 0.42, depthWrite: false, sizeAttenuation: true, fog: true });
+    DUST = new THREE.Points(geo, mat);
+    DUST.frustumCulled = false;
+    DUST.renderOrder = 3;
+    scene.add(DUST);
+    DUST.userData = { p: pos, v: vel, n: N };
+  }
+  function stepDust() {
+    if (!DUST) return;
+    var now = performance.now();
+    var dt = _dustT ? Math.min(0.05, (now - _dustT) / 1000) : 0.016;
+    _dustT = now;
+    var p = DUST.userData.p, v = DUST.userData.v, n = DUST.userData.n;
+    var cx = camera.position.x, cz = camera.position.z;
+    for (var i = 0; i < n; i++) {
+      p[i * 3] += v[i * 3] * dt; p[i * 3 + 1] += v[i * 3 + 1] * dt; p[i * 3 + 2] += v[i * 3 + 2] * dt;
+      if (p[i * 3 + 1] > 10.2) p[i * 3 + 1] = 0.3;
+      if (p[i * 3] - cx > 38) p[i * 3] -= 76; else if (p[i * 3] - cx < -38) p[i * 3] += 76;
+      if (p[i * 3 + 2] - cz > 38) p[i * 3 + 2] -= 76; else if (p[i * 3 + 2] - cz < -38) p[i * 3 + 2] += 76;
+    }
+    DUST.geometry.attributes.position.needsUpdate = true;
+  }
   function buildSky() {
     var cv = document.createElement('canvas');
     cv.width = 512; cv.height = 256;
@@ -6660,7 +6703,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     SKYDOME.tex = t0;
     var skyGeo = new THREE.SphereGeometry(236, 24, 16);
     SKY_PHOTO = (window.TEX2 && TEX2.sky) ? tex2('sky') : null;
-    if (SKY_PHOTO) { SKY_PHOTO.wrapS = THREE.RepeatWrapping; SKY_PHOTO.wrapT = THREE.ClampToEdgeWrapping; SKY_PHOTO.repeat.set(1, 0.42); SKY_PHOTO.offset.set(0, 0.58); }
+    if (SKY_PHOTO) { SKY_PHOTO.wrapS = THREE.RepeatWrapping; SKY_PHOTO.wrapT = THREE.ClampToEdgeWrapping; SKY_PHOTO.repeat.set(1, 0.52); SKY_PHOTO.offset.set(0, 0.48); }
     SKYDOME.mesh = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: SKY_PHOTO || t0, side: THREE.BackSide, fog: false, depthWrite: false }));
     SKYDOME.mesh.frustumCulled = false;
     SKYDOME.mesh.renderOrder = -1;
@@ -10898,12 +10941,14 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       }
     }
    } catch (e) { document.title = 'ERRF: ' + e.message + ' | ' + String(e.stack || '').split('\n')[1]; }
+    try { stepDust(); } catch (e2) {}
     requestAnimationFrame(frame);
   }
 
   // ---------------- init ----------------
   buildRoad();
   buildSky();
+  buildDust();
   placeLayout();
   loadHuman();
   loadModels5(function () {
