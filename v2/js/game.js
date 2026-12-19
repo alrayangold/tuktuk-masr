@@ -2150,6 +2150,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
                  'زهور', 'مفاتيح', 'غيار زيت', 'كاوتش', 'موبايل صيانة', 'شحن رصيد', 'مكوجي', 'توك توك'];
     var COLS = ['#c0392b', '#1f6f8b', '#2d7a46', '#8e44ad', '#b9770e', '#1a5276',
                 '#a3242b', '#0f6b5c', '#5a2d82', '#b3541e', '#1d3f7a', '#7a4b12'];
+    var AW_COLS = [0xc0392b, 0x1f6f8b, 0x2d7a46, 0xb9770e, 0x8e44ad, 0x1a5276, 0xa3242b, 0x0f6b5c];
+    var awnings = [], crates = [];
     var KERB_N = 26;
     for (var w2 = 0; w2 < KERB_N; w2++) {
       var idx = Math.floor((w2 + 0.5) * NS / KERB_N);
@@ -2168,6 +2170,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, sy4 + 0.2, 6), new THREE.MeshLambertMaterial({ color: 0x5a5f6a }));
       post.position.set(sm.position.x, (sy4 + 0.2) / 2, sm.position.z);
       (ADD_TO || scene).add(post);
+      // striped awning over the shop front + crates on the pavement
+      var ax = S4.p.x + S4.n.x * (off4 - side4 * 0.85), az = S4.p.z + S4.n.z * (off4 - side4 * 0.85);
+      awnings.push({ x: ax, y: sy4 + 0.86, z: az, sx: rnd(4.2, 5.4), sy: 0.14, sz: 1.7, ry: Math.atan2(S4.t.x, S4.t.z), c: pick(AW_COLS) });
+      if (w2 % 2 === 0) {
+        for (var cr = 0; cr < 2; cr++) {
+          var cx = S4.p.x + S4.n.x * (off4 + side4 * rnd(0.3, 1.1)) + S4.t.x * rnd(-1.6, 1.6);
+          var cz = S4.p.z + S4.n.z * (off4 + side4 * rnd(0.3, 1.1)) + S4.t.z * rnd(-1.6, 1.6);
+          crates.push({ x: cx, y: 0.30 + cr * 0.34, z: cz, sx: rnd(0.55, 0.85), sy: 0.34, sz: rnd(0.45, 0.7), ry: rnd(0, 3.14), c: pick([0xb9814a, 0xa9713c, 0x2d7a46, 0x1f6f8b, 0xc9a227]) });
+        }
+      }
     }
     // smaller second row of shop boards: different sizes and heights so the kerb never repeats
     var SMALL_N = 20;
@@ -2188,6 +2200,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       post3.position.set(sm3.position.x, sy5 / 2, sm3.position.z);
       (ADD_TO || scene).add(post3);
     }
+    if (awnings.length) addInstanced(BOX, vcMat(), awnings, true, false);
+    if (crates.length) addInstanced(BOX, vcMat(), crates, true, false);
     flushModels();
   }
 
@@ -2638,16 +2652,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     // headlight cones at night
     var coneMat = new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
     for (var h = 0; h < 2; h++) {
-      var cone = new THREE.Mesh(new THREE.ConeGeometry(2.2, 12, 8, 1, true), coneMat);
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(1.45, 9, 8, 1, true), coneMat);
       cone.rotation.x = Math.PI / 2;
-      cone.position.set(h ? 0.52 : -0.52, 0.95, 7.4);
+      cone.position.set(h ? 0.52 : -0.52, 0.9, 6.2);
       cone.rotation.z = Math.PI;
       TUK.add(cone);
       TUK_LIGHTS.push(cone);
     }
     var glowMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xfff0c0, opacity: 0 });
     for (var g2 = 0; g2 < 2; g2++) {
-      var sp = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), glowMat);
+      var sp = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.1), glowMat);
       sp.position.set(g2 ? 0.52 : -0.52, 1.0, 1.5);
       TUK.add(sp);
       TUK_LIGHTS.push(sp);
@@ -3009,7 +3023,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (REFL) REFL.visible = pal.night;
     if (TUK) {
       TUK.userData.glowMat.opacity = pal.night ? 0.85 : 0.0;
-      TUK.userData.coneMat.opacity = pal.night ? 0.13 : 0.0;
+      TUK.userData.coneMat.opacity = pal.night ? 0.075 : 0.0;
     }
     BLOOM_STR = pal.night ? 1.25 : (pal.lamps > 0.2 ? 0.6 : 0.32);
     tintSky();
