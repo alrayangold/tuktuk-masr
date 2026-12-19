@@ -3668,6 +3668,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       goods: [ { n: 'مفتاح إنجليزي', c: 75, e: 8, sc: 40 }, { n: 'مسامير', c: 20, e: 30 }, { n: 'شاكوش', c: 65, e: 10, sc: 35 }, { n: 'سلك', c: 35, e: 20 } ] },
     { id: 'tailor', kind: 'shop', name: 'الترزي', sub: 'خياطة وتعديل', frac: 0.55, side: -1, col: 0x8a3f6b, sign: 'ترزي الأسطى نبيل',
       goods: [ { n: 'تضييق بنطلون', c: 60, e: 15, sc: 50 }, { n: 'تغيير سوستة', c: 40, e: 20, sc: 40 }, { n: 'قص قميص', c: 90, e: 12, sc: 60 } ] },
+    { id: 'butcher', kind: 'shop', name: 'الجزار', sub: 'لحمة طازة', frac: 0.66, side: 1, col: 0xa8323a, dark: 0x6f1f26, sign: 'جزار الأسطى سيد',
+      goods: [ { n: 'كيلو لحمة', c: 240, e: 18 }, { n: 'فراخ كيلو', c: 130, e: 20 }, { n: 'كبدة', c: 90, e: 14 }, { n: 'سجق', c: 110, e: 16 } ] },
     { id: 'juice', kind: 'shop', name: 'عصير وقصب', sub: 'ساقع وطازة', frac: 0.78, side: 1, col: 0xd06a2a, sign: 'عصير الأسطة سمير',
       goods: [ { n: 'قصب كبير', c: 20, e: 30 }, { n: 'عصير برتقان', c: 25, e: 26 }, { n: 'ليمون بالنعناع', c: 22, e: 24 }, { n: 'مانجا', c: 30, e: 20 } ] }
   ];
@@ -4057,7 +4059,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
   var VENDOR_KIND = { kiosk: 'kiosk', cafe: 'cafe', groc: 'greengrocer', fruits: 'fruit', produce: 'greengrocer',
                       hardware: 'blacksmith', tailor: 'tailor', juice: 'juice',
-                      bakery: 'bakery', barber: 'barber', mobile: 'mobile', pharm: 'pharm', garage: 'garage', petrol: 'petrol' };
+                      bakery: 'bakery', barber: 'barber', mobile: 'mobile', pharm: 'pharm', garage: 'garage', petrol: 'petrol',
+                      butcher: 'butcher' };
   var VENDOR_TEXT = {
     greengrocer: ['أهلاً يا معلم… عايز إيه النهاردة؟', 'الطماطم حلوة النهاردة… بكام يا معلّم؟', 'اتفضل… ربنا يبارك'],
     juice: ['قصب ساقع… على طول', 'كوباية ولا اتنين يا معلم؟', 'اتفضل… هني وشفا'],
