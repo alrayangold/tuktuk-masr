@@ -77,8 +77,10 @@
       (m.img && m.img.shops || []).forEach(function (u, i) { add(u, 'shop', i); });
       if (m.img && m.img.driver) add(m.img.driver, 'driver', 'driver');
       Object.keys(m.json || {}).forEach(function (k) { add(m.json[k], 'json', k); });
+      window.AUDIO_MANIFEST = m.audio || {};
       Object.keys(m.audio || {}).forEach(function (k) {
         if (/^st\d+$/.test(k)) return;   // radio music stations stream on demand (see audFetch)
+        if (/^v_/.test(k)) return;        // voices/radio talk/jibes load on first use (see audFetch)
         add(m.audio[k], 'audio', k);
       });
       var hdm = m.hdmodels || {};

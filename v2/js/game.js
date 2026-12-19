@@ -4095,6 +4095,23 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         VENDOR_EL.play().catch(function () {});
       } catch (eV1) {}
     }
+    if (!files.length && window.AUDIO_MANIFEST) {
+      var cand = Object.keys(window.AUDIO_MANIFEST).filter(function (k2) { return k2.indexOf('v_vendor_' + kind + '_') === 0; });
+      if (cand.length) {
+        var pick = cand[Math.floor(Math.random() * cand.length)];
+        if (window.audFetch) {
+          window.audFetch(pick).then(function (u) {
+            if (!u) return;
+            try {
+              if (!VENDOR_EL) VENDOR_EL = new Audio();
+              VENDOR_EL.src = u; VENDOR_EL.volume = 0.9; VENDOR_EL.play().catch(function () {});
+            } catch (eV4) {}
+          });
+        }
+        if (lines.length) { try { toast('🗣️ ' + lines[idx % lines.length], '#bfe8ff'); } catch (eV5) {} }
+        return;
+      }
+    }
     if (!files.length) { try { vendorCall(kind); } catch (eV3) {} }
     if (lines.length) { try { toast('🗣️ ' + lines[idx % lines.length], '#bfe8ff'); } catch (eV2) {} }
   }
@@ -4149,6 +4166,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     var files = [];
     Object.keys(A).forEach(function (k) { if (k.indexOf('v_fight_') === 0) files.push(k); });
     files.sort();
+    if (!files.length && window.AUDIO_MANIFEST) {
+      var fc = Object.keys(window.AUDIO_MANIFEST).filter(function (k3) { return k3.indexOf('v_fight_') === 0; });
+      if (fc.length && window.audFetch) {
+        var fp = fc[Math.floor(Math.random() * fc.length)];
+        window.audFetch(fp).then(function (u) {
+          if (!u) return;
+          try { if (!FIGHT_EL) FIGHT_EL = new Audio(); FIGHT_EL.src = u; FIGHT_EL.volume = 0.9; FIGHT_EL.play().catch(function () {}); } catch (eF2) {}
+        });
+      }
+    }
     if (files.length) {
       try {
         if (!FIGHT_EL) FIGHT_EL = new Audio();
@@ -4307,11 +4334,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   // ---------------- pedestrians (real photo billboards) ----------------
   var PEDS = [], PED_N = 112;
   // ---- adaptive quality governor (performance guard) ----
-  var QUAL = { lvl: 2, name: 'high', pedFar: 70, pedFar2: 4900, carFar: 9999, refl: true, shadow: true, dpr: 0, bloom: true, ms: 0, cool: 0, hi: 0, lock: false };
+  var QUAL = { lvl: 2, name: 'high', pedFar: 52, pedFar2: 2704, carFar: 135, refl: true, shadow: true, dpr: 0, bloom: true, ms: 0, cool: 0, hi: 0, lock: false, tPlay: 0 };
   function applyQual(l) {
     l = Math.max(0, Math.min(2, l | 0));
     QUAL.lvl = l;
-    if (l >= 2) { QUAL.name = 'high'; QUAL.pedFar = 70; QUAL.carFar = 9999; QUAL.refl = true; QUAL.shadow = true; QUAL.dpr = 0; QUAL.bloom = true; }
+    if (l >= 2) { QUAL.name = 'high'; QUAL.pedFar = 52; QUAL.carFar = 135; QUAL.refl = true; QUAL.shadow = true; QUAL.dpr = 0; QUAL.bloom = true; }
     else if (l === 1) { QUAL.name = 'mid'; QUAL.pedFar = 46; QUAL.carFar = 48; QUAL.refl = false; QUAL.shadow = true; QUAL.dpr = 0; QUAL.bloom = true; }
     else { QUAL.name = 'low'; QUAL.pedFar = 30; QUAL.carFar = 30; QUAL.refl = false; QUAL.shadow = false; QUAL.dpr = 0.78; QUAL.bloom = false; }
     QUAL.pedFar2 = QUAL.pedFar * QUAL.pedFar;
@@ -6676,7 +6703,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         var _fps = 1 / avg;
         window.__fps = Math.round(_fps * 10) / 10;
         QUAL.n = (QUAL.n || 0) + 1;
-        if (!QUAL.lock && QUAL.n > 1) {
+        QUAL.tPlay += avg * 60;
+        if (!QUAL.lock && QUAL.tPlay > 3) {
           if (_fps < 45 && QUAL.lvl > 0 && QUAL.cool === 0) { applyQual(QUAL.lvl - 1); QUAL.cool = 3; QUAL.hi = 0; }
           else if (_fps > 55 && QUAL.lvl < 2) { QUAL.hi = (QUAL.hi || 0) + 1; if (QUAL.hi >= 3 && QUAL.cool === 0) { applyQual(QUAL.lvl + 1); QUAL.cool = 6; QUAL.hi = 0; } }
           else if (_fps <= 55) QUAL.hi = 0;
@@ -6723,6 +6751,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
     if (CAMOVR) { camera.position.copy(CAMOVR.pos); camera.lookAt(CAMOVR.look); }
     if (SKYDOME && SKYDOME.mesh) { SKYDOME.mesh.position.copy(camera.position); SKYDOME.mesh.rotation.y += dt * 0.006; }
+    if (!window.__bootMs) { try { window.__bootMs = Math.round(performance.now()); } catch (eBm) {} }
     renderScene();
     if (window.__stats) {
       window.__frames = (window.__frames || 0) + 1;
@@ -7093,6 +7122,10 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
   }
   if (/[?&]stats=1/.test(q)) { window.__stats = true; simMode = true; startGame(selLevel); }
+  try {
+    var _dm = (navigator.deviceMemory || 4), _hc = (navigator.hardwareConcurrency || 4);
+    if (_dm <= 3 || _hc <= 4) { applyQual(1); window.__weakDev = { dm: _dm, hc: _hc }; }
+  } catch (eWk) {}
   var _qm = /[?&]q=(\d)/.exec(q);
   if (_qm) { QUAL.lock = true; applyQual(parseInt(_qm[1], 10)); }
   var uim = /[?&]ui=([a-z]+)/.exec(q);
