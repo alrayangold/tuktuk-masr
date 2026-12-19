@@ -115,3 +115,12 @@
 - **الحل في v12**: `resources.arsc` مخزّن (Stored) + `zipalign -p 4`، و`targetSdkVersion` اتحوّل 32→29 بباتش على المانيفست الثنائي (الإزاحة 1584، القيمة int 32→29). minSdk فضل 21.
 - **الملف**: Release `apk-v12` — 147,985,765 بايت، sha256 `113fb7866c93e011b8de04763362156c8b56cedf9ec5fca5c8e6df51f7b3519b`، نفس شهادة v7.
 - **قاعدة من الأب**: أي أبك جاي بنفس الإعدادات (arsc مخزّن + targetSdk 29). السكربت: `tools/build-apk.sh BASE_APK OUT_APK` بيعمل كل ده ويتحقق منه.
+
+## 15) جولة أداء (١٩ ديسمبر ٨:٢٦ م) — إصدار polish2-20261219-11 + Release apk-v14
+- **قبل اللعب**: ٥٢ ملف / ٢٥.٠ ميجا → ٤٨ ملف / ١٨.٥ ميجا. الصوت (٧ ملفات/٧.٣ ميجا) بينزل في الخلفية بعد boot، والأصوات المسجّلة/الراديو (٤٩ ملف) عند أول استخدام عبر `audFetch`. (الـ٥٤ ميجا الشهيرة كانت ٤٤ ميجا منها تراكات موسيقى بتنزل أصلاً عند الطلب.)
+- **الرسم**: 285 call / 712,366 مثلث → 242 call / 478,848 مثلث (لقطة تانية 262/660,796). المصدر: `pedFar 52` (كان 70)، `carFar 135` (كان بلا حد)، انعكاسات مقفولة تحت «عالي».
+- **الجافيرنر**: قرار بعد ٣ ثواني لعب (`QUAL.tPlay > 3`)، والأجهزة الضعيفة (`deviceMemory ≤ 3` أو `hardwareConcurrency ≤ 4`) بتبدأ `applyQual(1)`.
+- **قياس**: `window.__bootMs` = وقت أول إطار. القياس المحلي: `google-chrome --headless=new --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --dump-dom '<url>?seed=7&nophone=1&stats=1&calls=1'` واقرأ `<title>CALLS:.. TRI:..` — أسرع طريقة للمقارنة قبل/بعد بدون الشبكة.
+- **الأبك**: `tools/build-apk.sh /tmp/rayan-masr-v11.apk OUT` (بياخد base قديم + يحدّث game.js/index.html/loader.js/manifest/voices + targetSdk 29 + arsc stored + zipalign + sign). **لازم يتأكد إن loader.js وindex.html جوّه الأبك مطابقين للريبو** — أول محاولة (v13) طلعت بـloader قديم فاتمسحت.
+- **v14**: 147,990,008 بايت، sha256 `8198a17302bbd7bacfabbe1ec16bf14bf54b5657c2eee5675eb553307d4b5f61`.
+- **متبقي**: زمن أول إطار على جهاز حقيقي (محتاج قراءة من محمد)، وقياس اللايف على المتصفح السحابي لما شبكته ترجع.
