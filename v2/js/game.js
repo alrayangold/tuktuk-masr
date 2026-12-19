@@ -6008,6 +6008,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
   // ---- demo/promo hooks (used to record gameplay videos) ----
   window.__demo = {
+    tod: function (h) { try { TOD_FORCE = h; TOD_IDX = -1; todTick(); } catch (eDT) {} },
+    country: function (n) { try { CO.i = (n | 0) % CO_LIST.length; coApply(); } catch (eDC) {} },
     say: function (id) {
       try {
         var pl = null;
