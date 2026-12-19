@@ -6616,17 +6616,18 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         if (avg > 0.034) { slowCount++; if (slowCount >= 2 && gfxHigh && QUAL.lvl >= 2) { gfxHigh = false; resize(); } }
         else slowCount = 0;
         fAcc = 0; fN = 0;
-        // adaptive quality: 5s warm-up, then step down under 45fps, back up over 55fps
+        // adaptive quality: skip the first window (warm-up), then step down under 45fps,
+        // step back up after three windows over 55fps, with a cooldown so it can't flutter
         var _fps = 1 / avg;
         window.__fps = Math.round(_fps * 10) / 10;
-        try { window.__qdbg = { ms: Math.round(QUAL.ms), cool: QUAL.cool, hi: QUAL.hi, lvl: QUAL.lvl, lock: QUAL.lock }; } catch (eQD) { window.__qdbg = 'ERR ' + eQD.message; }
-        QUAL.ms += avg * 60;
-        if (QUAL.cool > 0) QUAL.cool--;
-        if (!QUAL.lock && QUAL.ms > 5000 && QUAL.cool === 0) {
-          if (_fps < 45 && QUAL.lvl > 0) { applyQual(QUAL.lvl - 1); QUAL.cool = 2; QUAL.hi = 0; }
-          else if (_fps > 55 && QUAL.lvl < 2) { QUAL.hi++; if (QUAL.hi >= 3) { applyQual(QUAL.lvl + 1); QUAL.cool = 4; QUAL.hi = 0; } }
+        QUAL.n = (QUAL.n || 0) + 1;
+        if (!QUAL.lock && QUAL.n > 1) {
+          if (_fps < 45 && QUAL.lvl > 0 && QUAL.cool === 0) { applyQual(QUAL.lvl - 1); QUAL.cool = 3; QUAL.hi = 0; }
+          else if (_fps > 55 && QUAL.lvl < 2) { QUAL.hi = (QUAL.hi || 0) + 1; if (QUAL.hi >= 3 && QUAL.cool === 0) { applyQual(QUAL.lvl + 1); QUAL.cool = 6; QUAL.hi = 0; } }
           else if (_fps <= 55) QUAL.hi = 0;
         }
+        if (QUAL.cool > 0) QUAL.cool--;
+        try { window.__qdbg = { n: QUAL.n, fps: window.__fps, cool: QUAL.cool, hi: QUAL.hi, lvl: QUAL.lvl, lock: QUAL.lock }; } catch (eQD) { window.__qdbg = 'ERR ' + eQD.message; }
       }
     }
     update(dt);
