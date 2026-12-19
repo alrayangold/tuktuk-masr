@@ -6619,6 +6619,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         // adaptive quality: 5s warm-up, then step down under 45fps, back up over 55fps
         var _fps = 1 / avg;
         window.__fps = Math.round(_fps * 10) / 10;
+        try { window.__qdbg = { ms: Math.round(QUAL.ms), cool: QUAL.cool, hi: QUAL.hi, lvl: QUAL.lvl, lock: QUAL.lock }; } catch (eQD) { window.__qdbg = 'ERR ' + eQD.message; }
         QUAL.ms += avg * 60;
         if (QUAL.cool > 0) QUAL.cool--;
         if (!QUAL.lock && QUAL.ms > 5000 && QUAL.cool === 0) {
