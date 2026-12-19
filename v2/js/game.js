@@ -5162,6 +5162,24 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         o.connect(lp); lp.connect(g); g.connect(busAmb || master);
         o.start(st); o.stop(st + 0.19);
       }
+    } else if (pickN < 0.44) {
+      // passing car whoosh (filtered noise sweep)
+      try {
+        var wlen = Math.floor(AC.sampleRate * 0.7);
+        var wb = AC.createBuffer(1, wlen, AC.sampleRate);
+        var wd = wb.getChannelData(0);
+        for (var wi = 0; wi < wlen; wi++) wd[wi] = (Math.random() * 2 - 1) * (1 - wi / wlen);
+        var ws = AC.createBufferSource(); ws.buffer = wb;
+        var wf = AC.createBiquadFilter(); wf.type = 'bandpass'; wf.Q.value = 1.4;
+        var wg = AC.createGain(); wg.gain.value = 0.0;
+        wf.frequency.setValueAtTime(420 + Math.random() * 220, t0);
+        wf.frequency.exponentialRampToValueAtTime(1500 + Math.random() * 900, t0 + 0.55);
+        wg.gain.setValueAtTime(0.0001, t0);
+        wg.gain.exponentialRampToValueAtTime(0.030, t0 + 0.22);
+        wg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.62);
+        ws.connect(wf); wf.connect(wg); wg.connect(busAmb || master);
+        ws.start(t0); ws.stop(t0 + 0.68);
+      } catch (eWh) {}
     } else if (pickN < 0.56) {
       // kids shouting
       for (var k = 0; k < 3; k++) {
@@ -5281,7 +5299,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         } catch (e) { streetLfo = null; }
       }
     }
-    if (state === 'play' && !muted) { streetT -= dt; if (streetT <= 0) { streetEvent(); streetT = 1.6 + Math.random() * 3.2; } }
+    if (state === 'play' && !muted) { streetT -= dt; if (streetT <= 0) { streetEvent(); streetT = 1.15 + Math.random() * 2.5; } }
     birdT -= dt; cricketT -= dt;
     if (state === 'play' && !muted) {
       if (!pal.night && birdT <= 0) { chirp(); birdT = rnd(7, 15); }
