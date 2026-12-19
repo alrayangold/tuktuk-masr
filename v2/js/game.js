@@ -1337,7 +1337,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   var ROAD, DASHES, GROUND;
 
   // ---------------- city props ----------------
-  var BLD, WINS, PALMS, LAMPS, LAMP_GLOW, POOLS, SIGNS = [];
+  var BLD, WINS, PALMS, LAMPS, LAMP_GLOW, POOLS, REFL, SIGNS = [];
   var SHOPGLOW = [];
   var BLDM = [];
   var TUK, TUK_LIGHTS = [], CARS = [];
@@ -2071,7 +2071,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       { g: BOX, p: [0.55, 6.3, 0], s: [1.2, 0.12, 0.12], c: 0x6a6f7a },
       { g: BOX, p: [1.1, 6.2, 0], s: [0.5, 0.18, 0.32], c: 0xffe6a8 }
     ]);
-    var lamps = [], glows = [], pools = [];
+    var lamps = [], glows = [], pools = [], streaks = [];
     for (var k = 12; k < NS; k += 24) {
       var S3 = SAMP[k];
       var side3 = (k % 48 === 12) ? -1 : 1;
@@ -2081,16 +2081,21 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       var ry3 = Math.atan2(S3.t.x, S3.t.z) + (side3 > 0 ? Math.PI : 0);
       lamps.push({ x: lx, y: 0.24, z: lz, sx: 1, sy: 1, sz: 1, ry: ry3 });
       glows.push({ x: lx + S3.n.x * -side3 * 1.1, y: 6.4, z: lz + S3.n.z * -side3 * 1.1, sx: 5.5, sy: 5.5, sz: 5.5, ry: 0 });
-      pools.push({ x: lx + S3.n.x * -side3 * 2.4, y: 0.03, z: lz + S3.n.z * -side3 * 2.4, sx: 18, sy: 18, sz: 18, ry: 0 });
+      pools.push({ x: lx + S3.n.x * -side3 * 2.4, y: 0.03, z: lz + S3.n.z * -side3 * 2.4, sx: 21, sy: 21, sz: 21, ry: 0 });
+      streaks.push({ x: lx + S3.n.x * -side3 * 5.0, y: 0.035, z: lz + S3.n.z * -side3 * 5.0, sx: 2.8, sy: 13, sz: 1, ry: Math.atan2(S3.t.x, S3.t.z) });
     }
     LAMPS = addInstanced(poleGeo, vcMat(), lamps, true, false);
     var glowMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffbe63 });
     LAMP_GLOW = addInstanced(new THREE.PlaneGeometry(1, 1), glowMat, glows, false, false);
     LAMP_GLOW.visible = false;
-    var poolMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffb659, opacity: 0.78 });
+    var poolMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffb659, opacity: 0.92 });
     var poolGeo = new THREE.PlaneGeometry(1, 1); poolGeo.rotateX(-Math.PI / 2);
     POOLS = addInstanced(poolGeo, poolMat, pools, false, false);
     POOLS.visible = false;
+    var reflMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffc27a, opacity: 0.32 });
+    var reflGeo = new THREE.PlaneGeometry(1, 1); reflGeo.rotateX(-Math.PI / 2);
+    REFL = addInstanced(reflGeo, reflMat, streaks, false, false);
+    REFL.visible = false;
 
     // balconies on some buildings, parked cars along the kerb, overhead wires
     for (var bb = 0; bb < blds.length; bb++) {
@@ -2140,10 +2145,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     // shop signs along the kerb
     var WORDS = ['بقالة', 'كشري', 'صيدلية', 'موبايلات', 'حلاق', 'فول وطعمية', 'ورشة', 'كافيه', 'عطارة', 'مخبز', 'جزار', 'ملبس',
                  'سوبر ماركت', 'كوافير', 'أقمشة', 'كهربا وأدوات', 'سمكرة ودوكو', 'عصير فريش', 'حلويات', 'فرن بلدي', 'صرافة',
-                 'مكتبة', 'أحذية', 'بسكليت', 'ميكانيكا', 'دليفري', 'بطاطس', 'أدوات منزلية'];
+                 'مكتبة', 'أحذية', 'بسكليت', 'ميكانيكا', 'دليفري', 'بطاطس', 'أدوات منزلية',
+                 'فكهاني', 'خضار وفاكهة', 'لحوم بلدي', 'مشويات', 'ساندوتشات', 'آيس كريم', 'بلاستيك', 'أدوات صحية',
+                 'زهور', 'مفاتيح', 'غيار زيت', 'كاوتش', 'موبايل صيانة', 'شحن رصيد', 'مكوجي', 'توك توك'];
     var COLS = ['#c0392b', '#1f6f8b', '#2d7a46', '#8e44ad', '#b9770e', '#1a5276',
                 '#a3242b', '#0f6b5c', '#5a2d82', '#b3541e', '#1d3f7a', '#7a4b12'];
-    var KERB_N = 20;
+    var KERB_N = 26;
     for (var w2 = 0; w2 < KERB_N; w2++) {
       var idx = Math.floor((w2 + 0.5) * NS / KERB_N);
       var S4 = SAMP[idx];
@@ -2163,7 +2170,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       (ADD_TO || scene).add(post);
     }
     // smaller second row of shop boards: different sizes and heights so the kerb never repeats
-    var SMALL_N = 16;
+    var SMALL_N = 20;
     for (var w3 = 0; w3 < SMALL_N; w3++) {
       var idx3 = Math.floor((w3 + 1) * NS / (SMALL_N + 1));
       var S5 = SAMP[idx3];
@@ -2885,7 +2892,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
   }
   function buildTraffic() {
-    for (var i = 0; i < 34; i++) {
+    for (var i = 0; i < 46; i++) {
       var kind = i % 9;
       var mesh;
       if (kind === 7) {
@@ -2999,6 +3006,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (LAMP_GLOW) LAMP_GLOW.visible = pal.lamps > 0.2;
     if (ADGLOW) ADGLOW.material.opacity = pal.night ? 0.55 : 0.0;
     if (POOLS) POOLS.visible = pal.lamps > 0.2;
+    if (REFL) REFL.visible = pal.night;
     if (TUK) {
       TUK.userData.glowMat.opacity = pal.night ? 0.85 : 0.0;
       TUK.userData.coneMat.opacity = pal.night ? 0.13 : 0.0;
@@ -3146,7 +3154,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       else player.spd = Math.max(-4.6, player.spd - 7.5 * dt);
     }
     player.spd = clamp(player.spd, -4.6, maxS);
-    if (ON_FOOT) player.spd = clamp(player.spd, -1.9, 1.9);
+    if (ON_FOOT) player.spd = clamp(player.spd, -2.6, 2.6);
 
     var sp = player.spd / CFG.maxSpeed;
     // steering: gentle input, self-centring, turn rate grows with speed, no turning on the spot
@@ -4215,7 +4223,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
 
   // ---------------- pedestrians (real photo billboards) ----------------
-  var PEDS = [], PED_N = 84;
+  var PEDS = [], PED_N = 112;
   var HUMAN = null, HUMAN_CLIPS = {}, HUMANS = [], HUMAN_READY = false, PEDS_BUILT = false;
   var M5 = {};
   function loadModels5(cb) {
