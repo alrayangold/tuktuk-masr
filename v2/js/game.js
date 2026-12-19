@@ -3031,7 +3031,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (LAMP_GLOW) LAMP_GLOW.visible = pal.lamps > 0.2;
     if (ADGLOW) ADGLOW.material.opacity = pal.night ? 0.55 : 0.0;
     if (POOLS) POOLS.visible = pal.lamps > 0.2;
-    if (REFL) REFL.visible = pal.night;
+    if (REFL) REFL.visible = pal.night && QUAL.refl;
     if (TUK) {
       TUK.userData.glowMat.opacity = pal.night ? 0.85 : 0.0;
       TUK.userData.coneMat.opacity = 0.0;
@@ -3326,11 +3326,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       c.mesh.position.copy(pp.pos);
       c.mesh.rotation.y = Math.atan2(pp.tan.x, pp.tan.z) + (cdir < 0 ? Math.PI : 0);
       var dcam = c.mesh.position.distanceTo(camera.position);
-      c.mesh.visible = dcam > 13;
+      var _cfar = dcam <= QUAL.carFar;
+      c.mesh.visible = dcam > 13 && _cfar;
       if (CAR2_IM && c.ci !== undefined) {
         _c2e.set(0, Math.atan2(pp.tan.x, pp.tan.z) + (cdir < 0 ? Math.PI : 0), 0, 'YXZ'); _c2q.setFromEuler(_c2e);
         _c2m.compose(pp.pos, _c2q, _c2s);
-        if (dcam <= 13) _c2m.makeScale(0.0001, 0.0001, 0.0001);
+        if (dcam <= 13 || !_cfar) _c2m.makeScale(0.0001, 0.0001, 0.0001);
         for (var pi = 0; pi < CAR2_IM.length; pi++) {
           CAR2_IM[pi].setMatrixAt(c.ci, _c2m);
           CAR2_IM[pi].instanceMatrix.needsUpdate = true;
@@ -4250,6 +4251,20 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
 
   // ---------------- pedestrians (real photo billboards) ----------------
   var PEDS = [], PED_N = 112;
+  // ---- adaptive quality governor (performance guard) ----
+  var QUAL = { lvl: 2, name: 'high', pedFar: 70, pedFar2: 4900, carFar: 9999, refl: true, shadow: true, ms: 0, cool: 0, hi: 0, lock: false };
+  function applyQual(l) {
+    l = Math.max(0, Math.min(2, l | 0));
+    QUAL.lvl = l;
+    if (l >= 2) { QUAL.name = 'high'; QUAL.pedFar = 70; QUAL.carFar = 9999; QUAL.refl = true; QUAL.shadow = true; }
+    else if (l === 1) { QUAL.name = 'mid'; QUAL.pedFar = 46; QUAL.carFar = 48; QUAL.refl = false; QUAL.shadow = true; }
+    else { QUAL.name = 'low'; QUAL.pedFar = 30; QUAL.carFar = 30; QUAL.refl = false; QUAL.shadow = false; }
+    QUAL.pedFar2 = QUAL.pedFar * QUAL.pedFar;
+    try { if (sun) sun.castShadow = QUAL.shadow; } catch (eQ1) {}
+    try { if (typeof LAMP_GLOW !== 'undefined' && LAMP_GLOW && !QUAL.shadow) {} } catch (eQ2) {}
+    try { if (REFL && !QUAL.refl) REFL.visible = false; } catch (eQ3) {}
+    try { window.__qual = { lvl: l, name: QUAL.name }; } catch (eQ4) {}
+  }
   var HUMAN = null, HUMAN_CLIPS = {}, HUMANS = [], HUMAN_READY = false, PEDS_BUILT = false;
   var M5 = {};
   function loadModels5(cb) {
@@ -4930,12 +4945,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       _pe2.set(0, yawC, 0, 'YXZ');
       _pq2.setFromEuler(_pe2);
       _pp2.set(q.pos.x, gy + bob, q.pos.z);
-      _ps.set(p.w, p.h, 1);
+      var _ddx = q.pos.x - cx, _ddz = q.pos.z - cz;
+      var _near = (_ddx * _ddx + _ddz * _ddz) < QUAL.pedFar2;
+      _ps.set(_near ? p.w : 0.0001, _near ? p.h : 0.0001, 1);
       _ms.compose(_pp2, _pq2, _ps);
       if (HUMANS[i]) {
         var ho = HUMANS[i].obj;
-        var _ddx = q.pos.x - cx, _ddz = q.pos.z - cz;
-        ho.visible = (_ddx * _ddx + _ddz * _ddz) < 4900;
+        ho.visible = _near;
         ho.position.set(q.pos.x, gy, q.pos.z);
         var face = p.spd === 0 ? yawC : Math.atan2(q.tan.x * Math.sign(p.spd), q.tan.z * Math.sign(p.spd));
         ho.rotation.y = face;
@@ -6088,7 +6104,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     horn: function () { try { horn(); } catch (eD3) {} },
     gas: function (on) { try { gas = !!on; } catch (eD4) {} },
     step: function (dt) { try { update(dt || 1 / 30); render(); } catch (eD6) {} },
-    steer: function (v) { try { steerTarget = clamp(v, -1, 1); } catch (eD5) {} }
+    steer: function (v) { try { steerTarget = clamp(v, -1, 1); } catch (eD5) {} },
+    qual: function (l) {
+      try { if (typeof l === 'number') { QUAL.lock = true; applyQual(l); } } catch (eQ5) {}
+      return { lvl: QUAL.lvl, name: QUAL.name, fps: window.__fps || null, pedFar: QUAL.pedFar, carFar: QUAL.carFar, shadow: QUAL.shadow, refl: QUAL.refl, lock: QUAL.lock };
+    }
   };
   var camDist = 1, bCamEl = document.getElementById('bCam');
   if (bCamEl) bCamEl.addEventListener('click', function () {
@@ -6594,6 +6614,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         if (avg > 0.034) { slowCount++; if (slowCount >= 2 && gfxHigh) { gfxHigh = false; resize(); } }
         else slowCount = 0;
         fAcc = 0; fN = 0;
+        // adaptive quality: 5s warm-up, then step down under 45fps, back up over 55fps
+        var _fps = 1 / avg;
+        window.__fps = Math.round(_fps * 10) / 10;
+        QUAL.ms += avg * 60;
+        if (QUAL.cool > 0) QUAL.cool--;
+        if (!QUAL.lock && QUAL.ms > 5000 && QUAL.cool === 0) {
+          if (_fps < 45 && QUAL.lvl > 0) { applyQual(QUAL.lvl - 1); QUAL.cool = 2; QUAL.hi = 0; }
+          else if (_fps > 55 && QUAL.lvl < 2) { QUAL.hi++; if (QUAL.hi >= 3) { applyQual(QUAL.lvl + 1); QUAL.cool = 4; QUAL.hi = 0; } }
+          else if (_fps <= 55) QUAL.hi = 0;
+        }
       }
     }
     update(dt);
@@ -7004,6 +7034,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     }
   }
   if (/[?&]stats=1/.test(q)) { window.__stats = true; simMode = true; startGame(selLevel); }
+  var _qm = /[?&]q=(\d)/.exec(q);
+  if (_qm) { QUAL.lock = true; applyQual(parseInt(_qm[1], 10)); }
   var uim = /[?&]ui=([a-z]+)/.exec(q);
   if (uim) {
     if (uim[1] === 'levels') { buildLevels(); show('levels'); }
