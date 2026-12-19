@@ -67,6 +67,7 @@
     document.body.appendChild(s);
   }
 
+  var _audioJobs = [], _runJob = null;
   function run() {
     stage('بقرأ قائمة الملفات');
     fetch('manifest.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (m) {
@@ -86,6 +87,10 @@
       var hdm = m.hdmodels || {};
       window.HD_MANIFEST = hdm;   // HD props load on demand (see hdFetch below), not before play
 
+      // audio never blocks the first play: it loads in the background right after boot
+      var audioJobs = jobs.filter(function (j) { return j.kind === 'audio'; });
+      jobs = jobs.filter(function (j) { return j.kind !== 'audio'; });
+      _audioJobs = audioJobs;
       var total = 0, done = 0;
       var out = { tex: {}, models: {}, shops: [], audio: {}, json: {}, hdmodels: {} };
       var known = m.sizes || {};
@@ -131,6 +136,7 @@
           });
 
         }
+        _runJob = runJob;
         function worker() {
           if (nextJob >= jobs.length) return Promise.resolve();
           var j = jobs[nextJob++];
@@ -205,6 +211,17 @@
         fetch('build-stamp.txt', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
           boot((t || '').trim().replace(/[^A-Za-z0-9._-]/g, ''));
         }).catch(function () { boot(''); });
+        // background audio: 3 workers, starts once the game is booting
+        setTimeout(function () {
+          if (!_runJob) return;
+          var ai = 0;
+          function aw() {
+            if (ai >= _audioJobs.length) return;
+            var j = _audioJobs[ai++];
+            _runJob(j).then(aw, aw);
+          }
+          for (var w2 = 0; w2 < 3; w2++) aw();
+        }, 1200);
       });
     }).catch(function (e) {
       stage('حصلت مشكلة في التحميل: ' + (e && e.message));
