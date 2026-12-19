@@ -5371,11 +5371,16 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     5: ['AL RAYAN GOLD', 'BÄCKEREI', 'DÖNER HAUS', 'APOTHEKE', 'ECKART MARKT', 'FRISEUR']
   };
   var CO_DEF = {
-    1: { fLo: 4, fHi: 9, palm: 1.4, cols: [0xe8cf9e, 0xdfc188, 0xd8b878, 0xe6d3a8, 0xc9a870, 0xf0dfb8] },
-    2: { fLo: 11, fHi: 24, palm: 1.0, wLo: 14, wHi: 26, cols: [0xffffff, 0xf2f7fb, 0xdbe9f4, 0xc9dced, 0xeef4f8, 0xe4eef7] },
-    3: { fLo: 3, fHi: 7, palm: 0.5, cols: [0xefe7d2, 0xe6dcc4, 0xf2ecdb, 0xd9cfb6, 0xf6f0e0] },
-    4: { fLo: 4, fHi: 8, palm: 0.1, cols: [0xc06a45, 0xb85f3a, 0xd08a5c, 0xa9563a, 0xd9a071, 0xc9764a] },
-    5: { fLo: 4, fHi: 6, palm: 0, cols: [0x9aa2ab, 0x8b939c, 0xa8b0b8, 0x6f767d, 0xb8bfc6, 0x8a7f74] }
+    1: { set: 4.4, dens: 0.52, fLo: 3, fHi: 7, wLo: 11, wHi: 20, palm: 1.6, props: 0.9,
+         cols: [0xe8cf9e, 0xdfc188, 0xd8b878, 0xe6d3a8, 0xc9a870, 0xf0dfb8, 0xd2b184] },
+    2: { set: 2.9, dens: 0.26, fLo: 14, fHi: 30, wLo: 16, wHi: 30, palm: 1.0, props: 1.4,
+         cols: [0xffffff, 0xf4f9fd, 0xd7e6f2, 0xbfd6ea, 0xeaf2f8, 0xa9c4dc, 0xf7fbff] },
+    3: { set: 3.7, dens: 0.58, fLo: 3, fHi: 8, wLo: 10, wHi: 18, palm: 0.4, props: 1.0,
+         cols: [0xefe7d2, 0xe6dcc4, 0xf2ecdb, 0xd9cfb6, 0xf6f0e0, 0xcbbfa4] },
+    4: { set: 3.1, dens: 0.34, fLo: 4, fHi: 10, wLo: 10, wHi: 19, palm: 0.1, props: 1.5,
+         cols: [0xc06a45, 0xb85f3a, 0xd08a5c, 0xa9563a, 0xd9a071, 0xc9764a, 0xe0a878] },
+    5: { set: 2.9, dens: 0.30, fLo: 4, fHi: 7, wLo: 12, wHi: 22, palm: 0, props: 1.2,
+         cols: [0x9aa2ab, 0x8b939c, 0xa8b0b8, 0x6f767d, 0xb8bfc6, 0x8a7f74, 0x707880] }
   };
   var CO = { i: 0, gateS: 0, signMesh: null, signMesh2: null, prevS: -1, built: false, ready: false };
   var CUR_SYM = 'ج.م', CUR_RATE = 1;
@@ -6060,6 +6065,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   }
   // ---- demo/promo hooks (used to record gameplay videos) ----
   window.__demo = {
+    info: function () { try { var r = renderer.info; return { calls: r.render.calls, tris: r.render.triangles, geo: r.memory.geometries, tex: r.memory.textures, progs: r.programs.length }; } catch (eI) { return null; } },
     tod: function (h) { try { TOD_FORCE = h; TOD_IDX = -1; todTick(); } catch (eDT) {} },
     country: function (n) { try { CO.i = (n | 0) % CO_LIST.length; coApply(); } catch (eDC) {} },
     say: function (id) {
