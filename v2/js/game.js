@@ -4252,17 +4252,19 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
   // ---------------- pedestrians (real photo billboards) ----------------
   var PEDS = [], PED_N = 112;
   // ---- adaptive quality governor (performance guard) ----
-  var QUAL = { lvl: 2, name: 'high', pedFar: 70, pedFar2: 4900, carFar: 9999, refl: true, shadow: true, ms: 0, cool: 0, hi: 0, lock: false };
+  var QUAL = { lvl: 2, name: 'high', pedFar: 70, pedFar2: 4900, carFar: 9999, refl: true, shadow: true, dpr: 0, bloom: true, ms: 0, cool: 0, hi: 0, lock: false };
   function applyQual(l) {
     l = Math.max(0, Math.min(2, l | 0));
     QUAL.lvl = l;
-    if (l >= 2) { QUAL.name = 'high'; QUAL.pedFar = 70; QUAL.carFar = 9999; QUAL.refl = true; QUAL.shadow = true; }
-    else if (l === 1) { QUAL.name = 'mid'; QUAL.pedFar = 46; QUAL.carFar = 48; QUAL.refl = false; QUAL.shadow = true; }
-    else { QUAL.name = 'low'; QUAL.pedFar = 30; QUAL.carFar = 30; QUAL.refl = false; QUAL.shadow = false; }
+    if (l >= 2) { QUAL.name = 'high'; QUAL.pedFar = 70; QUAL.carFar = 9999; QUAL.refl = true; QUAL.shadow = true; QUAL.dpr = 0; QUAL.bloom = true; }
+    else if (l === 1) { QUAL.name = 'mid'; QUAL.pedFar = 46; QUAL.carFar = 48; QUAL.refl = false; QUAL.shadow = true; QUAL.dpr = 0; QUAL.bloom = true; }
+    else { QUAL.name = 'low'; QUAL.pedFar = 30; QUAL.carFar = 30; QUAL.refl = false; QUAL.shadow = false; QUAL.dpr = 0.78; QUAL.bloom = false; }
     QUAL.pedFar2 = QUAL.pedFar * QUAL.pedFar;
     try { if (sun) sun.castShadow = QUAL.shadow; } catch (eQ1) {}
-    try { if (typeof LAMP_GLOW !== 'undefined' && LAMP_GLOW && !QUAL.shadow) {} } catch (eQ2) {}
+    try { if (typeof BLOOM !== 'undefined' && BLOOM) BLOOM.on = QUAL.bloom; } catch (eQ2) {}
     try { if (REFL && !QUAL.refl) REFL.visible = false; } catch (eQ3) {}
+    try { gfxHigh = (l >= 2); } catch (eQ5) {}
+    try { resize(); } catch (eQ6) {}
     try { window.__qual = { lvl: l, name: QUAL.name }; } catch (eQ4) {}
   }
   var HUMAN = null, HUMAN_CLIPS = {}, HUMANS = [], HUMAN_READY = false, PEDS_BUILT = false;
@@ -6256,7 +6258,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (vw / vh > maxAspect) { sw = Math.round(vh * maxAspect); sh = vh; }
     el.style.width = sw + 'px';
     el.style.height = sh + 'px';
-    var dpr = gfxHigh ? Math.min(window.devicePixelRatio || 1, 1.35) : 1;
+    var dpr = (QUAL && QUAL.dpr > 0) ? QUAL.dpr : (gfxHigh ? Math.min(window.devicePixelRatio || 1, 1.35) : 1);
     renderer.setPixelRatio(dpr);
     renderer.setSize(sw, sh, false);
     canvas.style.width = sw + 'px';
@@ -6611,7 +6613,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       fAcc += raw; fN++;
       if (fN >= 60) {
         var avg = fAcc / fN;
-        if (avg > 0.034) { slowCount++; if (slowCount >= 2 && gfxHigh) { gfxHigh = false; resize(); } }
+        if (avg > 0.034) { slowCount++; if (slowCount >= 2 && gfxHigh && QUAL.lvl >= 2) { gfxHigh = false; resize(); } }
         else slowCount = 0;
         fAcc = 0; fN = 0;
         // adaptive quality: 5s warm-up, then step down under 45fps, back up over 55fps
