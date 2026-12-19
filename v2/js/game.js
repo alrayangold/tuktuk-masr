@@ -143,7 +143,7 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       }
     }
     if (V2A.musEl) {
-      var mt = (playing && sndOn) ? (radioOn ? 0.10 : 0.22) : 0.0;
+      var mt = (playing && sndOn) ? (radioOn ? 0.10 : ((typeof pal !== 'undefined' && pal.night) ? 0.12 : 0.22)) : 0.0;
       var cv = V2A.musEl.volume;
       V2A.musEl.volume = cv + (mt - cv) * Math.min(1, dt * 1.5);
       if (mt > 0 && V2A.musEl.paused) { try { V2A.musEl.play().catch(function () {}); } catch (eMp) {} }
@@ -4055,8 +4055,9 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       RCAP_T = setTimeout(function () { try { RCAP.style.display = 'none'; } catch (eRC1) {} }, capMs);
     } catch (eRC2) {}
   }
-  var VENDOR_KIND = { kiosk: 'kiosk', cafe: 'cafe', groc: 'greengrocer', fruits: 'greengrocer', produce: 'greengrocer',
-                      hardware: 'blacksmith', tailor: 'tailor', juice: 'juice' };
+  var VENDOR_KIND = { kiosk: 'kiosk', cafe: 'cafe', groc: 'greengrocer', fruits: 'fruit', produce: 'greengrocer',
+                      hardware: 'blacksmith', tailor: 'tailor', juice: 'juice',
+                      bakery: 'bakery', barber: 'barber', mobile: 'mobile', pharm: 'pharm', garage: 'garage', petrol: 'petrol' };
   var VENDOR_TEXT = {
     greengrocer: ['أهلاً يا معلم… عايز إيه النهاردة؟', 'الطماطم حلوة النهاردة… بكام يا معلّم؟', 'اتفضل… ربنا يبارك'],
     juice: ['قصب ساقع… على طول', 'كوباية ولا اتنين يا معلم؟', 'اتفضل… هني وشفا'],
@@ -4065,7 +4066,13 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     fruit: ['مانجة حلوة… تفاحة سكرة', 'الكيلو بكام يا معلّم؟'],
     kiosk: ['أهلاً… عايز إيه؟', 'عندي كل حاجة… من الولاعة للشيبسي'],
     cafe: ['قعدة هادية… وشاي بالنعناع', 'اتفضل اقعد… الطلب إيه؟'],
-    butcher: ['لحمة نضيفة… على الله', 'اتفضل يا معلم… ربنا يبارك']
+    butcher: ['لحمة نضيفة… على الله', 'اتفضل يا معلم… ربنا يبارك'],
+    bakery: ['عيش سخن… عيش سخن', 'فينو طازة من الفرن', 'اتفضل يا معلم… لسه طالع'],
+    barber: ['دورك يا معلم… استنى شوية', 'حلاقة ولا دقن؟', 'قعدة واحدة وتخلص'],
+    mobile: ['خطوط وشواحن… أسعار حلوة', 'شاحن سريع يا معلم؟', 'ضمان سنة… اتفضل'],
+    pharm: ['دوا إيه يا معلم؟', 'عندي كل حاجة… روشتة معاك؟', 'ربنا يشفيك… خد بالك من نفسك'],
+    garage: ['الورشة فاتحة… إيه الحكاية؟', 'الموتور صوته غريب… سيبها شوية', 'هنظبطها… استنى نص ساعة'],
+    petrol: ['بنزين ولا سولار؟', 'اتفضل… فوّل ومشي', 'العدّاد شغال يا معلم']
   };
   var VENDOR_EL = null;
   function vendorSay(placeId) {
@@ -4085,7 +4092,52 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         VENDOR_EL.play().catch(function () {});
       } catch (eV1) {}
     }
+    if (!files.length) { try { vendorCall(kind); } catch (eV3) {} }
     if (lines.length) { try { toast('🗣️ ' + lines[idx % lines.length], '#bfe8ff'); } catch (eV2) {} }
+  }
+  // every shop type gets a voice even when it has no recorded lines yet:
+  // a formant "call" shaped per trade (pitch, pace, number of shouts, metal clank for the workshop)
+  var VCALL = {
+    bakery:  { base: 168, n: 3, gap: 0.20, rep: 2, repGap: 0.95, vol: 0.055 },
+    barber:  { base: 205, n: 4, gap: 0.12, rep: 1, repGap: 0,    vol: 0.045 },
+    mobile:  { base: 248, n: 5, gap: 0.085, rep: 1, repGap: 0,   vol: 0.040 },
+    pharm:   { base: 190, n: 3, gap: 0.15, rep: 1, repGap: 0,    vol: 0.038 },
+    garage:  { base: 132, n: 3, gap: 0.18, rep: 1, repGap: 0,    vol: 0.055, clank: 1 },
+    petrol:  { base: 178, n: 2, gap: 0.26, rep: 2, repGap: 0.80, vol: 0.050 },
+    butcher: { base: 150, n: 3, gap: 0.17, rep: 1, repGap: 0,    vol: 0.050 }
+  };
+  function vendorCall(kind) {
+    if (!AC || muted) return;
+    var cfg = VCALL[kind] || { base: 180, n: 3, gap: 0.15, rep: 1, repGap: 0, vol: 0.045 };
+    var reps = cfg.rep || 1;
+    for (var r = 0; r < reps; r++) {
+      var off = r * (cfg.repGap || 0);
+      for (var i = 0; i < cfg.n; i++) {
+        var t0 = AC.currentTime + off + i * cfg.gap;
+        var o = AC.createOscillator(), g = AC.createGain(), f1 = AC.createBiquadFilter(), f2 = AC.createBiquadFilter();
+        f1.type = 'bandpass'; f1.frequency.value = cfg.base * 2.4 + Math.random() * 200; f1.Q.value = 6;
+        f2.type = 'bandpass'; f2.frequency.value = cfg.base * 8.2 + Math.random() * 500; f2.Q.value = 8;
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(cfg.base + Math.random() * 26, t0);
+        o.frequency.linearRampToValueAtTime(cfg.base * 0.84 + Math.random() * 16, t0 + cfg.gap * 0.8);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(cfg.vol, t0 + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + cfg.gap * 0.85);
+        o.connect(f1); f1.connect(f2); f2.connect(g); g.connect(busSfx || master);
+        o.start(t0); o.stop(t0 + cfg.gap);
+      }
+      if (cfg.clank && r === 0) {
+        try {
+          var cl = Math.floor(AC.sampleRate * 0.12), cb = AC.createBuffer(1, cl, AC.sampleRate), cd = cb.getChannelData(0);
+          for (var q2 = 0; q2 < cl; q2++) cd[q2] = (Math.random() * 2 - 1) * Math.pow(1 - q2 / cl, 3);
+          var cs2 = AC.createBufferSource(); cs2.buffer = cb;
+          var cf2 = AC.createBiquadFilter(); cf2.type = 'bandpass'; cf2.frequency.value = 2100; cf2.Q.value = 3;
+          var cg2 = AC.createGain(); cg2.gain.value = 0.09;
+          cs2.connect(cf2); cf2.connect(cg2); cg2.connect(busSfx || master);
+          cs2.start(AC.currentTime + 0.05); cs2.stop(AC.currentTime + 0.2);
+        } catch (eCl) {}
+      }
+    }
   }
   var FIGHT_LINES = ['إيه ده يا عم! عينك فين؟', 'هتكسّرلي رجليا؟', 'انزل هنا… تعال', 'يا راجل خلي بالك… هتخبطني؟', 'انت ماشي على عماك ولا إيه؟'];
   var FIGHT_EL = null;
