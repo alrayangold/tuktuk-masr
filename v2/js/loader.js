@@ -55,15 +55,9 @@
     });
   }
 
-  function boot() {
+  function boot(ver) {
     var s = document.createElement('script');
-    s.src = 'js/game.js';
-    try {
-      fetch('build-stamp.txt', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-        var v = (t || '').trim().replace(/[^A-Za-z0-9._-]/g, '');
-        if (v) s.src = 'js/game.js?v=' + v;
-      }).catch(function () {});
-    } catch (eV) {}
+    s.src = 'js/game.js' + (ver ? '?v=' + ver : '');
     s.onload = function () {
       if (screen) {
         screen.classList.add('off');
@@ -206,7 +200,9 @@
           return pr;
         };
         progress(total, total);
-        boot();
+        fetch('build-stamp.txt', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+          boot((t || '').trim().replace(/[^A-Za-z0-9._-]/g, ''));
+        }).catch(function () { boot(''); });
       });
     }).catch(function (e) {
       stage('حصلت مشكلة في التحميل: ' + (e && e.message));
