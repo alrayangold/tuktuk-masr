@@ -180,8 +180,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       ground: 0x9c968b, road: 0x646a73, walk: 0xc7b596, kerb: 0xd8cfba, bld: [0xa9513c, 0xc9b48c, 0x9c4a3a, 0xd6c4a0, 0xb26548], sunPos: [58, 26, -16], night: false, lamps: 0, signGlow: 0.25 },
     { sky: 0xe8804a, skyTop: 0x2a2568, fog: 0xd89663, fogD: 0.0045, sun: 0xffb066, sunI: 0.85, amb: 0x8a6f80, ambI: 0.36, warmSky: 0xffb87a,
       ground: 0x8a8478, road: 0x585058, walk: 0xa89a7e, kerb: 0xded0b6, bld: [0xd97a3a, 0xc4632c, 0xe89a52, 0xa85226, 0xdd8a45], sunPos: [-55, 14, 10], night: false, lamps: 0.35, signGlow: 0.6 },
-    { sky: 0x0a1230, skyTop: 0x03040f, fog: 0x0d1734, fogD: 0.006, sun: 0x9fb6e0, sunI: 0.42, amb: 0x54648e, ambI: 0.72,
-      ground: 0x20242c, road: 0x2c303a, walk: 0x333a48, kerb: 0x4e5466, bld: [0x38425c, 0x303a50, 0x424c68], sunPos: [-30, 55, -20], night: true, lamps: 1, signGlow: 1 }
+    { sky: 0x0a1230, skyTop: 0x03040f, fog: 0x0d1734, fogD: 0.006, sun: 0x8fa6d4, sunI: 0.26, amb: 0x3c4866, ambI: 0.40,
+      ground: 0x14161d, road: 0x1b1e26, walk: 0x22262f, kerb: 0x3a3f4c, bld: [0x38425c, 0x303a50, 0x424c68], sunPos: [-30, 55, -20], night: true, lamps: 1, signGlow: 1 }
   ];
 
   // ---------------- three.js base ----------------
@@ -2659,6 +2659,12 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
       TUK.add(cone);
       TUK_LIGHTS.push(cone);
     }
+    var tpoolMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffd9a0, opacity: 0 });
+    var tpoolGeo = new THREE.PlaneGeometry(7.5, 12); tpoolGeo.rotateX(-Math.PI / 2);
+    var tpool = new THREE.Mesh(tpoolGeo, tpoolMat);
+    tpool.position.set(0, 0.045, 2.2);
+    TUK.add(tpool);
+    TUK.userData.poolMat = tpoolMat;
     var glowMat = new THREE.MeshBasicMaterial({ map: TEX_GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xfff0c0, opacity: 0 });
     for (var g2 = 0; g2 < 2; g2++) {
       var sp = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.1), glowMat);
@@ -3015,6 +3021,11 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
         if (ROAD && cg.road) ROAD.material.color.setHex(cg.road);
       }
     } catch (eCO3) {}
+    try {
+      if (BLD) BLD.material.color.setHex(pal.night ? 0x5b6478 : 0xffffff);
+      if (GROUND) GROUND.material.color.setHex(pal.night ? 0x2a2e38 : 0xffffff);
+      if (ROAD) ROAD.material.color.setHex(pal.night ? 0x24272f : 0xffffff);
+    } catch (eNightTint) {}
     if (WINS) WINS.visible = pal.night;
     for (var _sg = 0; _sg < SHOPGLOW.length; _sg++) SHOPGLOW[_sg].visible = pal.night;
     if (LAMP_GLOW) LAMP_GLOW.visible = pal.lamps > 0.2;
@@ -3023,7 +3034,8 @@ window.__ERRS=[];window.onerror=function(m,u,l,c){try{window.__ERRS.push(m+' @'+
     if (REFL) REFL.visible = pal.night;
     if (TUK) {
       TUK.userData.glowMat.opacity = pal.night ? 0.85 : 0.0;
-      TUK.userData.coneMat.opacity = pal.night ? 0.075 : 0.0;
+      TUK.userData.coneMat.opacity = 0.0;
+      if (TUK.userData.poolMat) TUK.userData.poolMat.opacity = pal.night ? 0.55 : 0.0;
     }
     BLOOM_STR = pal.night ? 1.25 : (pal.lamps > 0.2 ? 0.6 : 0.32);
     tintSky();
