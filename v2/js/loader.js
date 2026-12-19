@@ -58,6 +58,12 @@
   function boot() {
     var s = document.createElement('script');
     s.src = 'js/game.js';
+    try {
+      fetch('build-stamp.txt', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+        var v = (t || '').trim().replace(/[^A-Za-z0-9._-]/g, '');
+        if (v) s.src = 'js/game.js?v=' + v;
+      }).catch(function () {});
+    } catch (eV) {}
     s.onload = function () {
       if (screen) {
         screen.classList.add('off');
